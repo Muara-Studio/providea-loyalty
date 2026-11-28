@@ -131,7 +131,7 @@
   };
   var ORDER = ['kamtono', 'mendaya', 'bobs'];
   var k = new URLSearchParams(location.search).get('k');
-  if (!CASES[k]) k = 'kamtono';
+  if (!Object.prototype.hasOwnProperty.call(CASES, k)) k = 'kamtono';  /* own keys only: ?k=constructor must not pass */
   var C = CASES[k];
 
   function L() { return P.lang(); }
@@ -254,14 +254,14 @@
       '<p>' + T('Coba demonya dulu. HP member, kasir, dan dashboard memakai data contoh yang sama.') + '</p></div>' +
       '<div class="ks-close-act"><a class="ks-btn is-main" href="masuk.html#demo">' + T('Coba demo') + ic('arrow-right', 18) + '</a>' +
       '<button type="button" class="ks-btn" data-act="access" data-feature="kisah-' + k + '">' + ic('mail', 18) + T('Minta akses') + '</button>' +
-      (window.PLAsk ? '' : '<small>' + T('Minta akses membuka email ke hello@providea.com. Email siap dikirim dari aplikasi email kamu.') + '</small>') + '</div></section>';
+      (window.PLAsk ? '' : '<small>' + T('Minta akses membuka email ke hello@providea.com.au. Email siap dikirim dari aplikasi email kamu.') + '</small>') + '</div></section>';
   }
 
   /* "Minta akses": the PLAsk module handles it when present; otherwise compose an email */
   if (!P.ACT.access) P.ACT.access = function (el) {
     if (window.PLAsk && typeof window.PLAsk.access === 'function') { window.PLAsk.access({ feature: el.getAttribute('data-feature') || 'kisah' }); return; }
     var body = T('Halo Providea, saya membaca kisah contoh {b} dan ingin mencoba Providea Loyalty untuk merek saya.', { b: C.name }) + '\n\n' + T('Nama merek:') + '\n' + T('Jumlah outlet:') + '\n' + T('POS yang dipakai:') + '\n';
-    location.href = 'mailto:hello@providea.com?subject=' + encodeURIComponent(T('Minta akses Providea Loyalty')) + '&body=' + encodeURIComponent(body);
+    location.href = 'mailto:hello@providea.com.au?subject=' + encodeURIComponent(T('Minta akses Providea Loyalty')) + '&body=' + encodeURIComponent(body);
   };
 
   /* the flow fills step by step when it scrolls into view (shows the order of the day) */

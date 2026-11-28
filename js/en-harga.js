@@ -187,3 +187,19 @@ Object.assign(window.EN, {
   'Naik ke Pro saat ramai': 'Move to Pro when it gets busy',
   'Coba 14 hari tanpa kartu kredit.': 'Try it for 14 days, no credit card.'
 });
+/* Kasir Providea as an add-on (28 Nov 2026) */
+Object.assign(window.EN, {
+  'Kasir Providea tersedia sebagai add-on': 'Kasir Providea available as an add-on',
+  'Kasir Providea di browser tablet, untuk outlet tanpa POS terhubung': 'Kasir Providea in a tablet browser, for outlets without a connected POS',
+  'Kasir Providea tetap mencatat saat internet putus': 'Kasir Providea keeps recording when the internet is down',
+  'Add-on': 'Add-on',
+  'Kasir Providea': 'Kasir Providea',
+  'Per outlet': 'Per outlet',
+  'dibahas saat penawaran': 'set in the quote',
+  'Kasir Providea: untuk outlet tanpa POS terhubung, harga per outlet dibahas saat penawaran. Check-in member, penjualan, voucher, dan bayar pakai poin di browser tablet.': 'Kasir Providea: for outlets without a connected POS, priced per outlet in the quote. Member check-in, sales, vouchers and pay with points in a tablet browser.',
+  'Untuk': 'For',
+  'outlet tanpa POS terhubung': 'outlets without a connected POS',
+  'Harga': 'Price',
+  'per outlet, lewat penawaran': 'per outlet, in the quote',
+  'Outlet yang memakai POS terhubung tidak perlu add-on ini.': 'Outlets with a connected POS do not need this add-on.'
+});

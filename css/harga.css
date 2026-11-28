@@ -217,3 +217,10 @@
     .hg-a { padding: 0 16px 16px; }
   }
 }
+@layer screens {
+  /* Kasir Providea add-on (28 Nov 2026): the fifth add-on spans the row, so the grid has no orphan card */
+  .hg-addons > .hg-addon:nth-child(5) { grid-column: 1 / -1; }
+  .hg-addons > .hg-addon:nth-child(5) .npanel-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; }
+  .hg-addons > .hg-addon:nth-child(5) .hg-add-foot { grid-column: 1 / -1; }
+  @media (max-width: 860px) { .hg-addons > .hg-addon:nth-child(5) .npanel-body { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+}

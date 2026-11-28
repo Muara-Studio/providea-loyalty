@@ -6,7 +6,7 @@
   var app = document.getElementById('app');
 
   var route = (location.hash.replace(/^#\/?/, '') || 'home');
-  var draft = { name: 'Nadia Putri', phone: '081312345678', email: 'nadia.putri@example.com', bday: '', consent: true, promo: false, age: true };
+  var draft = { name: 'Nadia Putri', phone: '081312345678', email: 'nadia.putri@example.com', bday: '', consent: true, age: true, pWa: false, pEm: false, oemail: '', ophone: '' };
   try { var jp = sessionStorage.getItem('pl-join-phone'); if (jp) { draft.phone = jp[0] === '0' ? jp : '0' + jp.replace(/^62/, ''); sessionStorage.removeItem('pl-join-phone'); } } catch (e) {}
   var joinTab = 'phone', otp = '', vTab = 'mine', walletTab = 'apple', checkDone = false, qrTimer = null, notifTimer = null;
   /* WhatsApp scheme (js/wa.js): the member sends from their own WhatsApp to the Providea Loyalty number (Cloud API) */
@@ -22,7 +22,7 @@
   var NOTES = {
     scan: ['QR Daftar via WhatsApp', 'Pelanggan memindai QR di standee meja kasir dengan kamera HP. WhatsApp terbuka dengan pesan pendaftaran yang sudah terisi.', ['Tanpa unduh aplikasi dan tanpa isi formulir', 'Pesan masuk ke nomor resmi Providea Loyalty lewat WhatsApp Cloud API', 'QR kecil di bawahnya untuk check-in member lama']],
     wa: ['Kirim satu pesan', 'Pelanggan cukup menekan kirim. Nomornya langsung terverifikasi karena pesan datang dari nomor itu. Balasan berisi tautan kartu member.', ['Nomor terverifikasi otomatis, tanpa OTP', 'Balasan untuk pesan dari pelanggan tidak kena biaya WhatsApp', 'Member baru langsung muncul di tablet kasir']],
-    join: ['Halaman daftar merek', 'Untuk pelanggan yang datang dari Instagram atau tautan. Tombol utama membuka WhatsApp. Nomor HP atau email tetap bisa dipakai.', ['Persetujuan syarat terpisah dari izin promo', 'Cek usia sebelum daftar', 'Data disimpan di Jakarta, sesuai UU PDP']],
+    join: ['Halaman daftar merek', 'Untuk pelanggan yang datang dari Instagram atau tautan. Tombol utama membuka WhatsApp. Nomor HP atau email tetap bisa dipakai.', ['Persetujuan syarat terpisah dari izin promo', 'Izin promo dipilih per saluran: WhatsApp dan email', 'Sumber daftar tercatat: Website', 'Data disimpan di Jakarta, sesuai UU PDP']],
     otp: ['Daftar pakai kode', 'Cara kedua: kode 6 angka dikirim lewat WhatsApp. Member yang daftar pakai email mendapat kode lewat email.', ['Pesan kode memakai tarif WhatsApp authentication, sekitar Rp357 sebelum PPN', 'Ketuk notifikasi untuk mengisi kode']],
     undangan: ['Undangan dari kasir', 'Kasir mengetik nomor pelanggan dan mencentang persetujuan. Pelanggan menerima pesan WhatsApp untuk melengkapi pendaftaran.', ['Pesan template utility, sekitar Rp357 sebelum PPN', 'Poin bisa masuk sejak pembelian pertama', 'Pelanggan mengisi nama dan persetujuan sendiri']],
     masuk: ['Masuk tanpa SMS', 'Member yang ganti HP atau keluar bisa masuk lagi. Cara utama: kirim kode lewat WhatsApp, halaman langsung masuk.', ['Pesan dari member tidak kena biaya', 'Cara kedua: kode OTP lewat WhatsApp, berlaku 10 menit', 'Cara ketiga: kode lewat email']],
@@ -31,12 +31,12 @@
     home: ['Kartu member', 'Satu halaman berisi QR member, poin, stempel, tier, dan voucher.', ['@mult', 'Naik tier otomatis begitu belanja 12 bulan melewati batas', 'QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai']],
     voucher: ['Voucher sekali pakai', 'Setiap voucher punya QR dan kode sendiri. Setelah dipakai di kasir, voucher tidak bisa dipakai lagi.', ['Tukar poin jadi voucher di katalog', 'Bayar pakai poin di kasir: 1 poin = Rp500', 'Voucher bisa dikunci untuk tier tertentu']],
     riwayat: ['Semua tercatat', 'Penjualan, poin, stempel, voucher, naik tier, dan pembatalan tercatat dengan waktu dan outlet.', ['Penjualan yang dibatalkan kasir mengurangi poin lagi']],
-    wallet: ['Kartu di dompet HP', 'Kartu masuk ke Apple Wallet atau Samsung Wallet. Poin di kartu berubah sendiri setelah belanja.', ['Google Wallet belum resmi di Indonesia', 'HP lain memasang halaman member ke layar utama', 'Kartu Wallet bisa menerima notifikasi promo']],
+    wallet: ['Kartu di dompet HP', 'Kartu masuk ke Apple Wallet atau Samsung Wallet. Poin di kartu berubah sendiri setelah belanja.', ['Google Wallet belum resmi di Indonesia', 'HP lain memasang halaman member ke layar utama', 'Dashboard pemilik mencatat kapan kartu ditambahkan']],
     promo: ['Kotak promo', 'Promo datang lewat WhatsApp, email, atau notifikasi kartu Wallet, sesuai izin member.', ['Member bisa berhenti menerima promo kapan saja', 'Pemilik melihat biaya sebelum mengirim']],
-    akun: ['Data milik member', 'Member bisa mengubah izin promo, mengunduh data, atau menghapus akun.', ['Sesuai UU PDP', 'Hapus akun juga menghapus poin dan voucher']]
+    akun: ['Data milik member', 'Member bisa mengubah izin promo, mengunduh data, atau menghapus akun.', ['Izin promo per saluran milik member', 'Permintaan izin dari merek muncul di sini dan di kotak promo', 'Sesuai UU PDP', 'Hapus akun juga menghapus poin dan voucher']]
   };
   /* "1 poin tiap Rp10.000; Doyan 1,25×, Sultan 1,5×" from the active brand's tiers */
-  function multLine() { return T('1 poin tiap Rp10.000; {list}', { list: P.S.rules.tiers.slice(1).map(function (t) { return t.name + ' ' + P.dec(t.mult) + '×'; }).join(', ') }); }
+  function multLine() { return T('1 poin tiap Rp10.000; {list}', { list: P.S.rules.tiers.slice(1).map(function (t) { return esc(t.name) + ' ' + P.dec(t.mult) + '×'; }).join(', ') }); }
 
   function me() { return P.member(P.S.me) || P.member('m-rina'); }
   function first(n) { return n.split(' ')[0]; }
@@ -204,13 +204,29 @@
   function joinForm(ph, ok) {
     return '<div class="stack join-form" style="--gap:16px"><span class="t-strong">' + T('Daftar dengan nomor HP atau email') + '</span><div class="seg-switch" role="tablist"><button type="button" class="' + (ph ? 'is-active' : '') + '" data-act="joinTab" data-v="phone">' + ic('brand-whatsapp', 16) + T('Nomor HP') + '</button><button type="button" class="' + (!ph ? 'is-active' : '') + '" data-act="joinTab" data-v="email">' + ic('mail', 16) + T('Email') + '</button></div>' +
       field(T('Nama panggilan'), '<div class="input input-lg"><input data-bind="name" value="' + esc(draft.name) + '" autocomplete="name"></div>') +
-      (ph ? field(T('Nomor WhatsApp'), '<div class="input input-lg"><span class="input-suffix" style="font-size:14px">+62</span><input data-bind="phone" inputmode="tel" value="' + esc(draft.phone.replace(/^0/, '')) + '"></div>', T('Kode daftar dikirim ke nomor ini lewat WhatsApp.'))
-        : field(T('Email'), '<div class="input input-lg"><input data-bind="email" type="email" inputmode="email" value="' + esc(draft.email) + '"></div>', T('Kode daftar dikirim ke email ini.'))) +
+      (ph ? field(T('Nomor WhatsApp'), '<div class="input input-lg"><span class="input-suffix" style="font-size:14px">+62</span><input data-bind="phone" inputmode="tel" value="' + esc(draft.phone.replace(/^0/, '')) + '"></div>', T('Kode daftar dikirim ke nomor ini lewat WhatsApp.')) +
+          field(T('Email (boleh dikosongkan)'), '<div class="input input-lg"><input data-bind="oemail" type="email" inputmode="email" value="' + esc(draft.oemail) + '" placeholder="' + T('nama@example.com') + '"></div>')
+        : field(T('Email'), '<div class="input input-lg"><input data-bind="email" type="email" inputmode="email" value="' + esc(draft.email) + '"></div>', T('Kode daftar dikirim ke email ini.')) +
+          field(T('Nomor WhatsApp (boleh dikosongkan)'), '<div class="input input-lg"><span class="input-suffix" style="font-size:14px">+62</span><input data-bind="ophone" inputmode="tel" value="' + esc(draft.ophone.replace(/^0/, '')) + '"></div>')) +
       field(T('Tanggal lahir (boleh dikosongkan)'), '<div class="input input-lg"><input data-bind="bday" type="date" value="' + esc(draft.bday) + '"></div>', T('Untuk hadiah ulang tahun.')) +
       '<div class="stack" style="--gap:10px">' + check('consent', T('Saya setuju dengan Syarat dan Kebijakan Privasi Kamtono.'), draft.consent) +
-      check('age', T('Umur saya 17 tahun ke atas, atau saya sudah dapat izin orang tua.'), draft.age) +
-      check('promo', ph ? T('Kirim info promo ke WhatsApp saya. Bisa berhenti kapan saja.') : T('Kirim info promo ke email saya. Bisa berhenti kapan saja.'), draft.promo) + '</div>' +
+      check('age', T('Umur saya 17 tahun ke atas, atau saya sudah dapat izin orang tua.'), draft.age) + '</div>' +
+      promoChecks('bind', draft.pWa, draft.pEm, !!joinContact('wa'), !!joinContact('email')) +
       '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="sendCode"' + (ok ? '' : ' disabled') + '>' + ic(ph ? 'brand-whatsapp' : 'mail', 18) + '<span class="btn-label">' + (ph ? T('Kirim kode lewat WhatsApp') : T('Kirim kode lewat email')) + '</span></button></div>';
+  }
+  /* promo consent per channel, separate from the terms; a channel without a contact cannot be ticked */
+  function promoChecks(kind, wa, em, hasWa, hasEm, emailInput) {
+    function ck(k, label, on, ok, why) { return '<label class="check' + (ok ? '' : ' is-disabled') + '" data-ckw="' + k + '" style="align-items:flex-start"><input type="checkbox" data-' + kind + '="' + k + '"' + (on && ok ? ' checked' : '') + (ok ? '' : ' disabled') + '><span class="check-box" style="margin-top:1px">' + ic('check', 14) + '</span><span class="check-label t-small">' + label + '<span class="ck-why muted"' + (ok ? ' hidden' : '') + '> · ' + why + '</span></span></label>'; }
+    return '<fieldset class="pc-box"><legend class="t-small t-strong">' + T('Izin promo (boleh dilewati)') + '</legend>' +
+      ck('pWa', T('Kirim promo ke WhatsApp saya'), wa, hasWa, T('isi nomor WhatsApp dulu')) + (emailInput || '') + ck('pEm', T('Kirim promo ke email saya'), em, hasEm, T('isi email dulu')) +
+      '<span class="t-small muted">' + T('Terpisah dari persetujuan syarat. Bisa berhenti kapan saja di menu Akun.') + '</span></fieldset>';
+  }
+  function okMail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim()); }
+  function okPhone(p) { return W.phoneOk(p); }
+  /* contact for a channel in the join form: the main one of the tab, or the optional one */
+  function joinContact(ch) { var ph = joinTab === 'phone'; if (ch === 'wa') { var p = ph ? draft.phone : draft.ophone; return p && okPhone(p) ? W.digits(p) : ''; } var e = ph ? draft.oemail : draft.email; return okMail(e) ? e.trim() : ''; }
+  function syncChecks(scope, hasWa, hasEm) {
+    [['pWa', hasWa], ['pEm', hasEm]].forEach(function (x) { var l = scope.querySelector('[data-ckw="' + x[0] + '"]'); if (!l) return; var i = l.querySelector('input'); i.disabled = !x[1]; if (!x[1]) i.checked = false; l.classList.toggle('is-disabled', !x[1]); var w = l.querySelector('.ck-why'); if (w) w.hidden = x[1]; });
   }
   function field(label, control, hint) { return '<label class="field"><span class="field-label">' + label + '</span>' + control + (hint ? '<span class="field-hint">' + hint + '</span>' : '') + '</label>'; }
   function check(k, label, on) { return '<label class="check" style="align-items:flex-start"><input type="checkbox" data-bind="' + k + '"' + (on ? ' checked' : '') + '><span class="check-box" style="margin-top:1px">' + ic('check', 14) + '</span><span class="check-label t-small">' + label + '</span></label>'; }
@@ -237,14 +253,14 @@
     var stamps = ''; for (var i = 0; i < R.stampGoal; i++) stamps += '<span class="stamp' + (i < m.stamps ? ' is-on' : '') + (i === R.stampGoal - 1 && i >= m.stamps ? ' is-gift' : '') + '">' + (i < m.stamps ? P.cup(24) : (i === R.stampGoal - 1 ? ic('gift', 18) : i + 1)) + '</span>';
     var periodEnd = P.fdate(m.joined + 365 * P.DAY);
     return brandHead() + '<div class="ps-pad" style="padding-top:4px">' +
-      '<div><div class="t-small sec">' + T('Halo,') + '</div><div class="t-h2">' + esc(first(m.name)) + '</div></div>' +
+      '<div><div class="t-small sec">' + T('Halo,') + '</div><div class="t-h2">' + esc(first(m.name)) + '</div></div>' + creqCard(m) +
       '<button type="button" class="mcard" data-act="showQr" aria-label="' + T('Tunjukkan QR member') + '"><div class="mcard-top"><span class="mcard-brand">' + P.wordmark(38, 'dark') + '</span>' + P.tierTag(t) + '</div>' +
       '<div style="position:relative;z-index:1"><div class="mcard-sub">' + T('Poin') + '</div><div class="mcard-pts">' + P.num(m.points) + '</div><div class="mcard-sub">' + T('Senilai {rp} bila dipakai bayar', { rp: P.rp(m.points * R.pointValue) }) + '</div></div>' +
-      '<div class="mcard-row"><div><div style="font-weight:600">' + esc(m.name) + '</div><div class="mcard-sub num">' + T('No. member') + ' ' + m.no + '</div></div><span class="mcard-qr">' + P.qr(m.no) + '</span></div></button>' +
+      '<div class="mcard-row"><div><div style="font-weight:600">' + esc(m.name) + '</div><div class="mcard-sub num">' + T('No. member') + ' ' + esc(m.no) + '</div></div><span class="mcard-qr">' + P.qr(m.no) + '</span></div></button>' +
       '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="showQr">' + ic('qrcode', 18) + '<span class="btn-label">' + T('Tunjukkan QR ke kasir') + '</span></button>' +
       '<div class="pcard"><div class="pcard-head"><span class="row">' + P.tierTag(t) + '<span class="t-small sec">' + T('poin {x}×', { x: P.dec(t.mult) }) + '</span></span><button type="button" class="link t-small" data-act="tiers">' + T('Lihat semua tier') + '</button></div>' +
       '<div class="pbar' + (P.tierLook(t) === 'gold' ? ' is-gold' : '') + '"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
-      '<div class="t-small sec">' + (nt ? T('Belanja {rp} lagi sebelum {d} untuk naik ke {t}.', { rp: '<b class="c-primary num">' + P.rp(nt.min - m.spend) + '</b>', d: periodEnd, t: nt.name }) : T('Kamu di tier tertinggi. Tier dicek lagi tiap 12 bulan.')) + '</div>' +
+      '<div class="t-small sec">' + (nt ? T('Belanja {rp} lagi sebelum {d} untuk naik ke {t}.', { rp: '<b class="c-primary num">' + P.rp(nt.min - m.spend) + '</b>', d: periodEnd, t: esc(nt.name) }) : T('Kamu di tier tertinggi. Tier dicek lagi tiap 12 bulan.')) + '</div>' +
       '<div class="t-small muted num">' + T('Belanja 12 bulan: {rp}', { rp: P.rp(m.spend) }) + '</div></div>' +
       '<div class="pcard"><div class="pcard-head"><span class="pcard-title">' + T('Kartu stempel') + '</span><span class="tag tag-brand num">' + m.stamps + ' / ' + R.stampGoal + '</span></div><div class="stamps">' + stamps + '</div>' +
       '<div class="t-small sec">' + T('{n} cup lagi, dapat cup kecil gratis.', { n: R.stampGoal - m.stamps }) + '</div></div>' +
@@ -281,7 +297,9 @@
   };
 
   SCR.riwayat = function () {
-    var m = me(), items = P.S.log.filter(function (l) { return l.memberId === m.id; }).sort(function (a, b) { return b.at - a.at; });
+    var m = me(), items = P.S.log.filter(function (l) { return l.memberId === m.id; });
+    if (m.migr) items = items.concat([{ kind: 'mig', at: m.migr.at, points: P.migPts(m.id) }]);
+    items.sort(function (a, b) { return b.at - a.at; });
     var out = '', lastM = '';
     items.forEach(function (l) {
       var mo = P.fmonth(l.at); if (mo !== lastM) { out += '<div class="month-label">' + mo + '</div>'; lastM = mo; }
@@ -291,14 +309,15 @@
   };
   function histRow(l) {
     var when = P.fdate(l.at, true) + ' · ' + P.ftime(l.at);
-    if (l.kind === 'sale') return '<div class="hist-row"><span class="hist-ic">' + ic('receipt', 18) + '</span><span class="hist-main"><span class="t-strong' + (l.void ? ' strike' : '') + '">' + T('Belanja di {o}', { o: l.outlet }) + ' <span class="num">' + P.rp(l.amount) + '</span></span><span class="t-small sec">' + when + ' · ' + l.receipt + (l.void ? ' · <span class="c-danger">' + T('Dibatalkan') + '</span>' : '') + '</span></span><span class="hist-side">' +
+    if (l.kind === 'sale') return '<div class="hist-row"><span class="hist-ic">' + ic('receipt', 18) + '</span><span class="hist-main"><span class="t-strong' + (l.void ? ' strike' : '') + '">' + T('Belanja di {o}', { o: esc(P.olx(l)) }) + ' <span class="num">' + P.rp(l.amount) + '</span></span><span class="t-small sec">' + when + ' · ' + esc(l.receipt) + (l.void ? ' · <span class="c-danger">' + T('Dibatalkan') + '</span>' : '') + '</span></span><span class="hist-side">' +
       (l.void ? '<span class="minus num t-small">' + T('{n} poin', { n: '−' + l.points }) + '</span>' : '<span class="plus num t-small">' + T('{n} poin', { n: '+' + l.points }) + '</span>' + (l.stamps ? '<span class="t-small sec num">' + T('{n} stempel', { n: '+' + l.stamps }) + '</span>' : '')) + '</span></div>';
-    if (l.kind === 'tier') return '<div class="hist-row"><span class="hist-ic is-up">' + ic('crown', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Naik ke {t}', { t: l.title }) + '</span><span class="t-small sec">' + when + '</span></span></div>';
+    if (l.kind === 'tier') return '<div class="hist-row"><span class="hist-ic is-up">' + ic('crown', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Naik ke {t}', { t: esc(P.tn(l.title)) }) + '</span><span class="t-small sec">' + when + '</span></span></div>';
     if (l.kind === 'redeem') return '<div class="hist-row"><span class="hist-ic">' + ic('gift', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Tukar poin: {v}', { v: T(l.title) }) + '</span><span class="t-small sec">' + when + '</span></span><span class="hist-side"><span class="minus num t-small">' + T('{n} poin', { n: '−' + Math.abs(l.points) }) + '</span></span></div>';
     if (l.kind === 'pay') return '<div class="hist-row"><span class="hist-ic">' + ic('coins', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Bayar pakai poin') + '</span><span class="t-small sec">' + when + ' · ' + T('potongan {rp}', { rp: P.rp(l.amount) }) + '</span></span><span class="hist-side"><span class="minus num t-small">' + T('{n} poin', { n: '−' + Math.abs(l.points) }) + '</span></span></div>';
     if (l.kind === 'voucher') return '<div class="hist-row"><span class="hist-ic">' + ic('ticket', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Voucher dipakai: {v}', { v: T(l.title) }) + '</span><span class="t-small sec">' + when + ' · ' + esc(l.outlet || '') + '</span></span></div>';
     if (l.kind === 'join') return '<div class="hist-row"><span class="hist-ic">' + ic('user-plus', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Mulai jadi member Kamtono') + '</span><span class="t-small sec">' + when + '</span></span></div>';
-    if (l.kind === 'adjust') return '<div class="hist-row"><span class="hist-ic">' + ic('adjustments', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Penyesuaian poin') + '</span><span class="t-small sec">' + when + ' · ' + esc(l.title || '') + '</span></span><span class="hist-side"><span class="' + (l.points < 0 ? 'minus' : 'plus') + ' num t-small">' + T('{n} poin', { n: (l.points > 0 ? '+' : '−') + Math.abs(l.points) }) + '</span></span></div>';
+    if (l.kind === 'expire') return '<div class="hist-row"><span class="hist-ic">' + ic('hourglass', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Poin kedaluwarsa') + '</span><span class="t-small sec">' + when + '</span></span><span class="hist-side"><span class="minus num t-small">' + T('{n} poin', { n: '−' + Math.abs(l.points) }) + '</span></span></div>';
+    if (l.kind === 'mig') return '<div class="hist-row"><span class="hist-ic">' + ic('file-import', 18) + '</span><span class="hist-main"><span class="t-strong">' + T('Saldo awal dari data lama') + '</span><span class="t-small sec">' + when + '</span></span><span class="hist-side"><span class="plus num t-small">' + T('{n} poin', { n: '+' + P.num(l.points) }) + '</span></span></div>';
     return '';
   }
 
@@ -306,7 +325,7 @@
     var t = P.tierOf(m);
     return '<div class="pass' + (kind === 'samsung' ? ' is-samsung' : '') + '"><div class="pass-head"><span class="mcard-brand">' + P.sjLogo(28) + P.wordmark(30) + '</span><span class="t-small" style="opacity:.8">' + esc(m.name) + '</span></div>' +
       '<div class="pass-fields"><div><div class="pass-label">' + T('POIN') + '</div><div class="pass-val">' + P.num(m.points) + '</div></div><div><div class="pass-label">' + T('TIER') + '</div><div class="pass-val">' + esc(t.name) + '</div></div><div><div class="pass-label">' + T('STEMPEL') + '</div><div class="pass-val">' + m.stamps + '/' + P.S.rules.stampGoal + '</div></div></div>' +
-      '<div class="pass-qr">' + P.qr(m.no + 'w') + '</div><div class="center t-small" style="opacity:.75;padding:0 0 14px">' + T('No. member') + ' ' + m.no + '</div></div>';
+      '<div class="pass-qr">' + P.qr(m.no + 'w') + '</div><div class="center t-small" style="opacity:.75;padding:0 0 14px">' + T('No. member') + ' ' + esc(m.no) + '</div></div>';
   }
   SCR.wallet = function () {
     var m = me(), ap = walletTab === 'apple', has = m.wallet === walletTab;
@@ -332,11 +351,12 @@
 
   SCR.akun = function () {
     var m = me();
-    function tog(k, label, hint) { return '<div class="row between" style="padding:6px 0"><span class="stack" style="--gap:0"><span class="t-strong">' + label + '</span>' + (hint ? '<span class="t-small sec">' + hint + '</span>' : '') + '</span><button type="button" class="toggle' + (m[k] ? ' is-on' : '') + '" role="switch" aria-checked="' + !!m[k] + '" aria-label="' + esc(label) + '" data-act="pref" data-k="' + k + '"><span class="toggle-track"><span class="toggle-thumb"></span></span></button></div>'; }
+    function tog(k, label, hint, dis) { return '<div class="row between" style="padding:6px 0"><span class="stack" style="--gap:0"><span class="t-strong">' + label + '</span>' + (hint ? '<span class="t-small sec">' + hint + '</span>' : '') + '</span><button type="button" class="toggle' + (m[k] ? ' is-on' : '') + '" role="switch" aria-checked="' + !!m[k] + '" aria-label="' + esc(label) + '" data-act="pref" data-k="' + k + '"' + (dis ? ' disabled' : '') + '><span class="toggle-track"><span class="toggle-thumb"></span></span></button></div>'; }
+    function nv(v) { return v ? esc(v) : '<span class="muted">' + T('Belum diisi') + '</span>'; }
     return head(T('Akun')) + '<div class="ps-pad" style="padding-top:0">' +
       '<div class="pcard"><div class="row" style="--gap:12px">' + P.avatar(m, 48) + '<div class="stack grow" style="--gap:2px"><span class="t-h3">' + esc(m.name) + '</span><span class="row" style="--gap:6px">' + P.tierTag(P.tierOf(m), true) + '<span class="t-small sec">' + T('member sejak {d}', { d: P.fmonth(m.joined) }) + '</span></span></div></div>' +
-      '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Nomor HP') + '</span><span class="lv-value num">' + (m.phone ? P.fmtPhone(m.phone) : '–') + '</span></div><div class="lv-row"><span class="lv-label">' + T('Email') + '</span><span class="lv-value">' + esc(m.email || '–') + '</span></div><div class="lv-row"><span class="lv-label">' + T('Ulang tahun') + '</span><span class="lv-value">' + esc(m.bday || '–') + '</span></div></div></div>' +
-      '<div class="pcard"><span class="pcard-title">' + T('Izin promo') + '</span>' + tog('promoWa', T('Promo lewat WhatsApp')) + tog('promoEmail', T('Promo lewat email')) +
+      '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Nomor HP') + '</span><span class="lv-value num">' + nv(m.phone ? P.fmtPhone(m.phone) : '') + '</span></div><div class="lv-row"><span class="lv-label">' + T('Email') + '</span><span class="lv-value ellip">' + nv(m.email) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Ulang tahun') + '</span><span class="lv-value">' + nv(m.bday) + '</span></div></div></div>' + creqCard(m) +
+      '<div class="pcard"><span class="pcard-title">' + T('Izin promo') + '</span>' + tog('promoWa', T('Promo lewat WhatsApp'), m.phone ? '' : T('Belum ada nomor WhatsApp'), !m.phone) + tog('promoEmail', T('Promo lewat email'), m.email ? '' : T('Belum ada email'), !m.email) +
       '<span class="t-small muted">' + T('Pesan penting (kode, poin, tier) tetap dikirim.') + '</span></div>' +
       '<div class="pcard"><span class="pcard-title">' + T('Data saya') + '</span><button type="button" class="btn btn-secondary btn-block" data-act="exportMe">' + ic('download', 18) + '<span class="btn-label">' + T('Unduh data saya') + '</span></button><button type="button" class="btn btn-ghost btn-block c-danger" data-act="deleteMe">' + ic('trash', 18) + '<span class="btn-label">' + T('Hapus akun') + '</span></button></div>' +
       '<button type="button" class="btn btn-secondary btn-block" data-act="logout">' + ic('logout', 18) + '<span class="btn-label">' + T('Keluar') + '</span></button>' +
@@ -370,14 +390,24 @@
 
   /* a cashier invite sent from the tablet (shared demo state) arrives as a WhatsApp banner on the phone */
   function checkInvite() {
+    if (!WA_ROUTES[route] && !document.querySelector('.psheet, .pnotif')) {
+      var cr = P.S.inbox.filter(function (i) { return i.memberId === me().id && i.kind === 'consent' && !i.read && !i.notified && !i.done; })[0];
+      if (cr) { cr.notified = true; P.save(); showNotif('consent', cr); return; }
+    }
     var inv = W.lastInvite(); if (!inv || inv.notified || inv.seen || WA_ROUTES[route]) return;
     if (document.querySelector('.psheet, .pnotif')) return;
     inv.notified = true; P.save(); showNotif('invite');
   }
 
-  function showNotif(kind) {
+  function showNotif(kind, item) {
     var l = document.getElementById('psl'); if (!l) return;
     var html;
+    if (kind === 'consent') {
+      var em = item.ch === 'email';
+      l.innerHTML = '<button type="button" class="pnotif" data-act="creqOpen" data-ch="' + item.cch + '"><span class="pnotif-app"' + (em ? ' style="background:#1f5799"' : '') + '>' + ic(em ? 'mail' : 'brand-whatsapp', 20) + '</span><span class="stack grow" style="--gap:2px"><span class="row between"><b>' + (em ? T('Email') + ' · ' + esc(P.BRAND.name) : 'Providea Loyalty') + '</b><span class="t-small muted">' + T('sekarang') + '</span></span>' +
+        '<span class="t-small">' + esc(T(item.title)) + '</span><span class="t-small c-brand">' + T('Ketuk untuk melihat permintaan') + '</span></span></button>';
+      return;
+    }
     if (kind === 'invite' || kind === 'wa-auth') {
       var inv = kind === 'invite';
       html = '<button type="button" class="pnotif" data-act="' + (inv ? 'openInvite' : 'openAuth') + '"><span class="pnotif-app">' + ic('brand-whatsapp', 20) + '</span><span class="stack grow" style="--gap:2px"><span class="row between"><b>Providea Loyalty</b><span class="t-small muted">' + T('sekarang') + '</span></span>' +
@@ -387,7 +417,7 @@
     }
     if (kind === 'wallet') {
       var m = me();
-      html = '<button type="button" class="pnotif" data-act="dismissNotif"><span class="pnotif-app is-wallet">' + ic('wallet', 20) + '</span><span class="stack grow" style="--gap:2px"><span class="row between"><b>' + esc(P.BRAND.name) + '</b><span class="t-small muted">' + T('sekarang') + '</span></span><span class="t-small">' + T('Poin bertambah. Saldo kamu {n} poin, {t}.', { n: P.num(m.points), t: P.tierOf(m).name }) + '</span></span></button>';
+      html = '<button type="button" class="pnotif" data-act="dismissNotif"><span class="pnotif-app is-wallet">' + ic('wallet', 20) + '</span><span class="stack grow" style="--gap:2px"><span class="row between"><b>' + esc(P.BRAND.name) + '</b><span class="t-small muted">' + T('sekarang') + '</span></span><span class="t-small">' + T('Poin bertambah. Saldo kamu {n} poin, {t}.', { n: P.num(m.points), t: esc(P.tierOf(m).name) }) + '</span></span></button>';
     } else {
       html = '<button type="button" class="pnotif" data-act="fillOtp"><span class="pnotif-app"' + (kind === 'mail' ? ' style="background:#1f5799"' : '') + '>' + ic(kind === 'mail' ? 'mail' : 'brand-whatsapp', 20) + '</span><span class="stack grow" style="--gap:2px"><span class="row between"><b>' + (kind === 'mail' ? T('Email') + ' · ' : '') + esc(P.BRAND.name) + '</b><span class="t-small muted">' + T('sekarang') + '</span></span><span class="t-small">' + T('Kode member Kamtono: 482 913. Jangan berikan kode ini ke siapa pun.') + '</span><span class="t-small c-brand">' + T('Ketuk untuk mengisi kode') + '</span></span></button>';
     }
@@ -404,17 +434,26 @@
   function welcomeSheet() {
     var m = me();
     if (m.pending) { completeSheet(m); return; }
+    if (m.cAsk) { waConsentSheet(m); return; }
     sheet(T('Selamat datang'), '<span class="success-burst">' + ic('mood-smile', 36) + '</span><h3 class="t-h2 center">' + T('Halo {n}, kamu member Silver', { n: esc(first(m.name)) }) + '</h3><p class="sec center">' + T('Hadiah sambutan sudah ada di Voucher: gratis topping. Tunjukkan QR ke kasir setiap belanja.') + '</p>' +
       '<button type="button" class="btn btn-primary btn-block" data-act="closeSheet">' + T('Lihat kartu') + '</button><button type="button" class="btn btn-wallet btn-block" data-act="walletGo" data-v="apple">' + ic('brand-apple', 18) + '<span class="btn-label">' + T('Tambah ke Apple Wallet') + '</span></button>');
   }
+  /* joined by sending DAFTAR on WhatsApp: the card is active; promo consent per channel is the member's choice */
+  function waConsentSheet(m) {
+    cs = { id: m.id, wa: true, pWa: false, pEm: false, email: m.email || '' };
+    sheet(T('Selamat datang'), '<span class="success-burst">' + ic('mood-smile', 36) + '</span><h3 class="t-h2 center">' + T('Halo {n}, kamu member Silver', { n: esc(first(m.name)) }) + '</h3><p class="sec center">' + T('Hadiah sambutan sudah ada di Voucher: gratis topping. Tunjukkan QR ke kasir setiap belanja.') + '</p>' +
+      promoChecks('cs', false, false, true, okMail(cs.email), field(T('Email (boleh dikosongkan)'), '<div class="input input-lg"><input data-cs="email" type="email" inputmode="email" value="' + esc(cs.email) + '" placeholder="' + T('nama@example.com') + '"></div>')) +
+      '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="waConsentGo">' + T('Simpan dan lihat kartu') + '</button><button type="button" class="btn btn-wallet btn-block" data-act="walletGo" data-v="apple">' + ic('brand-apple', 18) + '<span class="btn-label">' + T('Tambah ke Apple Wallet') + '</span></button>');
+  }
   /* invited by the cashier: the customer adds a name and gives consent on their own phone */
   function completeSheet(m) {
-    cs = { id: m.id, name: m.name, bday: '', consent: false, age: false, promo: false };
+    cs = { id: m.id, name: m.name, bday: '', consent: false, age: false, pWa: false, pEm: false, email: m.email || '' };
     function ck(k, label) { return '<label class="check" style="align-items:flex-start"><input type="checkbox" data-cs="' + k + '"><span class="check-box" style="margin-top:1px">' + ic('check', 14) + '</span><span class="check-label t-small">' + label + '</span></label>'; }
     sheet(T('Lengkapi pendaftaran'), '<p class="sec">' + T('Kasir Kamtono sudah mendaftarkan nomor {p}. Lengkapi data ini untuk mengaktifkan kartu.', { p: '<span class="num">' + esc(P.fmtPhone(m.phone)) + '</span>' }) + '</p>' +
       field(T('Nama panggilan'), '<div class="input input-lg"><input data-cs="name" value="' + esc(m.name) + '" autocomplete="name"></div>') +
       field(T('Tanggal lahir (boleh dikosongkan)'), '<div class="input input-lg"><input data-cs="bday" type="date"></div>', T('Untuk hadiah ulang tahun.')) +
-      '<div class="stack" style="--gap:10px">' + ck('consent', T('Saya setuju dengan Syarat dan Kebijakan Privasi Kamtono.')) + ck('age', T('Umur saya 17 tahun ke atas, atau saya sudah dapat izin orang tua.')) + ck('promo', T('Kirim info promo ke WhatsApp saya. Bisa berhenti kapan saja.')) + '</div>' +
+      '<div class="stack" style="--gap:10px">' + ck('consent', T('Saya setuju dengan Syarat dan Kebijakan Privasi Kamtono.')) + ck('age', T('Umur saya 17 tahun ke atas, atau saya sudah dapat izin orang tua.')) + '</div>' +
+      promoChecks('cs', false, false, true, okMail(cs.email), field(T('Email (boleh dikosongkan)'), '<div class="input input-lg"><input data-cs="email" type="email" inputmode="email" value="' + esc(cs.email) + '" placeholder="' + T('nama@example.com') + '"></div>')) +
       '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="completeGo" disabled>' + T('Simpan dan buka kartu') + '</button>');
   }
   function csOk() { return cs && cs.consent && cs.age && String(cs.name || '').trim(); }
@@ -457,7 +496,7 @@
   ACT.waSend = function (el) {
     var kind = el.dataset.k, st = wst(kind); if (st.sent) return;
     st.sent = true;
-    if (kind === 'daftar') { W.joinViaWa({ name: draft.name, phone: draft.phone }); P.S.me = 'm-new'; userPickedNew = true; P.save(); }
+    if (kind === 'daftar') { W.joinViaWa({ name: draft.name, phone: draft.phone, src: waBack === 'join' ? 'web' : 'qr' }); P.S.me = 'm-new'; userPickedNew = true; P.save(); }
     renderPhone();
     clearTimeout(waTimer);
     waTimer = setTimeout(function () {
@@ -481,11 +520,36 @@
   };
   ACT.completeGo = function () {
     var m = cs && P.member(cs.id); if (!m || !csOk()) return;
-    m.name = cs.name.trim(); m.promoWa = !!cs.promo; m.pending = false;
+    m.name = cs.name.trim(); m.pending = false; applyConsent(m, cs);
     if (cs.bday) m.bday = P.fdate(new Date(cs.bday).getTime(), true);
     P.S.inbox.forEach(function (i) { if (i.memberId === m.id && i.kind === 'invite') i.read = true; });
     P.save(); cs = null; closeSheet(); renderPhone(); welcomeSheet();
   };
+
+  /* promo consent chosen on the phone (sign-up, invite completion, WhatsApp join) */
+  function applyConsent(m, c) {
+    if (c.email && okMail(c.email)) m.email = c.email.trim();
+    if (c.pWa && m.phone) P.consentSet(m, 'wa', true, 'join');
+    if (c.pEm && m.email) P.consentSet(m, 'email', true, 'join');
+  }
+  ACT.waConsentGo = function () { var m = cs && P.member(cs.id); if (!m) return; applyConsent(m, cs); m.cAsk = false; P.save(); cs = null; closeSheet(); renderPhone(); P.toast(m.promoWa || m.promoEmail ? T('Pilihan izin promo disimpan') : T('Tanpa promo. Bisa diubah di menu Akun.'), 'shield-check'); };
+  /* a consent request from the brand (sent from the dashboard): the member accepts or declines */
+  function creqSheet(m, ch) {
+    var nm = ch === 'wa' ? 'WhatsApp' : T('email'), r = m.creq && m.creq[ch];
+    sheet(T('Izin promo'), '<span class="success-burst">' + ic(ch === 'wa' ? 'brand-whatsapp' : 'mail', 32) + '</span><h3 class="t-h2 center">' + T('Kamtono minta izin kirim promo lewat {c}', { c: nm }) + '</h3>' +
+      '<p class="sec center">' + T('Isinya promo, voucher, dan kabar menu baru. Paling banyak 2 promo per minggu.') + '</p>' +
+      (ch === 'email' ? '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Email') + '</span><span class="lv-value">' + esc(m.email) + '</span></div></div>' : '<div class="lv-list"><div class="lv-row"><span class="lv-label">WhatsApp</span><span class="lv-value num">' + esc(P.fmtPhone(m.phone)) + '</span></div></div>') +
+      '<p class="t-small muted center">' + (r ? T('Dikirim {a}.', { a: P.ago(r.at) }) + ' ' : '') + T('Kamu bisa berhenti kapan saja di menu Akun.') + '</p>' +
+      '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="creqYes" data-ch="' + ch + '">' + ic('check', 18) + '<span class="btn-label">' + T('Setujui') + '</span></button><button type="button" class="btn btn-secondary btn-block" data-act="creqNo" data-ch="' + ch + '">' + T('Tidak sekarang') + '</button>');
+  }
+  ACT.creqOpen = function (el) { ACT.dismissNotif(); creqSheet(me(), el.dataset.ch); };
+  ACT.creqYes = function (el) { var m = me(), ch = el.dataset.ch; P.consentSet(m, ch, true, 'request'); P.addAudit(m.name, 'Menyetujui promo {c} lewat tautan izin', { c: ch === 'wa' ? 'WhatsApp' : 'email' }); P.save(); closeSheet(); renderPhone(); P.toast(T('Promo lewat {c} dinyalakan', { c: ch === 'wa' ? 'WhatsApp' : T('email') }), 'circle-check'); };
+  ACT.creqNo = function (el) { var m = me(), ch = el.dataset.ch; P.consentSet(m, ch, false, 'decline'); P.save(); closeSheet(); renderPhone(); P.toast(T('Tidak apa-apa. Kamu tidak menerima promo lewat saluran ini.'), 'info-circle'); };
+  function pendingReq(m) { return ['wa', 'email'].filter(function (ch) { return m.creq && m.creq[ch] && !(ch === 'wa' ? m.promoWa : m.promoEmail); }); }
+  function creqCard(m) {
+    var p = pendingReq(m); if (!p.length) return '';
+    return p.map(function (ch) { return '<button type="button" class="pcard creq-card" data-act="creqOpen" data-ch="' + ch + '"><span class="row" style="--gap:12px"><span class="vchip-ic">' + ic(ch === 'wa' ? 'brand-whatsapp' : 'mail', 22) + '</span><span class="stack grow" style="--gap:2px;text-align:left"><span class="t-strong">' + T('Permintaan izin promo') + '</span><span class="t-small sec">' + T('Kamtono minta izin kirim promo lewat {c}', { c: ch === 'wa' ? 'WhatsApp' : T('email') }) + '</span></span>' + ic('chevron-right', 16) + '</span></button>'; }).join('');
+  }
 
   /* sign in again */
   ACT.logout = function () { signInAs = me().id; otp = ''; closeSheet(); go('masuk'); P.toast(T('Kamu sudah keluar'), 'logout'); };
@@ -507,7 +571,7 @@
   }
   ACT.showQr = function () {
     var m = me(), left = 30, tick = 0;
-    function body() { return '<div class="qr-box" style="width:240px;margin:0 auto">' + P.qr(m.no + ':' + tick) + '</div><div class="center stack" style="--gap:2px"><span class="t-h3">' + esc(m.name) + '</span><span class="t-small sec num">' + T('No. member') + ' ' + m.no + '</span></div>' +
+    function body() { return '<div class="qr-box" style="width:240px;margin:0 auto">' + P.qr(m.no + ':' + tick) + '</div><div class="center stack" style="--gap:2px"><span class="t-h3">' + esc(m.name) + '</span><span class="t-small sec num">' + T('No. member') + ' ' + esc(m.no) + '</span></div>' +
       '<div class="row" style="justify-content:center">' + P.tierTag(P.tierOf(m)) + '<span class="tag tag-outline num">' + T('Kode berganti dalam {s} detik', { s: left }) + '</span></div><p class="t-small sec center">' + T('Tunjukkan ke kasir untuk dapat poin, pakai voucher, atau bayar pakai poin. Tangkapan layar tidak bisa dipakai.') + '</p>'; }
     sheet(T('QR member'), body());
     qrTimer = setInterval(function () { left -= 1; if (left <= 0) { left = 30; tick += 1; } var b = document.querySelector('.psheet-body'); if (b) b.innerHTML = body(); else clearInterval(qrTimer); }, 1000);
@@ -526,7 +590,7 @@
     sheet(T(v.title), '<span class="t-small sec center">' + esc(T(v.src)) + '</span><div class="qr-box" style="width:220px;margin:0 auto;' + (used ? 'opacity:.35' : '') + '">' + P.qr(v.code) + '</div>' +
       '<div class="center t-h2 num" style="letter-spacing:.08em">' + esc(P.vcode(v.code)) + '</div>' +
       (used ? '<div class="result is-bad">' + ic('circle-x', 20) + '<span class="t-small">' + T('Sudah dipakai {d} pukul {t} di {o}.', { d: P.fdate(used.at), t: P.ftime(used.at), o: esc(P.ol(used.outlet)) }) + '</span></div>'
-        : '<div class="row wrap" style="justify-content:center"><span class="tag tag-brand">' + T('Sekali pakai') + '</span><span class="tag tag-outline">' + T('Berlaku s.d. {d}', { d: P.fdate(v.exp) }) + '</span>' + (v.tier ? '<span class="tag tag-outline">' + T('Khusus {t} ke atas', { t: P.tierById(v.tier).name }) + '</span>' : '') + '</div><p class="t-small sec center">' + T('Tunjukkan QR ini ke kasir, atau sebutkan kodenya.') + '</p>') +
+        : '<div class="row wrap" style="justify-content:center"><span class="tag tag-brand">' + T('Sekali pakai') + '</span><span class="tag tag-outline">' + T('Berlaku s.d. {d}', { d: P.fdate(v.exp) }) + '</span>' + (v.tier ? '<span class="tag tag-outline">' + T('Khusus {t} ke atas', { t: esc(P.tierById(v.tier).name) }) + '</span>' : '') + '</div><p class="t-small sec center">' + T('Tunjukkan QR ini ke kasir, atau sebutkan kodenya.') + '</p>') +
       '<button type="button" class="btn btn-secondary btn-block" data-act="closeSheet">' + T('Tutup') + '</button>');
   };
   ACT.vTab = function (el) { vTab = el.dataset.v; renderPhone(); };
@@ -549,17 +613,18 @@
     var m = me(), ap = walletTab === 'apple';
     sheet(ap ? 'Apple Wallet' : 'Samsung Wallet', passHtml(m, walletTab) + '<p class="t-small sec center">' + T('Kartu ini akan diperbarui otomatis oleh Kamtono.') + '</p><button type="button" class="btn ' + (ap ? 'btn-wallet' : 'btn-samsung') + ' btn-block" data-act="walletAddGo">' + T('Tambah') + '</button>');
   };
-  ACT.walletAddGo = function () { var m = me(); m.wallet = walletTab; P.save(); closeSheet(); renderPhone(); P.toast(T('Kartu masuk ke Wallet')); };
+  ACT.walletAddGo = function () { var m = me(); P.walletAdd(m, walletTab); P.save(); closeSheet(); renderPhone(); P.toast(T('Kartu masuk ke Wallet')); };
   ACT.walletNotif = function () { showNotif('wallet'); };
   ACT.install = function () { P.toast(T('Halaman member dipasang di layar utama (demo)')); };
   ACT.msg = function (el) {
     var i = P.S.inbox.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!i) return;
     i.read = true; P.save(); renderPhone();
+    if (i.kind === 'consent') { if (i.done || !(me().creq && me().creq[i.cch])) { sheet(T(i.title), '<p class="sec">' + esc(T(i.body)) + '</p><span class="t-small muted">' + P.fdate(i.at) + ' · ' + P.ftime(i.at) + '</span><div class="result ' + (i.done === 'yes' ? 'is-ok' : '') + '">' + ic(i.done === 'yes' ? 'circle-check' : 'info-circle', 20) + '<span class="t-small">' + (i.done === 'yes' ? T('Sudah kamu setujui.') : T('Permintaan ini sudah selesai.')) + '</span></div>'); return; } creqSheet(me(), i.cch); return; }
     var inv = i.kind === 'invite' && me().pending;
     sheet(T(i.title, iv(i.v)), '<p class="sec">' + esc(T(i.body, iv(i.v))) + '</p><span class="t-small muted">' + P.fdate(i.at) + ' · ' + P.ftime(i.at) + '</span>' +
       (inv ? '<button type="button" class="btn btn-primary btn-block" data-act="completeOpen">' + T('Lengkapi pendaftaran') + '</button>' : '<button type="button" class="btn btn-primary btn-block" data-act="go" data-r="voucher">' + T('Lihat voucher') + '</button>'));
   };
-  ACT.pref = function (el) { var m = me(), k = el.dataset.k; m[k] = !m[k]; P.save(); renderPhone(); P.toast(m[k] ? T('Izin promo dinyalakan') : T('Izin promo dimatikan')); };
+  ACT.pref = function (el) { var m = me(), k = el.dataset.k, ch = k === 'promoWa' ? 'wa' : 'email'; P.consentSet(m, ch, !m[k], 'self'); P.save(); renderPhone(); P.toast(m[k] ? T('Izin promo dinyalakan') : T('Izin promo dimatikan')); };
   ACT.exportMe = function () { P.toast(T('Data kamu dikirim ke email dalam bentuk file (demo)')); };
   ACT.deleteMe = function () {
     sheet(T('Hapus akun?'), '<p class="sec">' + T('Poin, voucher, dan riwayat kamu di Kamtono akan dihapus. Ini tidak bisa dibatalkan.') + '</p><button type="button" class="btn btn-danger btn-block" data-act="deleteGo">' + T('Hapus akun') + '</button><button type="button" class="btn btn-secondary btn-block" data-act="closeSheet">' + T('Batal') + '</button>');
@@ -585,10 +650,13 @@
     var now = Date.now(), ph = joinTab === 'phone';
     var digits = draft.phone.replace(/\D/g, '').replace(/^62/, '0'); if (digits[0] !== '0') digits = '0' + digits;
     ['members', 'vouchers', 'log', 'inbox'].forEach(function (k) { P.S[k] = P.S[k].filter(function (x) { return (x.memberId || x.id) !== 'm-new'; }); });
-    P.S.members.unshift({ id: 'm-new', name: draft.name.trim() || 'Nadia Putri', phone: ph ? digits : '', email: ph ? '' : draft.email, spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
-      promoWa: ph && draft.promo, promoEmail: !ph && draft.promo, bday: draft.bday ? P.fdate(new Date(draft.bday).getTime(), true) : '', no: '2611-' + String(2000 + Math.floor(Math.random() * 7000)), wallet: '' });
-    P.S.vouchers.unshift({ id: P.uid('v-'), memberId: 'm-new', title: 'Gratis topping', src: 'Hadiah sambutan', code: P.code('WL' + Math.floor(Math.random() * 9)), exp: now + 30 * P.DAY, kind: 'free', value: 8000 });
-    P.S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: 'm-new', at: now, by: 'QR meja kasir', outlet: 'Cempaka' });
+    var wa = joinContact('wa'), em = joinContact('email');
+    var m = W.v7({ id: 'm-new', name: draft.name.trim() || 'Nadia Putri', phone: ph ? digits : wa, email: ph ? em : draft.email.trim(), spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
+      promoWa: false, promoEmail: false, bday: draft.bday ? P.fdate(new Date(draft.bday).getTime(), true) : '', dob: draft.bday || '', no: '2611-' + String(2000 + Math.floor(Math.random() * 7000)), wallet: '' }, { k: 'web', at: now, oi: 0 });
+    m.dob = draft.bday || '';
+    P.S.members.unshift(m); applyConsent(m, { pWa: draft.pWa && !!m.phone, pEm: draft.pEm && !!m.email });
+    P.S.vouchers.unshift({ id: P.uid('v-'), memberId: 'm-new', title: 'Gratis topping', src: 'Hadiah sambutan', code: P.code('WL' + Math.floor(Math.random() * 9)), at: now, exp: now + 30 * P.DAY, kind: 'free', value: 8000 });
+    P.S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: 'm-new', at: now, by: 'Website', outlet: 'Cempaka' });
     P.S.inbox.unshift({ id: P.uid('i'), memberId: 'm-new', ch: ph ? 'wa' : 'email', title: 'Selamat datang di Kamtono', body: 'Kamu member Silver. Voucher gratis topping sudah ada di halaman member.', at: now, read: false });
     P.S.checkins.unshift({ id: P.uid('c'), memberId: 'm-new', at: now, seen: false, isNew: true });
   }
@@ -598,11 +666,12 @@
   /* inputs */
   app.addEventListener('input', function (e) {
     var c = e.target.getAttribute('data-cs');
-    if (c && cs) { cs[c] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; var g = document.querySelector('[data-act="completeGo"]'); if (g) g.disabled = !csOk(); return; }
+    if (c && cs) { cs[c] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (c === 'email') { var sh = document.querySelector('.psheet'); if (sh) syncChecks(sh, true, okMail(cs.email)); if (!okMail(cs.email)) cs.pEm = false; } var g = document.querySelector('[data-act="completeGo"]'); if (g) g.disabled = !csOk(); return; }
     var k = e.target.getAttribute('data-bind'); if (!k) return;
     if (k === 'otp') { otp = e.target.value.replace(/\D/g, '').slice(0, 6); var pos = otp.length; renderPhone(); var i = document.querySelector('.otp-input'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } if (otp.length === 6) setTimeout(ACT.verify, 300); return; }
     if (e.target.type === 'checkbox') return;
-    draft[k] = k === 'phone' || k === 'lphone' ? '0' + e.target.value.replace(/\D/g, '').replace(/^0/, '') : e.target.value;
+    draft[k] = k === 'phone' || k === 'lphone' || k === 'ophone' ? (e.target.value.replace(/\D/g, '') ? '0' + e.target.value.replace(/\D/g, '').replace(/^0/, '') : '') : e.target.value;
+    if (['phone', 'ophone', 'email', 'oemail'].indexOf(k) >= 0) { var jf = document.querySelector('.join-form'); if (jf) { syncChecks(jf, !!joinContact('wa'), !!joinContact('email')); if (!joinContact('wa')) draft.pWa = false; if (!joinContact('email')) draft.pEm = false; } }
     var btn = document.querySelector('[data-act="sendCode"]');
     if (btn) { var ph = joinTab === 'phone'; btn.disabled = !(draft.consent && draft.age && draft.name.trim() && (ph ? draft.phone.replace(/\D/g, '').length >= 10 : /.+@.+\..+/.test(draft.email))); }
   });

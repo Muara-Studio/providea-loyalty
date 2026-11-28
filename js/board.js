@@ -617,7 +617,7 @@
   /* ════════════ layout actions ════════════ */
   function ask(id) {
     if (window.PLAsk && window.PLAsk.open) window.PLAsk.open({ feature: 'ringkasan-' + id, title: T(W[id].name) });
-    else location.href = 'mailto:hello@providea.com?subject=' + encodeURIComponent('Providea Loyalty: ' + T(W[id].name));
+    else location.href = 'mailto:hello@providea.com.au?subject=' + encodeURIComponent('Providea Loyalty: ' + T(W[id].name));
   }
   function setWidth(id, v) {
     lay().w[id] = v; save();

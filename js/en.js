@@ -734,3 +734,9 @@ Object.assign(window.EN, {
   'Nomor milik merek sendiri': "The brand's own number",
   'Sekarang pesan dikirim dari nomor Providea Loyalty. Nomor WhatsApp milik merek sendiri menyusul di tahap berikutnya.': "For now messages are sent from the Providea Loyalty number. The brand's own WhatsApp number comes in the next phase."
 });
+
+/* 28 Nov 2026: site menu and footer, POS first (core.js runs on every page) */
+Object.assign(window.EN, {
+  'Kasir dan POS': 'Till and POS',
+  'Terhubung dengan POS, atau Kasir Providea sebagai add-on': 'Connected to your POS, or Kasir Providea as an add-on'
+});

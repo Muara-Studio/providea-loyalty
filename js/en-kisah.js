@@ -14,7 +14,7 @@ Object.assign(window.EN = window.EN || {}, {
   'Program seperti ini bisa jalan di outlet kamu.': 'A programme like this can run at your outlet.',
   'Coba demonya dulu. HP member, kasir, dan dashboard memakai data contoh yang sama.': 'Try the demo first. The member phone, the till and the dashboard share the same sample data.',
   'Coba demo': 'Try the demo',
-  'Minta akses membuka email ke hello@providea.com. Email siap dikirim dari aplikasi email kamu.': 'Ask for access opens an email to hello@providea.com. The email is ready to send from your email app.',
+  'Minta akses membuka email ke hello@providea.com.au. Email siap dikirim dari aplikasi email kamu.': 'Ask for access opens an email to hello@providea.com.au. The email is ready to send from your email app.',
   'Minta akses Providea Loyalty': 'Ask for access to Providea Loyalty',
   'Halo Providea, saya membaca kisah contoh {b} dan ingin mencoba Providea Loyalty untuk merek saya.': 'Hello Providea, I read the {b} sample story and would like to try Providea Loyalty for my brand.',
   'Nama merek:': 'Brand name:', 'Jumlah outlet:': 'Number of outlets:', 'POS yang dipakai:': 'POS in use:',

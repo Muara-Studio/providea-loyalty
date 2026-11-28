@@ -36,7 +36,9 @@
   }
   function digits(p) { var d = String(p || '').replace(/\D/g, '').replace(/^62/, '0'); if (d && d[0] !== '0') d = '0' + d; return d; }
   function phoneOk(p) { return /^08\d{8,11}$/.test(digits(p)); }
-  function welcomeVoucher(id, now) { return { id: P.uid('v-'), memberId: id, title: 'Gratis topping', src: 'Hadiah sambutan', code: P.code('WL' + Math.floor(Math.random() * 9)), exp: now + 30 * P.DAY, kind: 'free', value: 8000 }; }
+  function welcomeVoucher(id, now) { return { id: P.uid('v-'), memberId: id, title: 'Gratis topping', src: 'Hadiah sambutan', code: P.code('WL' + Math.floor(Math.random() * 9)), at: now, exp: now + 30 * P.DAY, kind: 'free', value: 8000 }; }
+  /* v7 fields of a new member: GUID, source funnel, tags, consent log (promo consent is asked after sign-up, on the member's phone) */
+  function v7(m, src) { m.guid = P.guid(); m.cid = ''; m.gender = ''; m.dob = ''; m.addr = null; m.tags = []; m.src = src; m.clog = []; m.creq = {}; m.wev = []; m.migr = null; return m; }
 
   /* 1. the member sends DAFTAR <brand>: the number is verified by the message itself (no OTP). Same record id as the
      phone join (m-new), so the member phone, the cashier tablet and the dashboard all show the same new member. */
@@ -45,8 +47,8 @@
     var S = P.S, id = 'm-new', now = Date.now();
     ['members', 'vouchers', 'log', 'inbox'].forEach(function (k) { S[k] = S[k].filter(function (x) { return (x.memberId || x.id) !== id; }); });
     S.checkins = S.checkins.filter(function (c) { return c.memberId !== id; });
-    S.members.unshift({ id: id, name: o.name || 'Nadia Putri', phone: digits(o.phone || '081312345678'), email: '', spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
-      promoWa: false, promoEmail: false, bday: '', no: '2611-' + String(2000 + Math.floor(Math.random() * 7000)), wallet: '', via: 'wa' });
+    S.members.unshift(v7({ id: id, name: o.name || 'Nadia Putri', phone: digits(o.phone || '081312345678'), email: '', spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
+      promoWa: false, promoEmail: false, bday: '', no: '2611-' + String(2000 + Math.floor(Math.random() * 7000)), wallet: '', via: 'wa', cAsk: true }, { k: o.src || 'qr', at: now, oi: 0, code: o.code || '' }));
     S.vouchers.unshift(welcomeVoucher(id, now));
     S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: id, at: now, by: 'Daftar via WhatsApp', outlet: 'Cempaka' });
     S.inbox.unshift({ id: P.uid('i'), memberId: id, ch: 'wa', title: 'Selamat datang di Kamtono', body: 'Kamu member Silver. Voucher gratis topping sudah ada di halaman member.', at: now, read: false });
@@ -61,8 +63,8 @@
     o = o || {};
     var S = P.S, now = Date.now(), id = 'm-k-' + now.toString(36), ph = digits(o.phone);
     var name = (o.name || '').trim() || T('Pelanggan baru');
-    S.members.unshift({ id: id, name: name, phone: ph, email: '', spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
-      promoWa: false, promoEmail: false, bday: '', no: '2611-' + String(3000 + Math.floor(Math.random() * 6000)), wallet: '', pending: true, via: 'invite' });
+    S.members.unshift(v7({ id: id, name: name, phone: ph, email: '', spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
+      promoWa: false, promoEmail: false, bday: '', no: '2611-' + String(3000 + Math.floor(Math.random() * 6000)), wallet: '', pending: true, via: 'invite' }, { k: 'invite', at: now, oi: 0, by: o.by || 'Ayu Kartika' }));
     S.vouchers.unshift(welcomeVoucher(id, now));
     S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: id, at: now, by: 'Undangan WhatsApp: Ayu', outlet: 'Cempaka' });
     S.inbox.unshift({ id: P.uid('i'), memberId: id, ch: 'wa', kind: 'invite', title: 'Lengkapi pendaftaran member Kamtono', body: 'Nomor ini didaftarkan sebagai member Kamtono di Outlet Cempaka. Lengkapi pendaftaran untuk melihat kartu dan poin.', at: now, read: false });
@@ -74,5 +76,5 @@
   function lastInvite() { var l = (P.S.wa || []).filter(function (w) { return w.kind === 'invite' && P.member(w.memberId); }); return l[0] || null; }
 
   window.PLWA = { word: word, kwJoin: kwJoin, kwLogin: kwLogin, code: CODE, fmtCode: fmtCode, chip: chip, avatar: avatar, link: link,
-    digits: digits, phoneOk: phoneOk, joinViaWa: joinViaWa, invite: invite, lastInvite: lastInvite };
+    digits: digits, phoneOk: phoneOk, joinViaWa: joinViaWa, invite: invite, lastInvite: lastInvite, v7: v7, welcomeVoucher: welcomeVoucher };
 })();

@@ -1,5 +1,5 @@
 /* Providea Loyalty demo · in-app guide.
-   1. PLAsk: "ask the team" and "request access" forms. No backend: they compose an email to hello@providea.com.
+   1. PLAsk: "ask the team" and "request access" forms. No backend: they compose an email to hello@providea.com.au.
    2. Guided tour per view (own small driver.js-style engine): dim overlay, spotlight, popover.
    3. "?" info dots next to key elements, and a hover chip on important buttons (mouse only).
    Never edits the views' DOM: everything lives in its own fixed layers and follows the targets. */
@@ -14,7 +14,7 @@
     'mail-forward': '<path d="M12 18h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v7.5"/><path d="M3 6l9 6l9 -6"/><path d="M15 18h6"/><path d="M18 15l3 3l-3 3"/>'
   });
 
-  var MAIL = 'hello@providea.com';
+  var MAIL = 'hello@providea.com.au';
   var reduceMq = matchMedia('(prefers-reduced-motion: reduce)');
   var fineMq = matchMedia('(hover: hover) and (pointer: fine)');
   function reduced() { return reduceMq.matches; }
@@ -162,24 +162,25 @@
       ]
     },
     kasir: {
-      role: 'kasir', name: 'Aplikasi kasir',
+      role: 'kasir', name: 'Kasir',
       extra: function () { return document.querySelector('.k-app') && !document.querySelector('.k-member') ? 4 : 0; },
       prepare: function () {
         if (document.querySelector('.checkin-pop') && P.ACT.closeCi) P.ACT.closeCi();
         if (document.querySelector('.k-app') && !document.querySelector('.k-member') && P.ACT.pick) P.ACT.pick({ dataset: { id: 'm-rina' } });
       },
       steps: [
-        { id: 'kasir-alur', sel: '.kv-steps', title: 'Alur demo kasir', text: 'Setiap tombol memutar satu kejadian di kasir: check-in, penjualan, voucher, sampai alur di POS.' },
-        { id: 'kasir-cari', sel: '.k-left-top .input', dot: 1, title: 'Cari member', text: 'Ketik nomor HP, email, atau nomor member. Hasilnya muncul saat mengetik.' },
+        { id: 'kasir-alur', sel: '.kv-steps', title: 'Alur demo kasir', text: 'Setiap tombol memutar satu kejadian. Pertama alur di POS yang sudah dipakai, lalu kasir Providea sebagai add-on.' },
+        { id: 'kasir-mode-pos', sel: '.k-mode', hover: '.k-mode .tab', dot: 1, title: 'POS adalah kasir utama', text: 'Outlet tetap memakai POS-nya sendiri. Providea Loyalty terhubung dengan POS yang sudah dipakai (integrasi fleksibel). Kasir Providea hanya add-on untuk outlet tanpa POS terhubung.' },
+        { id: 'kasir-pos-member', sel: '.pos-member', hover: '[data-act=posFind]', dot: 1, title: 'Pelanggan di POS', text: 'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag pelanggan.' },
+        { id: 'kasir-pos-bayar', sel: '[data-act=posPay]', hover: 1, title: 'Bayar di POS', text: 'Voucher dicek saat bayar. Setelah dibayar, poin dan stempel masuk otomatis ke kartu member.' },
+        { id: 'kasir-cari', sel: '.k-left-top .input', dot: 1, title: 'Cari member di kasir Providea', text: 'Ketik nomor HP, email, atau nomor member. Hasilnya muncul saat mengetik.' },
         { id: 'kasir-pindai', sel: '.k-left-top [data-act=scan]', hover: '[data-act=scan]', title: 'Pindai QR member', text: 'Kamera tablet memindai QR di HP member. Nama, tier, dan voucher langsung tampil.' },
         { id: 'kasir-wa', sel: '.k-left-top [data-act=join]', hover: '[data-act=join]', dot: 1, title: 'Member baru lewat WhatsApp', text: 'Tablet menampilkan QR Daftar via WhatsApp untuk dipindai pelanggan. Kasir juga bisa mengirim undangan WhatsApp ke nomor pelanggan, dengan persetujuannya.' },
         { id: 'kasir-member', sel: '.k-member', dot: 1, dotIn: 1, title: 'Panel member', text: 'Poin, stempel, belanja 12 bulan, dan voucher aktif terlihat sebelum transaksi.' },
         { id: 'kasir-penjualan', sel: '.k-act[data-act=sale]', hover: 1, dot: 1, title: 'Tambah penjualan', text: 'Masukkan total belanja. Poin dan stempel dihitung otomatis sesuai tier member.' },
         { id: 'kasir-voucher', sel: '.k-act[data-act=voucher]', hover: 1, title: 'Pakai voucher', text: 'Pindai QR voucher atau ketik kodenya. Voucher yang sudah dipakai tidak bisa dipakai lagi.' },
         { id: 'kasir-bayar-poin', sel: '.k-act[data-act=points]', hover: 1, title: 'Bayar pakai poin', text: 'Member membayar sebagian dengan poin. 1 poin = Rp500, dan saldo poin langsung berkurang.' },
-        { id: 'kasir-pos-member', sel: '.pos-member', hover: '[data-act=posFind]', dot: 1, title: 'Member di POS', text: 'Kasir menambahkan member dari dalam POS dengan nomor HP, email, atau QR.' },
-        { id: 'kasir-pos-bayar', sel: '[data-act=posPay]', hover: 1, title: 'Bayar di POS', text: 'Setelah dibayar, poin dan stempel masuk ke kartu member.' },
-        { id: 'kasir-mode-pos', sel: '.k-mode', hover: '.k-mode .tab', dot: 1, title: 'Mode POS', text: 'Alur yang sama bisa jalan di POS yang sudah dipakai. Providea Loyalty terhubung dengan POS yang sudah dipakai (integrasi fleksibel).' }
+        { id: 'kasir-addon', sel: '.k-path.tag-info', title: 'Kasir Providea: add-on', text: 'Untuk outlet tanpa POS terhubung, kasir memakai kasir Providea di browser. Harga per outlet dibahas di penawaran.' }
       ]
     },
     dash: {
@@ -199,7 +200,7 @@
         { id: 'dash-detail-member', sel: 'tr[data-act=openM]', title: 'Detail member', text: 'Klik satu baris untuk melihat poin, voucher, dan riwayat member itu.' },
         { id: 'dash-syarat-tier', sel: '.tier-cards', dot: 1, dotIn: 1, title: 'Syarat tier', text: 'Setiap tier punya syarat belanja 12 bulan dan pengali poin. Klik Ubah untuk menggantinya.' },
         { id: 'dash-simpan-aturan', sel: '[data-act=rulesSave]', hover: 1, title: 'Simpan aturan', text: 'Aturan baru dipakai untuk transaksi berikutnya. Setiap perubahan tercatat di log audit.' },
-        { id: 'dash-buat-voucher', sel: '[data-act=newV]', hover: 1, title: 'Buat voucher', text: 'Pilih isi voucher, pemicu, tier, dan masa berlaku.' },
+        { id: 'dash-buat-voucher', sel: '[data-act=newV]', hover: 1, title: 'Buat program voucher', text: 'Buat program voucher, misalnya Voucher Opening, dengan grup nilai dan kodenya.' },
         { id: 'dash-kampanye-baru', sel: '.page-head a[href="#/kampanye/baru"]', hover: 'a[href^="#/kampanye/baru"]', title: 'Kampanye baru', text: 'Pilih segmen dan saluran, tulis pesan, lalu lihat biayanya sebelum mengirim.' },
         { id: 'dash-saluran', sel: '.ch-cards', dot: 1, title: 'Saluran', text: 'Pilih WhatsApp, email, atau notifikasi Wallet. Tarif WhatsApp tampil per pesan, sebelum PPN.' },
         { id: 'dash-biaya', sel: '.npanel:has([data-act=csend])', dot: 1, dotIn: 1, title: 'Perkiraan biaya', text: 'Biaya dihitung dari jumlah member di segmen dan tarif tiap saluran, sebelum pesan dikirim.' },
@@ -207,7 +208,7 @@
         { id: 'dash-wa-biaya', sel: '.npanel:has(.wa-cost)', dot: 1, dotIn: 1, title: 'Biaya per pesan', text: 'Utility dan authentication sekitar Rp357, marketing sekitar Rp586, sebelum PPN 11%. Balasan untuk pesan dari member gratis.' },
         { id: 'dash-wa-tahap', sel: '.wa-next', title: 'Nomor milik merek sendiri', text: 'Sekarang pesan dikirim dari nomor Providea Loyalty. Nomor WhatsApp milik merek sendiri menyusul di tahap berikutnya.' },
         { id: 'dash-standee', sel: '[data-act=standee]', hover: 1, dot: 1, title: 'QR standee', text: 'Cetak QR untuk meja kasir. QR yang sama dipakai untuk daftar dan check-in.' },
-        { id: 'dash-undang', sel: '[data-act=invite]', hover: 1, title: 'Undang staf', text: 'Undang kasir dan kepala outlet. Hak akses mengikuti peran.' }
+        { id: 'dash-undang', sel: '[data-act=invite]', hover: 1, title: 'Tambah staf', text: 'Tambah staf dengan peran, outlet, dan PIN kasir. Link masuk dikirim lewat email.' }
       ]
     }
   };

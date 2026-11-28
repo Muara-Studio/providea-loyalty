@@ -160,3 +160,21 @@ Object.assign(window.EN, {
   'Pindai QR dan daftar pakai nomor HP': 'Scan the QR and join with a phone number',
   'Lihat kartu, poin, dan stempel': 'See the card, points and stamps'
 });
+/* v7 (28 Nov 2026): cashier tour after the product decision "POS is the main cashier, the Providea cashier is an add-on" */
+Object.assign(window.EN, {
+  'Setiap tombol memutar satu kejadian. Pertama alur di POS yang sudah dipakai, lalu kasir Providea sebagai add-on.': 'Each button plays one event. First the flow in the POS the outlet already uses, then the Providea cashier as an add-on.',
+  'POS adalah kasir utama': 'The POS is the main cashier',
+  'Outlet tetap memakai POS-nya sendiri. Providea Loyalty terhubung dengan POS yang sudah dipakai (integrasi fleksibel). Kasir Providea hanya add-on untuk outlet tanpa POS terhubung.': 'Outlets keep their own POS. Providea Loyalty connects to the POS already in use (flexible integration). The Providea cashier is only an add-on for outlets without a connected POS.',
+  'Pelanggan di POS': 'Customer in the POS', 'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag pelanggan.': 'The cashier finds or adds the customer in the POS by phone number or email. The tier shows as a customer tag.',
+  'Voucher dicek saat bayar. Setelah dibayar, poin dan stempel masuk otomatis ke kartu member.': 'The voucher is checked at payment. After payment, points and stamps go to the member card automatically.',
+  'Kasir Providea: add-on': 'Providea cashier: add-on', 'Untuk outlet tanpa POS terhubung, kasir memakai kasir Providea di browser. Harga per outlet dibahas di penawaran.': 'Outlets without a connected POS use the Providea cashier in the browser. The price per outlet is part of the quote.',
+  'Cari member di kasir Providea': 'Find a member in the Providea cashier'
+});
+
+/* 28 Nov 2026: owner tour lines for the program module (voucher program, staff with cashier PIN) */
+Object.assign(window.EN, {
+  'Buat program voucher': 'Create a voucher programme',
+  'Buat program voucher, misalnya Voucher Opening, dengan grup nilai dan kodenya.': 'Create a voucher programme, for example an Opening voucher, with value groups and their codes.',
+  'Tambah staf': 'Add staff',
+  'Tambah staf dengan peran, outlet, dan PIN kasir. Link masuk dikirim lewat email.': 'Add staff with a role, an outlet and a cashier PIN. The sign-in link is sent by email.'
+});

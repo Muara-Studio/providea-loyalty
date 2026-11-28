@@ -3,6 +3,13 @@
 (function () {
   'use strict';
   var KEY = 'pl-demo-v3';
+  /* Tabler outline icons used by the v7 member screens (not in icons.js) */
+  if (window.ICONS) Object.assign(window.ICONS, {
+    'file-import': '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"/>',
+    'wand': '<path d="M6 21l15 -15l-3 -3l-15 15l3 3"/><path d="M15 6l3 3"/><path d="M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"/><path d="M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"/>',
+    'bulb': '<path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17l4.6 0"/>',
+    'bell-off': '<path d="M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/><path d="M3 3l18 18"/>'
+  });
   var DAY = 864e5, HOUR = 36e5, MIN = 6e4;
 
   /* ── sample brands (all fictional). One brand is active in the three demo views (pl-brand); the site pages stay Kamtono.
@@ -167,18 +174,54 @@
   function brandify(r) {
     var b = BR[BRAND_K];
     if (BRAND_K !== 'kamtono') r = r.replace(/Kamtono/g, b.name).replace(/Cempaka/g, b.outlet).replace(/KMT-/g, b.prefix + '-');
-    return r.replace(/\b(Silver|Gold|Platinum)\b/g, function (m) { var t = S && S.rules && S.rules.tiers[LEGACY_TIER[m]]; return t ? t.name : m; });
+    /* tier names are editable by the owner: escaped where they enter a string */
+    return r.replace(/\b(Silver|Gold|Platinum)\b/g, function (m) { var t = S && S.rules && S.rules.tiers[LEGACY_TIER[m]]; return t ? esc(t.name) : m; });
   }
+  /* ── safe substitution (28 Nov 2026 audit). T() fills {vars}. A value is safe by default: plain text stays text, and
+     markup survives only for the small set of tags and attributes our own builders put into vars (b, strong, span, a,
+     br, i, em, small; class, id, title, style, href to a page, #route or mailto, target _blank, rel, aria-label, aria-hidden, lang). Any other "<" or ">"
+     is escaped, so a name, tag, address or tier typed as "<img onerror=…>" shows as text.
+     Opt-outs for trusted builder HTML only: P.raw(html) for one value, T.html(s, v) for a whole call.
+     T.text(s, v) is the same raw fill for text sinks that escape the result themselves (toast, modal title, esc(T.text(...))). ── */
+  var TAG_OK = { b: 1, strong: 1, span: 1, a: 1, br: 1, i: 1, em: 1, small: 1 };
+  var ATTR_OK = { 'class': 1, id: 1, title: 1, style: 1, href: 1, target: 1, rel: 1, 'aria-label': 1, 'aria-hidden': 1, lang: 1 };
+  var STRIPPED = window.__plStripped = [];
+  function safeTag(tag) {
+    var m = /^<\/?([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z-]+(?:="[^"<>]*")?)*)\s*\/?>$/.exec(tag);
+    if (!m || !HAS.call(TAG_OK, m[1].toLowerCase())) return false;
+    var re = /\s+([a-zA-Z-]+)(?:="([^"<>]*)")?/g, a;
+    while ((a = re.exec(m[2]))) {
+      var n = a[1].toLowerCase(), val = a[2] || '';
+      if (!HAS.call(ATTR_OK, n)) return false;
+      if (n === 'href' && !/^(#|[\w-]+\.html|mailto:|\.\.?\/)/i.test(val)) return false;
+      if (n === 'style' && /url\(|expression|javascript:|@import/i.test(val)) return false;
+      if (n === 'id' && !/^[\w-]+$/.test(val)) return false;
+      if (n === 'target' && val !== '_blank') return false;
+    }
+    return true;
+  }
+  function safeVal(x) {
+    if (x == null) return '';
+    if (typeof x === 'object' && HAS.call(x, '__html')) return String(x.__html);
+    x = String(x);
+    if (x.indexOf('<') < 0 && x.indexOf('>') < 0) return x;
+    return x.replace(/<[^<>]*>|[<>]/g, function (t) { if (t.length > 1 && safeTag(t)) return t; if (t.length > 1 && STRIPPED.length < 50) STRIPPED.push(t); return t.replace(/</g, '&lt;').replace(/>/g, '&gt;'); });
+  }
+  function raw(html) { return { __html: html == null ? '' : String(html) }; }
   var MISS = window.__plMiss = {};
-  function T(s, v) {
+  function tr(s, v, unsafe) {
     var k = s;
     if (DEMO && typeof k === 'string' && HAS.call(BR[BRAND_K].dict, k)) k = BR[BRAND_K].dict[k];
     var r = k;
     if (LANG === 'en' && window.EN) { if (window.EN[k]) r = window.EN[k]; else if (DEMO && typeof k === 'string' && /[a-z]{3}/i.test(k)) MISS[k] = 1; }
     if (DEMO && typeof r === 'string') r = brandify(r);
-    if (v) r = r.replace(/\{(\w+)\}/g, function (m, k2) { return v[k2] != null ? v[k2] : m; });
+    if (v) r = r.replace(/\{(\w+)\}/g, function (m, k2) { if (!HAS.call(v, k2) || v[k2] == null) return m; return unsafe ? (typeof v[k2] === 'object' && v[k2].__html != null ? v[k2].__html : v[k2]) : safeVal(v[k2]); });
     return r;
   }
+  function T(s, v) { return tr(s, v, false); }
+  T.html = function (s, v) { return tr(s, v, true); };
+  /* plain text for sinks that escape the whole result themselves (toast, modal title, esc(T(...)), attributes): no double escaping */
+  T.text = T.html;
 
   /* ── format (Indonesian number format in both languages) ── */
   var nf = new Intl.NumberFormat('id-ID');
@@ -227,56 +270,110 @@
   ];
   function catalog() { var v = B().catalog; return CATALOG0.map(function (c, i) { return { id: c.id, title: c.title, pts: c.pts, kind: c.kind, value: v[i] }; }); }
 
+  /* GUID for every member (shown only under "Detail teknis" in the dashboard) */
+  function guid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  }
+  /* v7 (28 Nov 2026) data version: members carry sign-up source, tags, consent log, wallet events, GUID, address and
+     an optional migrated opening balance; sales carry the POS order number, gross amount, voucher and points used. */
+  var DV = 7, MIG_DAYS = 25, MIG_SUM = '9f2c41d7e0b35a86c4f1e29d7b60a3c58e14f7d2096ab3c1e5f8a2d47c90b61e';
   function seed() {
     var now = Date.now();
+    /* a time d days ago at clock hour h (opening hours), so sample orders never land at night */
+    function day(d, h, mi) { var t = new Date(now - d * DAY); t.setHours(h, mi || 0, 0, 0); return t.getTime(); }
+    var MIG = day(MIG_DAYS, 9, 30);
     function M(id, name, phone, email, spend, points, stamps, visits, joinedD, lastD, o) {
       var m = { id: id, name: name, phone: phone, email: email, spend: spend, points: points, stamps: stamps, visits: visits,
-        joined: now - joinedD * DAY, last: now - lastD * DAY, promoWa: true, promoEmail: !!email, bday: '', no: '26' + String(7 + (id.length % 4)).padStart(2, '0') + '-' + String(1000 + Math.floor(spend / 997) % 9000), wallet: '' };
+        joined: now - joinedD * DAY, last: now - lastD * DAY, promoWa: true, promoEmail: !!email, bday: '', no: '26' + String(7 + (id.length % 4)).padStart(2, '0') + '-' + String(1000 + Math.floor(spend / 997) % 9000), wallet: '',
+        guid: guid(), cid: '', gender: '', dob: '', addr: null, tags: [], src: null, clog: [], creq: {}, wev: [], migr: null };
       for (var k in o) m[k] = o[k];
+      /* consent given at sign-up (or imported with the old data) */
+      if (m.promoWa) m.clog.push({ ch: 'wa', on: true, at: m.joined, how: m.migr ? 'import' : 'join' });
+      if (m.promoEmail) m.clog.push({ ch: 'email', on: true, at: m.joined, how: m.migr ? 'import' : 'join' });
       return m;
     }
+    function mig() { return { at: MIG, by: 'Admin Providea', sum: MIG_SUM }; }
+    function S0(k, d, oi, code) { return { k: k, at: now - d * DAY, oi: oi == null ? 0 : oi, code: code || '' }; }
     var members = [
-      M('m-rina', 'Rina Maharani', '081288304471', 'rina.maharani@example.com', 1742000, 186, 7, 38, 138, 3, { no: '2607-0412', bday: '14 Mar', wallet: 'apple' }),
-      M('m-bagus', 'Bagus Santoso', '081377120938', '', 4215000, 402, 4, 81, 137, 1, { bday: '2 Feb', wallet: 'samsung' }),
-      M('m-anisa', 'Anisa Rahmawati', '085711023356', 'anisa.r@example.com', 2310000, 233, 2, 46, 130, 6, { wallet: 'samsung' }),
-      M('m-kevin', 'Kevin Tanoto', '081911870214', '', 1920000, 205, 9, 40, 121, 9, { wallet: 'apple' }),
-      M('m-citra', 'Citra Ayuningtyas', '082122485510', 'citra.ayu@example.com', 1588000, 171, 5, 33, 110, 14),
-      M('m-laras', 'Laras Kinanti', '087820116645', '', 1120000, 112, 3, 25, 97, 4, { override: 'gold', overrideWhy: 'Kompensasi keluhan pesanan 2 Nov, disetujui pemilik' }),
-      M('m-hendra', 'Hendra Wijaya', '081564450021', '', 640000, 64, 6, 14, 88, 41, { promoWa: false }),
-      M('m-melati', 'Melati Sari', '089611237780', '', 380000, 38, 8, 8, 52, 12),
-      M('m-putri', 'Putri Anggraini', '081287765501', 'putri.ang@example.com', 96000, 9, 2, 2, 5, 2),
-      M('m-gilang', 'Gilang Ramadhan', '085280014472', '', 210000, 21, 4, 4, 18, 8),
-      M('m-yosef', 'Yosef Manurung', '081298870035', '', 455000, 45, 1, 10, 126, 72),
-      M('m-teguh', 'Teguh Prasetyo', '087755612209', '', 95000, 9, 2, 2, 115, 96, { promoWa: false })
+      M('m-rina', 'Rina Maharani', '081288304471', 'rina.maharani@example.com', 1742000, 186, 7, 38, 138, 3, { no: '2607-0412', bday: '14 Mar', wallet: 'apple', promoEmail: false, cid: 'KMT-000412', gender: 'f', dob: '1996-03-14', tags: ['Pelanggan tetap', 'Kantor sekitar'], // i18n-ok: EN in en-member7.js; shown only in the demo views
+        addr: { line: 'Jl. Kemang Selatan 8', city: 'Jakarta Selatan', prov: 'DKI Jakarta', zip: '12730' }, src: S0('qr', 138, 0), migr: mig(), wev: [{ type: 'apple', at: MIG + 2 * DAY + 3 * HOUR }] }),
+      M('m-bagus', 'Bagus Santoso', '081377120938', '', 4215000, 402, 4, 81, 137, 1, { bday: '2 Feb', wallet: 'samsung', cid: 'KMT-000187', gender: 'm', dob: '1990-02-02', tags: ['Pelanggan tetap', 'Pesanan besar'], src: S0('invite', 137, 0), migr: mig(), wev: [{ type: 'samsung', at: MIG + 1 * DAY + 5 * HOUR }] }), // i18n-ok: EN in en-member7.js; shown only in the demo views
+      M('m-anisa', 'Anisa Rahmawati', '085711023356', 'anisa.r@example.com', 2310000, 233, 5, 46, 130, 6, { wallet: 'samsung', gender: 'f', tags: ['Kantor sekitar'], src: S0('web', 130, 0), migr: mig(), wev: [{ type: 'samsung', at: MIG + 4 * DAY }] }), // i18n-ok: EN in en-member7.js; shown only in the demo views
+      M('m-kevin', 'Kevin Tanoto', '081911870214', '', 1920000, 205, 9, 40, 121, 9, { wallet: 'apple', gender: 'm', tags: ['Mahasiswa'], src: S0('wa', 121, 0), migr: mig(), wev: [{ type: 'apple', at: MIG + 3 * DAY }] }),
+      M('m-citra', 'Citra Ayuningtyas', '082122485510', 'citra.ayu@example.com', 1588000, 171, 5, 33, 110, 14, { promoWa: false, gender: 'f', tags: ['Keluarga'], src: S0('kol', 110, 1, 'KOL-RINAEATS'), migr: mig() }),
+      M('m-laras', 'Laras Kinanti', '087820116645', '', 1120000, 112, 6, 25, 97, 4, { override: 'gold', overrideWhy: 'Kompensasi keluhan pesanan 2 Nov, disetujui pemilik', gender: 'f', tags: ['Pelanggan tetap'], src: S0('qr', 97, 0), migr: mig() }), // i18n-ok: EN in en-member7.js; shown only in the demo views
+      M('m-hendra', 'Hendra Wijaya', '081564450021', '', 640000, 64, 6, 14, 88, 41, { gender: 'm', tags: ['Kantor sekitar'], src: S0('invite', 88, 0), migr: mig() }), // i18n-ok: EN in en-member7.js; shown only in the demo views
+      M('m-melati', 'Melati Sari', '089611237780', '', 380000, 38, 8, 8, 52, 12, { tags: ['Mahasiswa'], src: S0('web', 52, 0), migr: mig() }),
+      M('m-putri', 'Putri Anggraini', '081287765501', 'putri.ang@example.com', 96000, 9, 2, 2, 5, 2, { gender: 'f', tags: ['Pengikut KOL'], src: S0('kol', 5, 0, 'KOL-RINAEATS') }),
+      M('m-gilang', 'Gilang Ramadhan', '085280014472', '', 210000, 21, 4, 4, 18, 8, { gender: 'm', tags: ['Mahasiswa'], src: S0('web', 18, 0) }),
+      M('m-yosef', 'Yosef Manurung', '081298870035', '', 455000, 45, 1, 10, 126, 72, { gender: 'm', tags: ['Keluarga'], src: S0('qr', 126, 2), migr: mig() }),
+      M('m-teguh', 'Teguh Prasetyo', '087755612209', '', 95000, 9, 2, 2, 115, 96, { gender: 'm', tags: ['Pesan antar'], src: S0('wa', 115, 0), migr: mig() }) // i18n-ok: EN in en-member7.js; shown only in the demo views
     ];
-    var log = [];
-    var n = 1240;
-    function sale(mid, at, amount, pts, stamps, by) { n++; log.push({ id: 'l' + n, kind: 'sale', memberId: mid, at: at, amount: amount, points: pts, stamps: stamps, receipt: 'C-00' + n, by: by || 'Ayu', outlet: 'Cempaka', channel: n % 3 ? 'pos' : 'kasir' }); }
-    var ra = [47000, 42000, 55000, 42000, 64000, 32000, 46000, 42000];
-    for (var i = 0; i < ra.length; i++) sale('m-rina', now - (3 + i * 4) * DAY - (5 + i) * HOUR, ra[i], Math.floor(Math.floor(ra[i] / 10000) * (i < 5 ? 1.25 : 1)), 1, i % 2 ? 'Lia' : 'Ayu');
-    log.push({ id: 'l-tier1', kind: 'tier', memberId: 'm-rina', at: now - 22 * DAY - 6 * HOUR, title: 'Gold', by: 'Sistem' });
-    log.push({ id: 'l-red1', kind: 'redeem', memberId: 'm-rina', at: now - 30 * DAY, points: -40, title: 'Potongan Rp20.000', by: 'Rina' });
-    log.push({ id: 'l-pay1', kind: 'pay', memberId: 'm-rina', at: now - 46 * DAY, points: -60, amount: 30000, by: 'Ayu', outlet: 'Cempaka' });
-    log.push({ id: 'l-v1', kind: 'voucher', memberId: 'm-rina', at: now - 136 * DAY, title: 'Gratis topping', by: 'Ayu', outlet: 'Cempaka' });
-    log.push({ id: 'l-join1', kind: 'join', memberId: 'm-rina', at: now - 138 * DAY, by: 'QR meja kasir', outlet: 'Cempaka' });
-    /* today at the till */
-    sale('m-bagus', now - 25 * MIN, 64000, 9, 1, 'Ayu');
-    sale('m-laras', now - 48 * MIN, 42000, 5, 1, 'Ayu');
-    sale('m-putri', now - 80 * MIN, 50000, 5, 1, 'Lia');
-    sale('m-kevin', now - 130 * MIN, 46000, 5, 1, 'Lia');
-    log.push({ id: 'l-join2', kind: 'join', memberId: 'm-putri', at: now - 5 * DAY, by: 'Kasir: Lia', outlet: 'Cempaka' });
-    log.push({ id: 'l-tier2', kind: 'tier', memberId: 'm-laras', at: now - 17 * DAY, title: 'Gold', by: 'Fajar (manual)' });
+    var byId = {}; members.forEach(function (m) { byId[m.id] = m; });
+    /* Hendra replied BERHENTI; Teguh asked the cashier to stop WhatsApp promos (switched off by staff, see audit) */
+    byId['m-hendra'].promoWa = false; byId['m-hendra'].clog.push({ ch: 'wa', on: false, at: now - 31 * DAY, how: 'stop' });
+    byId['m-teguh'].promoWa = false; byId['m-teguh'].clog.push({ ch: 'wa', on: false, at: now - 10 * DAY - 2 * HOUR, how: 'staff', by: 'Fajar Nugroho' });
 
     var vouchers = [
-      { id: 'v-r1', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah naik Gold', code: 'KMT-GT7-Q4M', exp: now + 42 * DAY, kind: 'free', value: 8000 },
-      { id: 'v-r2', memberId: 'm-rina', title: 'Diskon 20% cup besar', src: 'Selasa Gold', code: 'KMT-SG2-K8P', exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
-      { id: 'v-r0', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL8-H2D', exp: now - 40 * DAY, kind: 'free', value: 8000, used: { at: now - 136 * DAY, by: 'Ayu', outlet: 'Cempaka' } },
-      { id: 'v-b1', memberId: 'm-bagus', title: 'Beli 1 gratis 1', src: 'Platinum bulanan', code: 'KMT-PB1-7RX', exp: now + 11 * DAY, tier: 'platinum', kind: 'free', value: 42000 },
-      { id: 'v-p1', memberId: 'm-putri', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL3-N6T', exp: now + 25 * DAY, kind: 'free', value: 8000 },
-      { id: 'v-k1', memberId: 'm-kevin', title: 'Diskon 20% cup besar', src: 'Selasa Gold', code: 'KMT-SG5-W2C', exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 }
+      { id: 'v-r1', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah naik Gold', code: 'KMT-GT7-Q4M', at: day(22, 15, 20), exp: now + 42 * DAY, kind: 'free', value: 8000 },
+      { id: 'v-r2', memberId: 'm-rina', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG2-K8P', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-r0', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL8-H2D', at: now - 138 * DAY, exp: now - 40 * DAY, kind: 'free', value: 8000, used: { at: now - 136 * DAY, by: 'Ayu', outlet: 'Cempaka', ref: 'C-000873' } },
+      { id: 'v-r3', memberId: 'm-rina', title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: 'KMT-ST4-R7K', exp: now + 41 * DAY, kind: 'free', value: 32000 },
+      { id: 'v-r4', memberId: 'm-rina', title: 'Potongan Rp20.000', src: 'Tukar poin', code: 'KMT-TP0-M3D', at: day(11, 20, 5), exp: now + 19 * DAY, kind: 'rp', value: 20000 },
+      { id: 'v-b0', memberId: 'm-bagus', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG7-B3N', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-b2', memberId: 'm-bagus', title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: 'KMT-ST2-B8W', exp: now + 49 * DAY, kind: 'free', value: 32000 },
+      { id: 'v-b1', memberId: 'm-bagus', title: 'Beli 1 gratis 1', src: 'Platinum bulanan', code: 'KMT-PB1-7RX', at: now - 19 * DAY, exp: now + 11 * DAY, tier: 'platinum', kind: 'free', value: 42000 },
+      { id: 'v-a1', memberId: 'm-anisa', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG4-A9F', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-p1', memberId: 'm-putri', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL3-N6T', at: now - 5 * DAY, exp: now + 25 * DAY, kind: 'free', value: 8000 },
+      { id: 'v-k1', memberId: 'm-kevin', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG5-W2C', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-g1', memberId: 'm-gilang', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL6-G2H', at: now - 18 * DAY, exp: now + 12 * DAY, kind: 'free', value: 8000 },
+      { id: 'v-y1', memberId: 'm-yosef', title: 'Gratis topping', src: 'Kangen Kamtono', camp: 'k4', code: 'KMT-KK2-Y5T', at: now - 16 * DAY, exp: now - 2 * DAY, kind: 'free', value: 8000 }
     ];
+    var vById = {}; vouchers.forEach(function (v) { vById[v.id] = v; });
+
+    /* POS orders since the migration (25 days ago), plus the two members who joined after it (Putri, Gilang).
+       O(member, days ago, hour offset, gross, {m: tier multiplier, cups, pay: points used, v: voucher id, cut: voucher Rp, void, by, oi}) */
+    var ords = [];
+    function O(mid, d, h, gross, x) { ords.push({ mid: mid, at: d ? day(d, h, (d * 17 + ords.length * 7) % 55) : now - h * HOUR, gross: gross, x: x || {} }); }
+    O('m-rina', 23, 14, 42000, { m: 1 }); O('m-rina', 19, 13, 46000, { m: 1.25, reward: 'v-r3', oi: 1 }); O('m-rina', 16, 12, 62000, { m: 1.25, pay: 60 }); O('m-rina', 13, 15, 74000, { m: 1.25, v: 'v-r3', cut: 32000 });
+    O('m-rina', 9, 16, 55000, { m: 1.25, v: 'v-r4', cut: 20000, oi: 1 }); O('m-rina', 7, 12, 42000, { m: 1.25 }); O('m-rina', 5, 19, 64000, { m: 1.25, cups: 2 }); O('m-rina', 3, 15, 47000, { m: 1.25, by: 'Lia' });
+    O('m-bagus', 22, 11, 72000, { m: 1.5 }); O('m-bagus', 18, 17, 46000, { m: 1.5, oi: 2 }); O('m-bagus', 15, 12, 110000, { m: 1.5, cups: 2 }); O('m-bagus', 11, 13, 64000, { m: 1.5, reward: 'v-b2' });
+    O('m-bagus', 6, 18, 87000, { m: 1.5, cups: 2, v: 'v-b0', cut: 11000 }); O('m-bagus', 3, 12, 58000, { m: 1.5, oi: 1 }); O('m-bagus', 0, 25 / 60, 64000, { m: 1.5 });
+    O('m-anisa', 20, 12, 52000, { m: 1.25 }); O('m-anisa', 13, 13, 46000, { m: 1.25 }); O('m-anisa', 6, 12, 55000, { m: 1.25, v: 'v-a1', cut: 11000, by: 'Lia' });
+    O('m-kevin', 17, 15, 42000, { m: 1.25 }); O('m-kevin', 9, 14, 64000, { m: 1.25, oi: 1 });
+    O('m-kevin', 0, 135 / 60, 460000, { m: 1.25, void: 'Salah input nominal' }); O('m-kevin', 0, 130 / 60, 46000, { m: 1.25, by: 'Lia' });
+    O('m-citra', 21, 16, 46000, { m: 1.25, oi: 1 }); O('m-citra', 14, 12, 42000, { m: 1.25 });
+    O('m-laras', 22, 13, 42000, { m: 1 }); O('m-laras', 13, 16, 46000, { m: 1.25 }); O('m-laras', 6, 15, 32000, { m: 1.25 }); O('m-laras', 0, 48 / 60, 42000, { m: 1.25 });
+    O('m-melati', 19, 14, 38000, { m: 1 }); O('m-melati', 12, 16, 42000, { m: 1, by: 'Lia' });
+    O('m-putri', 5, 13, 46000, { m: 1, by: 'Lia' }); O('m-putri', 0, 80 / 60, 50000, { m: 1, by: 'Lia' });
+    O('m-gilang', 18, 12, 70000, { m: 1 }); O('m-gilang', 14, 15, 58000, { m: 1, v: 'v-g1', cut: 8000 }); O('m-gilang', 11, 13, 40000, { m: 1, oi: 1 }); O('m-gilang', 8, 17, 50000, { m: 1 });
+    ords.sort(function (a, b) { return a.at - b.at; });
+    var log = [], n = 1180;
+    ords.forEach(function (o, i) {
+      var x = o.x, rec = 'C-00' + (++n), payRp = (x.pay || 0) * 500, paid = o.gross - (x.cut || 0) - payRp;
+      var pts = Math.min(50, Math.floor(Math.floor(paid / 10000) * (x.m || 1))), by = x.by || 'Ayu';
+      var sl = { id: 'l' + n, kind: 'sale', memberId: o.mid, at: o.at, amount: paid, gross: o.gross, points: pts, stamps: x.cups || 1, receipt: rec, by: by, outlet: 'Cempaka', oi: x.oi || 0, channel: i % 3 ? 'pos' : 'kasir', paidPoints: x.pay || 0 };
+      if (x.v) { sl.vch = x.v; var v = vById[x.v]; v.used = { at: o.at - 40000, by: by, outlet: 'Cempaka', ref: rec }; if (!v.at) v.at = o.at - 3 * DAY; log.push({ id: 'lv' + n, kind: 'voucher', memberId: o.mid, at: o.at - 40000, title: v.title, by: by, outlet: 'Cempaka', ref: rec, vid: v.id }); }
+      if (x.pay) log.push({ id: 'lp' + n, kind: 'pay', memberId: o.mid, at: o.at - 60000, points: -x.pay, amount: payRp, by: by, outlet: 'Cempaka', ref: rec });
+      if (x.reward) { vById[x.reward].at = o.at + 1000; vById[x.reward].fromRef = rec; }
+      if (x.void) { sl.void = true; sl.voidWhy = x.void; sl.voidAt = o.at + 4 * MIN; sl.voidBy = 'Ayu Kartika'; }
+      log.push(sl);
+    });
+    var voidRec = log.filter(function (l) { return l.void; })[0].receipt;
+    log.push({ id: 'l-tier1', kind: 'tier', memberId: 'm-rina', at: day(22, 15, 20), title: 'Gold', by: 'Sistem' });
+    log.push({ id: 'l-red1', kind: 'redeem', memberId: 'm-rina', at: day(11, 20, 5), points: -40, title: 'Potongan Rp20.000', by: 'Rina', vid: 'v-r4' });
+    log.push({ id: 'l-v1', kind: 'voucher', memberId: 'm-rina', at: day(136, 16, 40), title: 'Gratis topping', by: 'Ayu', outlet: 'Cempaka', ref: 'C-000873', vid: 'v-r0' });
+    log.push({ id: 'l-exp1', kind: 'expire', memberId: 'm-yosef', at: day(6, 0, 5), points: -12, title: 'Poin dari belanja 12 bulan lalu' }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+    log.push({ id: 'l-join1', kind: 'join', memberId: 'm-rina', at: day(138, 14, 10), by: 'QR meja kasir', outlet: 'Cempaka' });
+    log.push({ id: 'l-join2', kind: 'join', memberId: 'm-putri', at: day(5, 12, 50), by: 'Kode KOL', outlet: 'Cempaka' }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+    log.push({ id: 'l-join3', kind: 'join', memberId: 'm-gilang', at: day(18, 11, 40), by: 'Website', outlet: 'Cempaka' });
+    log.push({ id: 'l-tier2', kind: 'tier', memberId: 'm-laras', at: day(17, 10, 15), title: 'Gold', by: 'Fajar (manual)' });
+    log.sort(function (a, b) { return b.at - a.at; });
+    /* last visit follows the latest valid sale */
+    log.forEach(function (l) { if (l.kind === 'sale' && !l.void && byId[l.memberId] && l.at > byId[l.memberId].last) byId[l.memberId].last = l.at; });
     var inbox = [
-      { id: 'i1', memberId: 'm-rina', ch: 'email', title: 'Poinmu cukup untuk cup sedang gratis', body: 'Kamu punya 186 poin. Tukar 80 poin jadi cup sedang gratis di menu Voucher.', at: now - 5 * DAY, read: false },
+      { id: 'i1', memberId: 'm-rina', ch: 'wallet', title: 'Poinmu cukup untuk cup sedang gratis', body: 'Kamu punya 186 poin. Tukar 80 poin jadi cup sedang gratis di menu Voucher.', at: now - 5 * DAY, read: false },
       { id: 'i2', memberId: 'm-rina', ch: 'wa', title: 'Selasa Gold: diskon 20% cup besar', body: 'Khusus member Gold dan Platinum. Tunjukkan voucher di kasir setiap Selasa sampai akhir bulan.', at: now - 8 * DAY, read: false },
       { id: 'i3', memberId: 'm-rina', ch: 'wallet', title: 'Menu baru: Froyo Mangga Ketan', body: 'Sudah ada di Outlet Cempaka. Member Gold dapat topping gratis untuk menu baru minggu ini.', at: now - 9 * DAY, read: true },
       { id: 'i4', memberId: 'm-rina', ch: 'wa', title: 'Selamat, kamu naik ke Gold', body: 'Mulai sekarang poinmu 1,25×. Hadiah naik tier: gratis topping, sudah ada di Voucher.', at: now - 22 * DAY, read: true }
@@ -305,12 +402,14 @@
       { id: 's4', name: 'Lia Safitri', role: 'cashier', outlet: 'Cempaka', last: now - 26 * HOUR, joins: [142, 200] }
     ];
     var audit = [
-      { at: now - 2 * HOUR, who: 'Ayu Kartika', what: 'Membatalkan penjualan {r} (alasan: {why})', v: { r: 'C-001198', why: 'Salah input' } },
+      { at: now - 131 * MIN, who: 'Ayu Kartika', what: 'Membatalkan penjualan {r} (alasan: {why})', v: { r: voidRec, why: 'Salah input nominal' } },
       { at: now - 5 * DAY, who: 'Sinta Wirawan', what: 'Mengekspor {n} member ke CSV', v: { n: '2.140' } },
+      { at: now - 10 * DAY - 2 * HOUR, who: 'Fajar Nugroho', what: 'Mematikan promo {c} untuk {m} (alasan: {why})', v: { c: 'WhatsApp', m: 'Teguh Prasetyo', why: 'Pelanggan minta berhenti di kasir' } }, // i18n-ok: EN in en-member7.js; shown only in the demo views
       { at: now - 17 * DAY, who: 'Fajar Nugroho', what: 'Mengubah tier {m} ke {t} (alasan: {why})', v: { m: 'Laras Kinanti', t: 'Gold', why: 'Kompensasi keluhan pesanan 2 Nov' } },
-      { at: now - 24 * DAY, who: 'Sinta Wirawan', what: 'Mengubah aturan tier dan poin', v: {} }
+      { at: now - 24 * DAY, who: 'Sinta Wirawan', what: 'Mengubah aturan tier dan poin', v: {} },
+      { at: MIG, who: 'Admin Providea', what: 'Mengimpor saldo awal {n} member dari {f}', v: { n: '2.098', f: '@mig' } } // i18n-ok: EN in en-member7.js; shown only in the demo views
     ];
-    return bindRules({ v: 2, rv: 2, R: rulesAll(), members: members, log: log, vouchers: vouchers, inbox: inbox, campaigns: campaigns, vtpl: vtpl, staff: staff, audit: audit, checkins: [], me: 'm-rina', receiptNo: 1290 });
+    return bindRules({ v: 2, rv: 2, dv: DV, R: rulesAll(), members: members, log: log, vouchers: vouchers, inbox: inbox, campaigns: campaigns, vtpl: vtpl, staff: staff, audit: audit, checkins: [], me: 'm-rina', receiptNo: n });
   }
 
   var S;
@@ -323,13 +422,17 @@
         delete s.rules;
         BRAND_IDS.forEach(function (b) { if (!s.R[b]) s.R[b] = rules0(b); });
         if (s.rv !== 2) { BRAND_IDS.forEach(function (b) { s.R[b].tiers.forEach(function (t, i) { if (LEGACY_TIER[t.name] === i && BR[b].tiers[i]) t.name = BR[b].tiers[i].name; }); }); s.rv = 2; }
+        /* saves from before v7 have members without source, consent log or order links: take the v7 sample members,
+           sales, vouchers and inbox, and keep everything else (rules, campaigns, outlets, staff, other modules' data) */
+        if (s.dv !== DV) { var f = seed(); ['members', 'log', 'vouchers', 'inbox', 'checkins', 'audit', 'me', 'receiptNo'].forEach(function (k) { s[k] = f[k]; }); delete s.wa; s.dv = DV; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e2) {} }
         return bindRules(s);
       }
     } catch (e) {}
     return seed();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function reset() { try { localStorage.removeItem(KEY); localStorage.removeItem('pl-visited'); } catch (e) {} S = seed(); save(); }
+  /* demo reset also forgets what a visitor typed into the ask/access forms and the demo session (28 Nov 2026 audit) */
+  function reset() { try { ['pl-visited', 'pl-ask-me', 'pl-asks'].forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(KEY); sessionStorage.removeItem('pl-session'); } catch (e) {} S = seed(); save(); }
   /* demo stamp card on the landing: which views a visitor has opened */
   function visited() { try { return JSON.parse(localStorage.getItem('pl-visited') || '{}') || {}; } catch (e) { return {}; } }
   function visit(k) { try { var v = visited(); if (!v[k]) { v[k] = 1; localStorage.setItem('pl-visited', JSON.stringify(v)); } } catch (e) {} }
@@ -359,7 +462,8 @@
   }
   /* benefits per tier, for the member page and the tier screen */
   function benefits(t) {
-    var i = S.rules.tiers.indexOf(t), list = (B().ben[t.id] || []).map(function (b) { return T(b); });
+    /* benefits edited in the dashboard (t.ben, js/dash-program.js) win; else the brand's defaults by tier id */
+    var i = S.rules.tiers.indexOf(t), list = (Array.isArray(t.ben) ? t.ben : (B().ben[t.id] || [])).map(function (b) { return T(b); });
     return [i <= 0 ? T('1 poin tiap Rp10.000') : T('Poin {x}×', { x: dec(t.mult) })].concat(list);
   }
   /* outlet and voucher code as stored (Kamtono words) → the active brand */
@@ -382,21 +486,24 @@
   function nextReceipt() { S.receiptNo += 1; return 'C-00' + S.receiptNo; }
   function bumpReceipt(r) { var n = parseInt(String(r).replace(/\D/g, ''), 10); if (n > S.receiptNo) S.receiptNo = n; return r; }
 
-  /* record a sale and return {points, stamps, tierUp, stampReward} */
+  /* record a sale and return {points, stamps, tierUp, stampReward}.
+     opts: receipt (POS order number), gross (order total before voucher and points), vch (voucher id used), paidPoints */
   function recordSale(m, amount, cups, opts) {
     opts = opts || {};
     var before = tierOf(m), pts = earnFor(amount, m);
     var room = Math.max(0, S.rules.capDay - earnedToday(m)); var capped = pts > room; pts = Math.min(pts, room);
     var stamps = S.rules.type === 'points' ? 0 : cups;
+    var rec = opts.receipt ? bumpReceipt(opts.receipt) : nextReceipt();
     m.points += pts; m.spend += amount; m.visits += 1; m.last = Date.now();
     var reward = null;
     m.stamps += stamps;
     if (m.stamps >= S.rules.stampGoal) {
       m.stamps -= S.rules.stampGoal;
-      reward = { id: uid('v-'), memberId: m.id, title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: code('ST' + Math.floor(Math.random() * 9)), exp: Date.now() + 60 * DAY, kind: 'free', value: B().rewardValue };
+      reward = { id: uid('v-'), memberId: m.id, title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: code('ST' + Math.floor(Math.random() * 9)), at: Date.now() + 1, fromRef: rec, exp: Date.now() + 60 * DAY, kind: 'free', value: B().rewardValue };
       S.vouchers.unshift(reward);
     }
-    var item = { id: uid('l'), kind: 'sale', memberId: m.id, at: Date.now(), amount: amount, points: pts, stamps: stamps, receipt: opts.receipt ? bumpReceipt(opts.receipt) : nextReceipt(), by: opts.by || 'Ayu', outlet: 'Cempaka', channel: opts.channel || 'kasir', paidPoints: opts.paidPoints || 0 };
+    var item = { id: uid('l'), kind: 'sale', memberId: m.id, at: Date.now(), amount: amount, gross: opts.gross || amount, points: pts, stamps: stamps, receipt: rec, by: opts.by || 'Ayu', outlet: 'Cempaka', oi: 0, channel: opts.channel || 'kasir', paidPoints: opts.paidPoints || 0 };
+    if (opts.vch) item.vch = opts.vch;
     S.log.unshift(item);
     var after = tierOf(m), tierUp = after !== before && S.rules.tiers.indexOf(after) > S.rules.tiers.indexOf(before);
     if (tierUp) {
@@ -404,6 +511,114 @@
       S.inbox.unshift({ id: uid('i'), memberId: m.id, ch: 'wa', title: 'Selamat, kamu naik ke {t}', body: 'Mulai sekarang poinmu {x}×. Kartu di Wallet ikut berubah.', v: { t: after.id, x: dec(after.mult) }, at: Date.now(), read: false });
     }
     return { item: item, points: pts, stamps: stamps, tierUp: tierUp ? after : null, reward: reward, capped: capped };
+  }
+
+  /* ── v7 member data: sign-up source, consent, histories derived from the POS orders ── */
+  /* source funnel of a sign-up (tracked link or the place it happened). Labels are Indonesian keys for T(). */
+  var SOURCES = { qr: 'QR meja', invite: 'Undangan kasir', wa: 'WhatsApp "DAFTAR"', kol: 'Kode KOL', web: 'Website', manual: 'Ditambah manual' }; // i18n-ok: EN in en-member7.js; shown only in the demo views
+  var TAGS0 = ['Pelanggan tetap', 'Kantor sekitar', 'Mahasiswa', 'Keluarga', 'Pesanan besar', 'Pengikut KOL', 'Pesan antar', 'Acara kantor']; // i18n-ok: EN in en-member7.js; shown only in the demo views
+  /* outlet of a sale or a source: index into the active brand's outlets (Kamtono has one) */
+  function olx(x) { var os = B().outlets; return x && x.oi != null ? os[x.oi % os.length] : ol((x && x.outlet) || 'Cempaka'); }
+  function srcLabel(m) { var s = m && m.src; if (!s || !SOURCES[s.k]) return ''; return s.k === 'kol' && s.code ? T('Kode KOL {c}', { c: s.code }) : T(SOURCES[s.k]); } // i18n-ok: EN in en-member7.js; shown only in the demo views
+  /* "QR meja · Outlet Cempaka · 12 Nov 2026"; manual: "Ditambah manual · Sinta Wirawan · 28 Nov 2026" */
+  function srcLine(m) {
+    var s = m && m.src; if (!s || !SOURCES[s.k]) return '';
+    var parts = [srcLabel(m)];
+    if (s.k === 'manual') { if (s.by) parts.push(s.by); }
+    else if (s.k !== 'web') parts.push(T('Outlet {o}', { o: olx(s) })); // i18n-ok: EN in en-member7.js; shown only in the demo views
+    parts.push(fdate(s.at || m.joined));
+    return parts.join(' · ');
+  }
+  /* system tag from the promo consent (not editable) */
+  function ctag(m) { return m.promoWa && m.promoEmail ? 'Email + WhatsApp' : m.promoWa ? 'WhatsApp saja' : m.promoEmail ? 'Email saja' : 'Tanpa promo'; } // i18n-ok: EN in en-member7.js; shown only in the demo views
+  function chKey(ch) { return ch === 'wa' ? 'promoWa' : 'promoEmail'; }
+  function clast(m, ch) { var l = (m.clog || []).filter(function (c) { return c.ch === ch; }); return l[l.length - 1] || null; }
+  /* staff may switch a channel off at any time (audit log); switching on needs the customer (consentRequest → consentSet) */
+  function consentOff(m, ch, who, why) {
+    m[chKey(ch)] = false; (m.clog = m.clog || []).push({ ch: ch, on: false, at: Date.now(), how: 'staff', by: who, why: why || '' });
+    if (m.creq) delete m.creq[ch];
+    addAudit(who, 'Mematikan promo {c} untuk {m} (alasan: {why})', { c: ch === 'wa' ? 'WhatsApp' : 'email', m: m.name, why: why || '' }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+  }
+  function consentRequest(m, ch, via, who) {
+    var now = Date.now(); (m.creq = m.creq || {})[ch] = { at: now, via: via, by: who };
+    S.inbox = S.inbox.filter(function (i) { return !(i.memberId === m.id && i.kind === 'consent' && i.cch === ch); });
+    S.inbox.unshift({ id: uid('i'), memberId: m.id, ch: via, kind: 'consent', cch: ch, title: ch === 'wa' ? 'Izinkan promo lewat WhatsApp?' : 'Izinkan promo lewat email?', body: 'Kamtono minta izin mengirim promo dan voucher. Kamu bisa berhenti kapan saja.', at: now, read: false }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+    addAudit(who, 'Mengirim permintaan izin promo {c} ke {m} lewat {v}', { c: ch === 'wa' ? 'WhatsApp' : 'email', m: m.name, v: via === 'wa' ? 'WhatsApp' : 'email' }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+  }
+  /* the customer's own choice (sign-up, consent link, member page) */
+  function consentSet(m, ch, on, how) {
+    var pend = m.creq && m.creq[ch];
+    if (!!m[chKey(ch)] === !!on && !pend) return;
+    m[chKey(ch)] = !!on; (m.clog = m.clog || []).push({ ch: ch, on: !!on, at: Date.now(), how: how || 'self' });
+    if (m.creq) delete m.creq[ch];
+    S.inbox.forEach(function (i) { if (i.memberId === m.id && i.kind === 'consent' && i.cch === ch) { i.read = true; i.done = on ? 'yes' : 'no'; } });
+  }
+  function walletAdd(m, type) { m.wallet = type; (m.wev = m.wev || []).push({ type: type, at: Date.now() }); }
+  /* "migrasi-kamtono-2026-11.csv" for the migration date */
+  function migFile(m) { var d = new Date((m && m.migr && m.migr.at) || Date.now() - MIG_DAYS * DAY); return 'migrasi-' + db() + '-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '.csv'; }
+  /* next free customer ID KMT-000123 (stored with KMT-, shown with the brand prefix) */
+  function cidNext() { var mx = 122; S.members.forEach(function (m) { var r = /^KMT-(\d{6})$/.exec(m.cid || ''); if (r) mx = Math.max(mx, +r[1]); }); return 'KMT-' + String(mx + 1).padStart(6, '0'); }
+  function campName(id) { var k = S.campaigns.filter(function (c) { return c.id === id; })[0]; return k ? k.name : ''; }
+  function vById(id) { return S.vouchers.filter(function (v) { return v.id === id; })[0]; }
+  function salesOf(mid) { return S.log.filter(function (l) { return l.memberId === mid && l.kind === 'sale'; }); }
+  /* Riwayat Order: one row per POS order */
+  function orders(mid) {
+    return salesOf(mid).map(function (l) {
+      var vs = S.vouchers.filter(function (v) { return v.memberId === mid && v.used && v.used.ref === l.receipt; });
+      if (l.vch && !vs.some(function (v) { return v.id === l.vch; })) { var v0 = vById(l.vch); if (v0) vs.push(v0); }
+      var used = l.paidPoints || S.log.filter(function (p) { return p.kind === 'pay' && p.memberId === mid && p.ref === l.receipt; }).reduce(function (a, p) { return a + Math.abs(p.points); }, 0);
+      return { ref: l.receipt, at: l.at, outlet: olx(l), amount: l.gross || l.amount, paid: l.amount, earned: l.points, used: used, vouchers: vs, valid: !l.void, why: l.voidWhy || '', l: l };
+    }).sort(function (a, b) { return b.at - a.at; });
+  }
+  /* Riwayat Loyalty: every points movement with the balance after it. The opening balance is the migrated one. */
+  function ledger(mid) {
+    var m = member(mid); if (!m) return [];
+    var ev = [];
+    S.log.forEach(function (l) {
+      if (l.memberId !== mid) return;
+      if (l.kind === 'sale') {
+        if (l.points) ev.push({ at: l.at, t: 'earn', pts: l.points, ref: l.receipt, d: 'Belanja' });
+        if (l.void) {
+          if (l.points) ev.push({ at: l.voidAt || l.at + 1000, t: 'void', pts: -l.points, ref: l.receipt, d: 'Penjualan dibatalkan', why: l.voidWhy });
+          if (l.paidPoints) ev.push({ at: (l.voidAt || l.at + 1000) + 1, t: 'void', pts: l.paidPoints, ref: l.receipt, d: 'Poin yang dipakai dikembalikan', why: l.voidWhy }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+        }
+      } else if (l.kind === 'pay') ev.push({ at: l.at, t: 'use', pts: -Math.abs(l.points), ref: l.ref || '', d: 'Bayar pakai poin' });
+      else if (l.kind === 'redeem') ev.push({ at: l.at, t: 'use', pts: -Math.abs(l.points), ref: '', d: 'Tukar poin', v: l.title, vid: l.vid });
+      else if (l.kind === 'expire') ev.push({ at: l.at, t: 'exp', pts: -Math.abs(l.points), ref: '', d: l.title || 'Poin kedaluwarsa' }); // i18n-ok: EN in en-member7.js; shown only in the demo views
+    });
+    var sum = ev.reduce(function (a, e) { return a + e.pts; }, 0), open = m.points - sum;
+    if (m.migr || open) ev.push({ at: m.migr ? m.migr.at : m.joined, t: m.migr ? 'mig' : 'open', pts: open, ref: '', d: m.migr ? 'Saldo awal diimpor' : 'Saldo awal' });
+    ev.sort(function (a, b) { return a.at - b.at || (a.t === 'mig' ? -1 : b.t === 'mig' ? 1 : 0); });
+    var bal = 0; ev.forEach(function (e) { bal += e.pts; e.bal = bal; });
+    return ev.reverse();
+  }
+  function migPts(mid) { var l = ledger(mid).filter(function (e) { return e.t === 'mig'; })[0]; return l ? l.pts : 0; }
+  /* Riwayat Stamp: +1 per cup, card progress, reward voucher when the card is full */
+  function stampHist(mid) {
+    var m = member(mid); if (!m) return [];
+    var goal = S.rules.stampGoal, ev = [];
+    salesOf(mid).forEach(function (l) {
+      if (!l.stamps) return;
+      ev.push({ at: l.at, ref: l.receipt, n: l.stamps });
+      if (l.void) ev.push({ at: l.voidAt || l.at + 1000, ref: l.receipt, n: -l.stamps, isVoid: true });
+    });
+    ev.sort(function (a, b) { return a.at - b.at; });
+    var tot = ev.reduce(function (a, e) { return a + e.n; }, 0), prog = (((m.stamps - tot) % goal) + goal) % goal, rows = [];
+    if (m.migr || prog) rows.push({ at: m.migr ? m.migr.at : m.joined, ref: '', n: 0, prog: prog, goal: goal, open: true });
+    ev.forEach(function (e) {
+      prog += e.n; var reward = null, full = false;
+      if (prog >= goal) { prog -= goal; full = true; reward = S.vouchers.filter(function (v) { return v.memberId === mid && v.fromRef === e.ref; })[0] || null; }
+      if (prog < 0) prog += goal;
+      rows.push({ at: e.at, ref: e.ref, n: e.n, prog: full ? goal : prog, after: prog, goal: goal, full: full, reward: reward, isVoid: e.isVoid });
+    });
+    return rows.reverse();
+  }
+  /* Riwayat Voucher: issued (campaign or trigger), used (order ref), expired */
+  function voucherHist(mid) {
+    var now = Date.now();
+    return S.vouchers.filter(function (v) { return v.memberId === mid; }).map(function (v) {
+      return { v: v, at: v.at || v.exp - 30 * DAY, src: v.camp ? campName(v.camp) || v.src : v.src, isCamp: !!v.camp, used: v.used || null, status: v.used ? 'used' : v.exp < now ? 'exp' : 'active' };
+    }).sort(function (a, b) { return b.at - a.at; });
   }
 
   /* ── fake QR (looks like a QR, not scannable) ── */
@@ -468,7 +683,7 @@
     wrap.className = 'overlay ' + (o.kind === 'sheet' ? 'overlay-sheet' : 'overlay-modal') + (o.cls ? ' ' + o.cls : '');
     wrap.setAttribute('data-open', '');
     wrap.innerHTML = '<div class="overlay-scrim" data-close></div><div class="overlay-panel" role="dialog" aria-modal="true" aria-label="' + esc(o.title || '') + '" tabindex="-1" style="--panel-w:' + (o.width || 520) + 'px">' +
-      '<div class="overlay-grip"></div><div class="overlay-head"><div class="overlay-titles"><h2 class="t-h2">' + esc(o.title || '') + '</h2>' + (o.desc ? '<p class="overlay-desc">' + o.desc + '</p>' : '') + '</div>' +
+      '<div class="overlay-grip"></div><div class="overlay-head"><div class="overlay-titles"><h2 class="t-h2">' + esc(o.title || '') + '</h2>' + (o.desc ? '<p class="overlay-desc">' + safeVal(o.desc) + '</p>' : '') + '</div>' +
       '<button type="button" class="icon-btn" data-close aria-label="' + T('Tutup') + '">' + ic('x', 18) + '</button></div>' +
       '<div class="overlay-body"></div><div class="overlay-foot"></div></div>';
     host.appendChild(wrap);
@@ -515,7 +730,7 @@
   var VIEW = '';
   /* site pages (landing, case pages, demo sign-in): a product-site menu instead of the view switcher */
   var NAV = [
-    { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'device-tablet', 'Aplikasi kasir', 'Check-in, poin, dan voucher di kasir'], ['dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
+    { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'device-tablet', 'Kasir dan POS', 'Terhubung dengan POS, atau Kasir Providea sebagai add-on'], ['dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
     { t: 'Cara kerja', href: 'index.html#cara-kerja' },
     { t: 'Manfaat', href: 'index.html#manfaat' },
     { t: 'Kisah pelanggan', items: [['kisah.html?k=kamtono', 'ice-cream-2', 'Kamtono', 'Froyo · outlet pertama'], ['kisah.html?k=mendaya', 'bowl-chopsticks', 'Mendaya Ramen', 'Ramen · 6 outlet'], ['kisah.html?k=bobs', 'cup', 'Bobs', 'Boba milk tea · 18 outlet']] },
@@ -554,9 +769,9 @@
     var col = function (h, links) { return '<div class="sfoot-col"><h3>' + T(h) + '</h3>' + links.map(function (l) { return '<a href="' + l[1] + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '>' + (l[3] ? ic(l[3], 16) : '') + T(l[0]) + '</a>'; }).join('') + '</div>'; };
     return '<footer class="sfoot"><div class="sfoot-grid"><div class="sfoot-brand"><a class="logo" href="index.html"><span class="logo-mark">' + mark(22) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
       '<p>' + T('Kartu member, poin, dan voucher tanpa aplikasi untuk merek dengan 1 sampai 20 outlet.') + '</p></div>' +
-      col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Aplikasi kasir', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
+      col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Kasir dan POS', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
       col('Kisah pelanggan', [['Kamtono', 'kisah.html?k=kamtono'], ['Mendaya Ramen', 'kisah.html?k=mendaya'], ['Bobs', 'kisah.html?k=bobs']]) +
-      col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com', false, 'mail'], ['Coba demo', 'masuk.html#demo']]) +
+      col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com.au', false, 'mail'], ['Coba demo', 'masuk.html#demo']]) +
       '</div><div class="sfoot-bottom"><span>© 2026 Providea</span><span>' + T('Providea Loyalty · demo produk. Merek, orang, dan angka di demo ini fiktif. Gambar kafe adalah ilustrasi.') + '</span></div></footer>';
   }
   function renderBar() {
@@ -654,13 +869,15 @@
 
   window.PL = {
     get S() { return S; }, set S(v) { S = v; },
-    T: T, num: num, rp: rp, dec: dec, fdate: fdate, fmonth: fmonth, ftime: ftime, ago: ago, daysSince: daysSince, maskPhone: maskPhone, fmtPhone: fmtPhone,
+    T: T, raw: raw, safe: safeVal, num: num, rp: rp, dec: dec, fdate: fdate, fmonth: fmonth, ftime: ftime, ago: ago, daysSince: daysSince, maskPhone: maskPhone, fmtPhone: fmtPhone,
     esc: esc, initials: initials, uid: uid, code: code, DAY: DAY, HOUR: HOUR, MIN: MIN,
     get BRAND() { return B(); }, get CATALOG() { return catalog(); }, get MENU() { return B().menu; }, rules0: rules0,
     brand: function () { return BRAND_K; }, setBrand: setBrand, brandInfo: function (k) { return BR[k || db()]; }, BRANDS: BRAND_IDS,
     tierLook: tierLook, tierMean: tierMean, tn: tn, benefits: benefits, ol: ol, vcode: vcode, vcodeIn: vcodeIn, prodThumb: prodThumb,
     save: save, reset: reset, member: member, tierOf: tierOf, tierById: tierById, nextTier: nextTier, earnFor: earnFor, earnedToday: earnedToday,
     segOf: segOf, isTop: isTop, memberVouchers: memberVouchers, addAudit: addAudit, recordSale: recordSale, nextReceipt: nextReceipt,
+    guid: guid, SOURCES: SOURCES, TAGS0: TAGS0, olx: olx, srcLabel: srcLabel, srcLine: srcLine, ctag: ctag, clast: clast, consentOff: consentOff, consentRequest: consentRequest, consentSet: consentSet,
+    walletAdd: walletAdd, migFile: migFile, migPts: migPts, cidNext: cidNext, campName: campName, orders: orders, ledger: ledger, stampHist: stampHist, voucherHist: voucherHist,
     qr: qr, mark: mark, MARK: MARK, tierTag: tierTag, avatar: avatar, segTag: segTag, SEG: SEG, sjLogo: sjLogo, wordmark: wordmark, cup: cup,
     toast: toast, modal: modal, ACT: ACT, setView: setView, renderBar: renderBar, footer: footer, visit: visit, visited: visited,
     lang: function () { return LANG; }, onLang: null, onSync: null, onBrand: null

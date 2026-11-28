@@ -21,7 +21,7 @@
   /* ── plans (m = per month billed monthly, y = per month billed yearly) ── */
   var PLANS = [
     { k: 'gratis', name: 'Gratis', fit: 'Untuk outlet pertama yang mau mulai mengenal pelanggannya.', m: 0, y: 0, outlets: 1,
-      keys: ['1 outlet, sampai 300 member', 'Kartu stempel atau poin', 'Halaman member dengan QR, tanpa aplikasi', 'Aplikasi kasir di browser', '6 angka utama untuk 30 hari terakhir', 'Email promo sampai 500 per bulan'],
+      keys: ['1 outlet, sampai 300 member', 'Kartu stempel atau poin', 'Halaman member dengan QR, tanpa aplikasi', 'Kasir Providea tersedia sebagai add-on', '6 angka utama untuk 30 hari terakhir', 'Email promo sampai 500 per bulan'],
       cta: { t: 'Mulai gratis', href: 'masuk.html#demo' }, cap: 'Mulai dengan akun demo dulu.',
       not: [['Tier dan voucher', 'Pro'], ['Kartu Apple Wallet dan Samsung Wallet', 'Pro'], ['Kampanye WhatsApp', 'Pro']],
       note: ['arrow-up-right', 'Naik ke Pro saat member lewat 300 atau outlet kedua dibuka.'] },
@@ -55,7 +55,10 @@
       rows: [['Pro', '5.000 member termasuk'], ['Grup', '25.000 member termasuk']], foot: 'Member lama tidak pernah dihapus karena batas paket.' },
     { ic: 'rubber-stamp', t: 'Paket setup', fig: 2500000, unit: 'sekali bayar',
       x: 'Kami bantu menyusun program loyalitas, mencetak standee QR untuk meja kasir, dan memberi briefing staf di outlet.',
-      rows: [['Desain program', 'stempel, poin, tier'], ['Standee QR', 'untuk setiap outlet']], foot: 'Bisa dipilih di semua paket.' }
+      rows: [['Desain program', 'stempel, poin, tier'], ['Standee QR', 'untuk setiap outlet']], foot: 'Bisa dipilih di semua paket.' },
+    { ic: 'device-tablet', t: 'Kasir Providea', fig: 'Per outlet', figT: true, unit: 'dibahas saat penawaran',
+      x: 'Kasir Providea: untuk outlet tanpa POS terhubung, harga per outlet dibahas saat penawaran. Check-in member, penjualan, voucher, dan bayar pakai poin di browser tablet.',
+      rows: [['Untuk', 'outlet tanpa POS terhubung'], ['Harga', 'per outlet, lewat penawaran']], foot: 'Outlet yang memakai POS terhubung tidak perlu add-on ini.' }
   ];
 
   /* ── comparison (1 = included, 0 = not included, string = text) ── */
@@ -78,9 +81,9 @@
       ['Voucher sekali pakai', 0, 1, 1, 1],
       ['Hadiah sambutan untuk member baru', 0, 1, 1, 1]] },
     { g: 'Kasir dan POS', ic: 'device-tablet', rows: [
-      ['Aplikasi kasir di browser tablet', 1, 1, 1, 1],
-      ['Tetap mencatat saat internet putus', 1, 1, 1, 1],
       ['Terhubung dengan POS yang sudah dipakai (integrasi fleksibel)', 0, 1, 1, 1],
+      ['Kasir Providea di browser tablet, untuk outlet tanpa POS terhubung', 'Add-on', 'Add-on', 'Add-on', 'Add-on'],
+      ['Kasir Providea tetap mencatat saat internet putus', 'Add-on', 'Add-on', 'Add-on', 'Add-on'],
       ['Webhook dan API', 0, 0, 1, 1]] },
     { g: 'Promo dan pesan', ic: 'speakerphone', rows: [
       ['Email promo per bulan', '500', '10.000', '50.000', 'Sesuai kontrak'],
@@ -181,7 +184,7 @@
     return '<section class="lp-wrap hg-add" id="tambahan" aria-labelledby="hg-add-t"><div class="lp-head lp-head-row"><div><h2 id="hg-add-t" class="lp-h2">' + T('Tambahan sesuai kebutuhan') + '</h2>' +
       '<p class="lp-sub">' + T('Bayar hanya untuk yang dipakai. Semua harga sebelum PPN 11%.') + '</p></div></div><div class="hg-addons">' +
       ADDONS.map(function (a) {
-        var fig = typeof a.fig === 'number' ? P.rp(a.fig) : a.fig;
+        var fig = typeof a.fig === 'number' ? P.rp(a.fig) : a.figT ? T(a.fig) : a.fig;
         return '<article class="npanel hg-addon"><div class="npanel-head"><h3 class="npanel-title">' + ic(a.ic, 16) + T(a.t) + '</h3></div><div class="npanel-body">' +
           '<div class="stat-row"><b class="hg-add-fig num">' + fig + '</b><span class="unit-pill">' + T(a.unit) + '</span></div><p class="hg-add-x">' + T(a.x) + '</p>' +
           '<dl class="hg-add-rows">' + a.rows.map(function (r) { return '<div><dt>' + T(r[0]) + '</dt><dd class="num">' + T(r[1], r[2] ? { p: P.rp(r[2]) } : null) + '</dd></div>'; }).join('') + '</dl>' +

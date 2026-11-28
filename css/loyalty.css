@@ -1352,3 +1352,153 @@
     .lsc-frame { border-radius: 10px; }
   }
 }
+
+/* ══ v7 member (28 Nov 2026): member header grid, histories, consent per channel, add member, channel advice.
+   Owned by the v7 member module (js/dashboard.js member pages, js/member.js, js/kasir.js). Semantic tokens only, so light and dark both work. ══ */
+@layer screens {
+  /* profile header: name row, then one label/value grid (Telepon, No. member, Bergabung, Sumber, Tier) */
+  .mh .page-head-text { gap: 12px; }
+  .mh-name { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+  .mh-title { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mh-grid { display: grid; grid-template-columns: repeat(5, max-content); gap: 10px 32px; margin: 0; align-items: start; }
+  .mh-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mh-item dt { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted); }
+  .mh-item dd { margin: 0; color: var(--text-primary); font-size: var(--fs-label); line-height: var(--lh-label); min-height: 20px; display: flex; align-items: center; }
+  .mh-item.is-src dd { max-width: 380px; overflow-wrap: anywhere; }
+  @media (max-width: 1199px) { .mh-grid { grid-template-columns: repeat(3, minmax(0, max-content)); } }
+  @media (max-width: 767px) {
+    .mh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; width: 100%; }
+    .mh-item.is-src { order: 5; grid-column: 1 / -1; }
+    .mh-item.is-src dd { max-width: none; }
+  }
+  .pt-ro { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted); }
+  .pt-ro .ic { flex-shrink: 0; margin-top: 1px; }
+  .mh-audit + .mh-audit { margin-top: 8px; }
+
+  /* four histories */
+  .mhist-tabs { padding: 0 16px; }
+  .mh-table td { vertical-align: middle; }
+  .mh-cell, .mh-v { display: inline-flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 220px; }
+  .mh-v .ellip { display: block; }
+  .mh-desc { display: inline-block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  .mh-wrap { white-space: normal; overflow-wrap: anywhere; }
+  .mh-sbar { display: inline-flex; align-items: center; gap: 8px; }
+  .mh-sbar .pbar { width: 64px; flex-shrink: 0; }
+  .mhist-more { display: flex; justify-content: center; padding: 8px; border-top: 1px solid var(--border-default); }
+  .mhist-note { display: flex; gap: 6px; align-items: flex-start; padding: 10px 16px; border-top: 1px solid var(--border-default); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted); }
+  .mhist-note .ic { flex-shrink: 0; margin-top: 1px; }
+  @media (max-width: 767px) { .mh-cell, .mh-v { max-width: 170px; } .mhist-tabs { padding: 0 12px; } }
+
+  /* consent per channel */
+  .cons-list { display: flex; flex-direction: column; }
+  .cons-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-default); }
+  .cons-row:first-child { border-top: 0; padding-top: 0; }
+  .cons-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .cons-wait { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; text-align: right; }
+  .cons-row .btn { flex-shrink: 0; }
+  .tag-sys .ic { opacity: 0.7; }
+  @media (max-width: 400px) { .cons-row { flex-wrap: wrap; } .cons-wait { align-items: flex-start; text-align: left; } }
+
+  /* technical details (GUID) */
+  .mtech { margin-top: 8px; border-top: 1px solid var(--border-default); padding-top: 8px; }
+  .mtech > summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none; font-size: var(--fs-small); color: var(--text-secondary); padding: 4px 0; }
+  .mtech > summary::-webkit-details-marker { display: none; }
+  .mtech > summary .ic { transition: transform var(--dur) var(--ease); }
+  .mtech[open] > summary .ic { transform: rotate(90deg); }
+  .mtech-v { font-size: var(--fs-small); overflow-wrap: anywhere; word-break: break-all; }
+  .mig-line { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-secondary); margin: 0 0 8px; overflow-wrap: anywhere; }
+
+  /* add member (form structure: general, address, other) */
+  .addm .overlay-body { display: flex; flex-direction: column; gap: 12px; }
+  .addm .span-2 { grid-column: 1 / -1; }
+  .addm .field-error:empty { display: none; }
+  .input.is-ro { background: var(--bg-subtle); }
+  .input.is-ro input { color: var(--text-secondary); }
+  .tagin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; padding: 4px 8px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: text; transition: border-color var(--dur), box-shadow var(--dur); }
+  .tagin:focus-within { border-color: var(--action-primary); box-shadow: 0 0 0 3px var(--bg-brand-subtle); }
+  .tagin.is-invalid { border-color: var(--status-danger); }
+  .tagin input { flex: 1 1 120px; min-width: 120px; height: 30px; border: 0; outline: none; background: transparent; padding: 0 4px; }
+  .tagin input::placeholder { color: var(--text-muted); }
+  .tagin-chip { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 4px 0 10px; border-radius: var(--radius-pill); background: var(--bg-active); color: var(--text-primary); font-size: var(--fs-label); max-width: 100%; }
+  .tagin-chip button { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: var(--text-secondary); }
+  .tagin-chip button:hover { background: var(--bg-surface); color: var(--text-primary); }
+  .tagin-sug { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+  .tagin-sug:empty { display: none; }
+  .chip.chip-sm { height: 28px; padding: 0 10px; }
+
+  /* consent request preview (dashboard) */
+  .creq-prev { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-subtle); }
+
+  /* campaign composer: cheapest consented channel first */
+  .crec { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-subtle); }
+  .crec-head { display: flex; flex-direction: column; gap: 2px; }
+  .crec .lv-row { min-height: 36px; }
+  .crec-val { display: inline-block; min-width: 88px; text-align: right; }
+  .crec-tip { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--text-secondary); line-height: var(--lh-small); }
+  .crec-tip .ic { flex-shrink: 0; margin-top: 1px; color: var(--text-brand); }
+
+  /* member phone: promo consent box (separate from the terms) and consent request card */
+  .pc-box { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); min-width: 0; }
+  .pc-box > legend { padding: 0 4px; color: var(--text-primary); }
+  .creq-card { text-align: left; width: 100%; border-color: color-mix(in srgb, var(--text-brand) 30%, var(--border-default)); }
+}
+@layer screens {
+  /* v7 member: customer data grid (full width under the histories) */
+  .mdata { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin: 0; }
+  .mdata .mh-item.is-wide { grid-column: span 3; }
+  .mdata .mh-item dd { min-height: 22px; }
+  .mdata .mh-item.is-tags { grid-column: span 2; }
+  @media (min-width: 1200px) { .mdata { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mdata .mh-item.is-wide { grid-column: span 3; } .mdata .mh-item.is-email { grid-column: span 2; } }
+  @media (max-width: 767px) { .mdata { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; } .mdata .mh-item.is-wide, .mdata .mh-item.is-tags, .mdata .mh-item.is-email { grid-column: 1 / -1; } }
+  .mh-table th.mh-th-wrap { white-space: normal; max-width: 104px; line-height: 14px; }
+}
+@layer screens {
+  .mh-cell.is-wide { max-width: 260px; }
+  .mh-cell.is-wide .mh-desc { max-width: 260px; }
+  @media (max-width: 767px) { .mh-cell.is-wide, .mh-cell.is-wide .mh-desc { max-width: 180px; } }
+}
+@layer screens { .mh-cell, .mh-v { align-items: flex-start; } }
+@layer screens { .cons-meta .lv-row:first-child { border-top: 1px solid var(--border-default); } }
+@layer screens {
+  @media (max-width: 767px) {
+    .mh-table th, .mh-table td { padding-left: 8px; padding-right: 8px; }
+    .mh-table .mh-wrap .t-small { white-space: normal; }
+    .mh-table .only-mobile.mh-wrap { display: block; max-width: 150px; }
+  }
+}
+
+@layer screens {
+  /* v7: tiers 4 to 8 (copied from css/program.css so the cashier tablet and the member phone style them too) */
+  .tier-diamond { background: #1f2a44; color: #dfe7f5; }
+  .tier-t5 { background: #3b2f4a; color: #ece6f5; }
+  .tier-t6 { background: #1d3b35; color: #d8eee8; }
+  .tier-t7 { background: #47261f; color: #f4dfd8; }
+  .tier-t8 { background: #141414; color: #f2f2f2; }
+  :root[data-theme='dark'] .tier-diamond { background: #dfe7f5; color: #1f2a44; }
+  :root[data-theme='dark'] .tier-t5 { background: #e6dff2; color: #3b2f4a; }
+  :root[data-theme='dark'] .tier-t6 { background: #d3ebe4; color: #1d3b35; }
+  :root[data-theme='dark'] .tier-t7 { background: #f1dad2; color: #47261f; }
+  :root[data-theme='dark'] .tier-t8 { background: #f2f2f2; color: #141414; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .tier-diamond { background: #dfe7f5; color: #1f2a44; }
+    :root:not([data-theme='light']) .tier-t5 { background: #e6dff2; color: #3b2f4a; }
+    :root:not([data-theme='light']) .tier-t6 { background: #d3ebe4; color: #1d3b35; }
+    :root:not([data-theme='light']) .tier-t7 { background: #f1dad2; color: #47261f; }
+    :root:not([data-theme='light']) .tier-t8 { background: #f2f2f2; color: #141414; }
+  }
+  /* on the member card the chip sits on the brand colour: keep the solid light/dark pair */
+  .mcard .tier-diamond, .mcard .tier-t5, .mcard .tier-t6, .mcard .tier-t7, .mcard .tier-t8 { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
+
+  /* channel advice rows at phone width: counts never break inside a word */
+  .crec .lv-label { flex-shrink: 1; max-width: none; }
+  .crec .lv-value { flex-shrink: 0; white-space: nowrap; }
+  @media (max-width: 767px) { .crec-val { min-width: 64px; } .crec .lv-row { gap: 10px; } }
+}
+@layer screens {
+  /* v7 kasir: POS is the main path, the Providea cashier an add-on (28 Nov 2026) */
+  .k-bar-row { --gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  .k-path { max-width: 260px; flex-shrink: 1; min-width: 0; }
+  .pos-help { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--text-muted); }
+  .pos-help .ic { flex-shrink: 0; margin-top: 1px; }
+  @media (max-width: 767px) { .k-path { max-width: 140px; } }
+}
