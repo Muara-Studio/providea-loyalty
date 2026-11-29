@@ -1,12 +1,12 @@
 /* English strings for the owner summary board (js/board.js). Load after js/en.js. */
 Object.assign(window.EN = window.EN || {}, {
   /* page */
-  'Periode': 'Period', 'Atur ringkasan': 'Arrange overview', 'Lihat contoh merek': 'See a sample brand',
+  'Periode': 'Period', 'Atur ringkasan': 'Arrange overview', 'Lihat contoh brand': 'See a sample brand',
   'Froyo · 1 outlet': 'Froyo · 1 outlet', 'Boba · 18 outlet': 'Boba · 18 outlets',
   '6 outlet · Jabodetabek': '6 outlets · Greater Jakarta', '18 outlet': '18 outlets',
   'Mendaya Ramen · 6 outlet di Jakarta dan Tangerang · 6 bulan di Providea Loyalty': 'Mendaya Ramen · 6 outlets in Jakarta and Tangerang · 6 months on Providea Loyalty',
   'Bobs · 18 outlet · 4 bulan di Providea Loyalty': 'Bobs · 18 outlets · 4 months on Providea Loyalty',
-  '{b} adalah merek contoh. Semua angka di sini angka contoh, tidak terhubung dengan tampilan kasir dan HP member.': '{b} is a sample brand. All numbers here are samples. They are not linked to the cashier and member phone views.',
+  '{b} adalah brand contoh. Semua angka di sini angka contoh, tidak terhubung dengan tampilan kasir dan HP member.': '{b} is a sample brand. All numbers here are samples. They are not linked to the cashier and member phone views.',
   'Contoh {b} ditampilkan': 'Showing the {b} sample',
 
   /* edit mode */
@@ -41,7 +41,7 @@ Object.assign(window.EN = window.EN || {}, {
 
   /* widget names and descriptions */
   'Angka utama': 'Key numbers', 'Produk terlaris': 'Best sellers', 'Perbandingan outlet': 'Outlet comparison', 'Jam ramai dan jam sepi': 'Busy and quiet hours',
-  'Pindah dari kartu kertas': 'Moving off paper cards', 'Koneksi POS': 'POS connection', 'Hasil kampanye': 'Campaign results',
+  'Pindah dari kartu kertas': 'Moving off paper cards', 'Koneksi POS': 'POS connection', 'Hasil campaign': 'Campaign results',
   'Enam angka utama: member baru, join rate, member aktif, repeat rate, poin beredar, dan voucher dipakai.': 'Six key numbers: new members, join rate, active members, repeat rate, points owed and vouchers used.',
   'Jumlah member baru setiap minggu, 8 atau 12 minggu terakhir.': 'New members each week, over the last 8 or 12 weeks.',
   'Berapa member di Silver, Gold, dan Platinum.': 'How many members are Silver, Gold and Platinum.',
@@ -102,7 +102,7 @@ Object.assign(window.EN = window.EN || {}, {
 
   /* campaigns */
   'biaya WhatsApp, di luar PPN': 'WhatsApp cost, before VAT', 'kunjungan dari voucher WhatsApp': 'visits from WhatsApp vouchers', 'biaya per kunjungan': 'cost per visit',
-  'Penjualan dari voucher': 'Sales from vouchers', 'Belum ada kampanye di saluran ini.': 'No campaigns in this channel yet.',
+  'Penjualan dari voucher': 'Sales from vouchers', 'Belum ada campaign di saluran ini.': 'No campaigns in this channel yet.',
   'Biaya WhatsApp {r} per pesan, di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp costs {r} per message, before VAT. Sales are vouchers used × the average spend of {t}.',
   'Telur ajitama ulang tahun': 'Birthday ajitama egg', 'Menu baru Tantanmen': 'New: Tantanmen',
   'Stempel ganda Senin': 'Double stamps on Monday', 'Matcha Latte Boba baru': 'New Matcha Latte Boba', 'Kangen Bobs': 'We miss you at Bobs', 'Pindahkan kartu kertasmu': 'Move your paper card',

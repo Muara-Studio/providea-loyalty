@@ -16,13 +16,13 @@
 
   var STEPS = [
     { g: 'Member baru · lewat WhatsApp', items: [['scan', 'Pindai QR Daftar via WhatsApp'], ['wa', 'Kirim pesan, dapat tautan kartu'], ['welcome', 'Kartu member baru']] },
-    { g: 'Cara lain', items: [['join', 'Halaman daftar merek'], ['otp', 'Daftar pakai kode OTP'], ['undangan', 'Undangan WhatsApp dari kasir'], ['masuk', 'Masuk ke halaman member']] },
+    { g: 'Cara lain', items: [['join', 'Halaman daftar brand'], ['otp', 'Daftar pakai kode OTP'], ['undangan', 'Undangan WhatsApp dari kasir'], ['masuk', 'Masuk ke halaman member']] },
     { g: 'Member lama · Rina (Gold)', items: [['checkin', 'Check-in dari QR meja kasir'], ['home', 'Kartu, poin, stempel, tier'], ['voucher', 'Voucher, tukar poin, bayar pakai poin'], ['riwayat', 'Riwayat'], ['wallet', 'Kartu di Apple / Samsung Wallet'], ['promo', 'Kotak promo'], ['akun', 'Akun dan data pribadi']] }
   ];
   var NOTES = {
     scan: ['QR Daftar via WhatsApp', 'Pelanggan memindai QR di standee meja kasir dengan kamera HP. WhatsApp terbuka dengan pesan pendaftaran yang sudah terisi.', ['Tanpa unduh aplikasi dan tanpa isi formulir', 'Pesan masuk ke nomor resmi Providea Loyalty lewat WhatsApp Cloud API', 'QR kecil di bawahnya untuk check-in member lama']],
     wa: ['Kirim satu pesan', 'Pelanggan cukup menekan kirim. Nomornya langsung terverifikasi karena pesan datang dari nomor itu. Balasan berisi tautan kartu member.', ['Nomor terverifikasi otomatis, tanpa OTP', 'Balasan untuk pesan dari pelanggan tidak kena biaya WhatsApp', 'Member baru langsung muncul di tablet kasir']],
-    join: ['Halaman daftar merek', 'Untuk pelanggan yang datang dari Instagram atau tautan. Tombol utama membuka WhatsApp. Nomor HP atau email tetap bisa dipakai.', ['Persetujuan syarat terpisah dari izin promo', 'Izin promo dipilih per saluran: WhatsApp dan email', 'Sumber daftar tercatat: Website', 'Data disimpan di Jakarta, sesuai UU PDP']],
+    join: ['Halaman daftar brand', 'Untuk pelanggan yang datang dari Instagram atau tautan. Tombol utama membuka WhatsApp. Nomor HP atau email tetap bisa dipakai.', ['Persetujuan syarat terpisah dari izin promo', 'Izin promo dipilih per saluran: WhatsApp dan email', 'Sumber daftar tercatat: Website', 'Data disimpan di Jakarta, sesuai UU PDP']],
     otp: ['Daftar pakai kode', 'Cara kedua: kode 6 angka dikirim lewat WhatsApp. Member yang daftar pakai email mendapat kode lewat email.', ['Pesan kode memakai template WhatsApp authentication', 'Ketuk notifikasi untuk mengisi kode']],
     undangan: ['Undangan dari kasir', 'Kasir mengetik nomor pelanggan dan mencentang persetujuan. Pelanggan menerima pesan WhatsApp untuk melengkapi pendaftaran.', ['Pesan memakai template WhatsApp utility', 'Poin bisa masuk sejak pembelian pertama', 'Pelanggan mengisi nama dan persetujuan sendiri']],
     masuk: ['Masuk tanpa SMS', 'Member yang ganti HP atau keluar bisa masuk lagi. Cara utama: kirim kode lewat WhatsApp, halaman langsung masuk.', ['Pesan dari member tidak kena biaya', 'Cara kedua: kode OTP lewat WhatsApp, berlaku 10 menit', 'Cara ketiga: kode lewat email']],
@@ -33,7 +33,7 @@
     riwayat: ['Semua tercatat', 'Penjualan, poin, stempel, voucher, naik tier, dan pembatalan tercatat dengan waktu dan outlet.', ['Pesanan yang batal tidak menambah poin']],
     wallet: ['Kartu di dompet HP', 'Kartu masuk ke Apple Wallet atau Samsung Wallet. Poin di kartu berubah sendiri setelah belanja.', ['Google Wallet belum resmi di Indonesia', 'HP lain memasang halaman member ke layar utama', 'Dashboard pemilik mencatat kapan kartu ditambahkan']],
     promo: ['Kotak promo', 'Promo datang lewat WhatsApp, email, atau notifikasi kartu Wallet, sesuai izin member.', ['Member bisa berhenti menerima promo kapan saja', 'Pemilik melihat biaya sebelum mengirim']],
-    akun: ['Data milik member', 'Member bisa mengubah izin promo, mengunduh data, atau menghapus akun.', ['Izin promo per saluran milik member', 'Permintaan izin dari merek muncul di sini dan di kotak promo', 'Sesuai UU PDP', 'Hapus akun juga menghapus poin dan voucher']]
+    akun: ['Data milik member', 'Member bisa mengubah izin promo, mengunduh data, atau menghapus akun.', ['Izin promo per saluran milik member', 'Permintaan izin dari brand muncul di sini dan di kotak promo', 'Sesuai UU PDP', 'Hapus akun juga menghapus poin dan voucher']]
   };
   /* "1 poin tiap Rp10.000; Doyan 1,25×, Sultan 1,5×" from the active brand's tiers */
   function multLine() { return T('1 poin tiap Rp10.000; {list}', { list: P.S.rules.tiers.slice(1).map(function (t) { return esc(t.name) + ' ' + P.dec(t.mult) + '×'; }).join(', ') }); }
@@ -76,7 +76,7 @@
     document.getElementById('notes').innerHTML = '<div class="npanel"><div class="npanel-head"><span class="npanel-title">' + ic('info-circle', 16) + T('Yang terjadi') + '</span></div><div class="npanel-body pad-md"><div class="note-body">' +
       '<h3 class="t-h3">' + T(n[0]) + '</h3><p>' + T(n[1]) + '</p><ul class="note-list">' + n[2].map(function (x) { return '<li>' + ic('check', 16) + '<span>' + (x === '@mult' ? esc(multLine()) : T(x)) + '</span></li>'; }).join('') + '</ul>' +
       (links ? '<div class="row wrap">' + links + '</div>' : '') +
-      '<div class="demo-note">' + ic('info-circle', 14) + '<span>' + T('Merek Kamtono, orang, dan angka di demo ini fiktif.') + '</span></div></div></div></div>';
+      '<div class="demo-note">' + ic('info-circle', 14) + '<span>' + T('Brand Kamtono, orang, dan angka di demo ini fiktif.') + '</span></div></div></div></div>';
   }
 
   var DARK = { scan: 1, checkin: 1 };

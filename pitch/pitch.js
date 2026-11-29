@@ -103,7 +103,7 @@
   var dec2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function rpd(n) { return 'Rp' + dec2.format(n); }
   /* a count with its unit: Indonesian has no plural, English does */
-  var UNITS = { merek: ['brand', 'brands'], outlet: ['outlet', 'outlets'], user: ['user', 'users'], member: ['member', 'members'], 'konektor POS': ['POS connector', 'POS connectors'], klien: ['client', 'clients'], pesan: ['message', 'messages'], struk: ['receipt', 'receipts'] };
+  var UNITS = { brand: ['brand', 'brands'], outlet: ['outlet', 'outlets'], user: ['user', 'users'], member: ['member', 'members'], 'konektor POS': ['POS connector', 'POS connectors'], klien: ['client', 'clients'], pesan: ['message', 'messages'], struk: ['receipt', 'receipts'] };
   function qty(n, w) { var u = UNITS[w]; return num(n) + ' ' + (P.lang() === 'en' && u ? u[n === 1 ? 0 : 1] : w); }
 
   /* Tabler outline icons this page adds (MIT, tabler.io) */
@@ -216,57 +216,57 @@
 
   /* ══ 1. summary ══ */
   var FACTS = [
-    ['users-group', 'Pasar', 'SMB', 'Merek dengan 1 sampai 20 outlet'],
+    ['users-group', 'Pasar', 'SMB', 'Brand dengan 1 sampai 20 outlet'],
     ['buildings', 'Model', 'B2B SaaS', 'Dijual ke bisnis, dipakai tim dan member mereka'],
     ['repeat', 'Harga', 'Langganan hybrid', 'Biaya paket, tambahan di atas kuota, dan pemakaian'],
-    ['stack-2', 'Kategori', 'Platform CRM & Loyalty', 'Member, poin, kampanye, dan laporan di satu tempat']
+    ['stack-2', 'Kategori', 'Platform CRM & Loyalty', 'Member, poin, campaign, dan laporan di satu tempat']
   ];
   function secRingkasan() {
     return section('ringkasan',
-      '<blockquote class="nt-quote">' + T('Satu platform. Banyak merek. Banyak outlet.') + '</blockquote>' +
-      para(T('Satu akun company dengan satu tagihan. Merek dan outlet ditambah sesuai kebutuhan. Member tetap tanpa aplikasi.')) +
+      '<blockquote class="nt-quote">' + T('Satu platform. Banyak brand. Banyak outlet.') + '</blockquote>' +
+      para(T('Satu akun company dengan satu tagihan. Brand dan outlet ditambah sesuai kebutuhan. Member tetap tanpa aplikasi.')) +
       '<ul class="nt-facts">' + FACTS.map(function (f) {
         return '<li><span class="nt-fact-l">' + ic(f[0], 16) + T(f[1]) + '</span><b>' + T(f[2]) + '</b><span class="nt-fact-x">' + T(f[3]) + '</span></li>';
       }).join('') + '</ul>');
   }
 
   /* ══ 2. account structure (tree tool) ══ */
-  var ROLES = [['owner', 'Pemilik', 'user-shield'], ['brand', 'Manajer merek', 'user-check'], ['outlet', 'Manajer outlet', 'building-store']];
-  function bname(b) { return b.name || T('Merek {n}', { n: b.n }); }
+  var ROLES = [['owner', 'Pemilik', 'user-shield'], ['brand', 'Manajer brand', 'user-check'], ['outlet', 'Manajer outlet', 'building-store']];
+  function bname(b) { return b.name || T('Brand {n}', { n: b.n }); }
   function counts() { return { b: st.tree.length, o: st.tree.reduce(function (s, b) { return s + b.outlets.length; }, 0) }; }
   function secStruktur() {
     return section('struktur',
-      para(T('Satu company memegang tagihan dan tim. Setiap merek punya program loyalty sendiri. Setiap outlet mencatat transaksi.')) +
-      embed('struktur', T('Contoh: 1 company, 2 merek, 5 outlet. Tambah merek atau outlet, lalu lihat sebagai peran lain.'), '<div id="ptTree" class="pt-tree-wrap">' + treeBody() + '</div>') +
+      para(T('Satu company memegang tagihan dan tim. Setiap brand punya program loyalty sendiri. Setiap outlet mencatat transaksi.')) +
+      embed('struktur', T('Contoh: 1 company, 2 brand, 5 outlet. Tambah brand atau outlet, lalu lihat sebagai peran lain.'), '<div id="ptTree" class="pt-tree-wrap">' + treeBody() + '</div>') +
       h2('siapa-melihat', T('Siapa melihat apa')) +
       bullets([
-        lead(T('Pemilik:'), T('semua merek dan outlet, tim, tagihan, dan laporan company.')),
-        lead(T('Manajer merek:'), T('merek sendiri: program, member, kampanye, dan laporan merek.')),
+        lead(T('Pemilik:'), T('semua brand dan outlet, tim, tagihan, dan laporan company.')),
+        lead(T('Manajer brand:'), T('brand sendiri: program, member, campaign, dan laporan brand.')),
         lead(T('Manajer outlet:'), T('outlet sendiri: transaksi, kasir, dan member yang belanja di sana.'))
       ]) +
-      h2('loyalty-per-merek', T('Loyalty per merek')) +
+      h2('loyalty-per-merek', T('Loyalty per brand')) +
       bullets([
-        lead(T('Bawaan:'), T('setiap merek punya program, poin, dan daftar member sendiri.')),
-        lead(T('Lintas merek, opsional:'), T('satu ID member dan poin dipakai di beberapa merek, lewat add-on Cross-Brand Loyalty.'))
+        lead(T('Bawaan:'), T('setiap brand punya program, poin, dan daftar member sendiri.')),
+        lead(T('Lintas brand, opsional:'), T('satu ID member dan poin dipakai di beberapa brand, lewat add-on Cross-Brand Loyalty.'))
       ]) +
-      callout('info', 'shield-lock', T('Loyalty lintas merek perlu izin member. Tujuan pemakaian data berubah, jadi member harus setuju dulu (UU PDP).')));
+      callout('info', 'shield-lock', T('Loyalty lintas brand perlu izin member. Tujuan pemakaian data berubah, jadi member harus setuju dulu (UU PDP).')));
   }
   function treeBody() {
     var c = counts(), role = st.role, ro = st.ro.split('-').map(Number), own = role === 'owner';
     var bar = '<div class="pt-tree-bar"><div class="pt-seg pt-roleseg" role="radiogroup" aria-label="' + T('Lihat sebagai') + '">' + ROLES.map(function (r) {
       return '<button type="button" role="radio" aria-checked="' + (role === r[0]) + '" data-pt="role" data-v="' + r[0] + '">' + ic(r[2], 16) + '<span>' + T(r[1]) + '</span></button>';
     }).join('') + '</div>';
-    if (role === 'brand') bar += '<label class="pt-scope"><span>' + T('Merek') + '</span><span class="select select-sm"><select data-in="rb">' + st.tree.map(function (b, i) { return '<option value="' + i + '"' + (st.rb === i ? ' selected' : '') + '>' + esc(bname(b)) + '</option>'; }).join('') + '</select>' + ic('chevron-down', 14, 'select-chev') + '</span></label>';
+    if (role === 'brand') bar += '<label class="pt-scope"><span>' + T('Brand') + '</span><span class="select select-sm"><select data-in="rb">' + st.tree.map(function (b, i) { return '<option value="' + i + '"' + (st.rb === i ? ' selected' : '') + '>' + esc(bname(b)) + '</option>'; }).join('') + '</select>' + ic('chevron-down', 14, 'select-chev') + '</span></label>';
     if (role === 'outlet') bar += '<label class="pt-scope"><span>' + T('Outlet') + '</span><span class="select select-sm"><select data-in="ro">' + st.tree.map(function (b, i) { return b.outlets.map(function (o, j) { var v = i + '-' + j; return '<option value="' + v + '"' + (st.ro === v ? ' selected' : '') + '>' + esc(o) + ' · ' + esc(bname(b)) + '</option>'; }).join(''); }).join('') + '</select>' + ic('chevron-down', 14, 'select-chev') + '</span></label>';
     bar += '</div>';
     var hid = '<span class="sr-only"> (' + T('tidak terlihat untuk peran ini') + ')</span>';
     return bar + '<p class="pt-tree-sum" aria-live="polite">' + roleSummary() + '</p>' +
       '<div class="pt-tree">' +
-      '<div class="pt-node pt-co' + (own ? '' : ' is-dim') + '"><span class="pt-node-ic">' + ic(own ? 'building' : 'eye-off', 18) + '</span><div class="pt-node-t"><b>' + T('Company contoh') + '</b><small>' + T('{b} · {o} · satu tagihan', { b: qty(c.b, 'merek'), o: qty(c.o, 'outlet') }) + '</small></div>' + (own ? '' : hid) + '</div>' +
+      '<div class="pt-node pt-co' + (own ? '' : ' is-dim') + '"><span class="pt-node-ic">' + ic(own ? 'building' : 'eye-off', 18) + '</span><div class="pt-node-t"><b>' + T('Company contoh') + '</b><small>' + T('{b} · {o} · satu tagihan', { b: qty(c.b, 'brand'), o: qty(c.o, 'outlet') }) + '</small></div>' + (own ? '' : hid) + '</div>' +
       '<ul class="pt-brands">' + st.tree.map(function (b, i) {
         var bDim = !(own || (role === 'brand' && st.rb === i));
         return '<li class="pt-brand"><div class="pt-node pt-bn' + (bDim ? ' is-dim' : '') + '"><span class="pt-node-ic">' + ic(bDim ? 'eye-off' : 'heart-handshake', 18) + '</span><div class="pt-node-t"><b title="' + esc(bname(b)) + '">' + esc(bname(b)) + '</b><small>' + T('Program loyalty sendiri · {o}', { o: qty(b.outlets.length, 'outlet') }) + '</small></div>' + (bDim ? hid : '') +
-          (own && st.tree.length > 1 ? '<button type="button" class="icon-btn pt-x" data-pt="delBrand" data-i="' + i + '" aria-label="' + esc(T('Hapus merek {b}', { b: bname(b) })) + '" title="' + esc(T('Hapus merek {b}', { b: bname(b) })) + '">' + ic('x', 16) + '</button>' : '') + '</div>' +
+          (own && st.tree.length > 1 ? '<button type="button" class="icon-btn pt-x" data-pt="delBrand" data-i="' + i + '" aria-label="' + esc(T('Hapus brand {b}', { b: bname(b) })) + '" title="' + esc(T('Hapus brand {b}', { b: bname(b) })) + '">' + ic('x', 16) + '</button>' : '') + '</div>' +
           '<ul class="pt-outlets">' + b.outlets.map(function (o, j) {
             var oDim = !(own || (role === 'brand' && st.rb === i) || (role === 'outlet' && ro[0] === i && ro[1] === j));
             return '<li class="pt-chip' + (oDim ? ' is-dim' : '') + '">' + ic(oDim ? 'eye-off' : 'building-store', 15) + '<span class="pt-chip-t" title="' + esc(o) + '">' + esc(o) + '</span>' + (oDim ? hid : '') +
@@ -275,16 +275,16 @@
           (own && b.outlets.length < MAX_OUTLETS ? '<li><button type="button" class="pt-chip pt-chip-add" data-pt="addOutlet" data-i="' + i + '" aria-label="' + esc(T('Tambah outlet di {b}', { b: bname(b) })) + '">' + ic('plus', 15) + '<span>' + T('Outlet') + '</span></button></li>' : '') + '</ul></li>';
       }).join('') + '</ul></div>' +
       '<div class="pt-tree-foot">' + (own
-        ? (st.tree.length < MAX_BRANDS ? '<button type="button" class="btn btn-secondary btn-sm" data-pt="addBrand">' + ic('plus', 16) + '<span class="btn-label">' + T('Tambah merek') + '</span></button>' : '') +
+        ? (st.tree.length < MAX_BRANDS ? '<button type="button" class="btn btn-secondary btn-sm" data-pt="addBrand">' + ic('plus', 16) + '<span class="btn-label">' + T('Tambah brand') + '</span></button>' : '') +
           '<button type="button" class="btn btn-ghost btn-sm" data-pt="resetTree">' + ic('refresh', 16) + '<span class="btn-label">' + T('Kembali ke contoh') + '</span></button>'
-        : '<span class="pt-muted">' + ic('lock', 15) + T('Hanya pemilik yang bisa menambah merek dan outlet.') + '</span>') +
+        : '<span class="pt-muted">' + ic('lock', 15) + T('Hanya pemilik yang bisa menambah brand dan outlet.') + '</span>') +
       '<button type="button" class="btn btn-primary btn-sm pt-tree-go" data-pt="treeToCalc">' + ic('calculator', 16) + '<span class="btn-label">' + T('Hitung biaya struktur ini') + '</span></button></div>';
   }
   function roleSummary() {
     var ro = st.ro.split('-').map(Number);
-    if (st.role === 'brand') return T('Manajer merek {b} melihat merek itu dan outletnya: program, member, kampanye, dan laporan. Merek lain dan tagihan tidak terlihat.', { b: '<b>' + esc(bname(st.tree[st.rb])) + '</b>' });
+    if (st.role === 'brand') return T('Manajer brand {b} melihat brand itu dan outletnya: program, member, campaign, dan laporan. Brand lain dan tagihan tidak terlihat.', { b: '<b>' + esc(bname(st.tree[st.rb])) + '</b>' });
     if (st.role === 'outlet') return T('Manajer outlet {o} melihat outlet itu saja: transaksi, kasir, dan member yang belanja di sana.', { o: '<b>' + esc(st.tree[ro[0]].outlets[ro[1]]) + '</b>' });
-    return T('Pemilik melihat semua merek dan outlet, tim, tagihan, dan laporan company.');
+    return T('Pemilik melihat semua brand dan outlet, tim, tagihan, dan laporan company.');
   }
   function drawTree() { var el = document.getElementById('ptTree'); if (el) el.innerHTML = treeBody(); }
   function clampScope() {
@@ -302,8 +302,8 @@
   var PCARD = {
     gratis: { fit: 'Untuk outlet pertama yang mau mulai.', feats: ['Halaman member dengan QR', 'Poin atau stempel', 'Badge Providea di halaman member'] },
     launch: { fit: 'Paket berbayar pertama, dengan integrasi POS.', feats: ['Integrasi POS', 'Poin dan stempel', 'Level member dan voucher', 'Riwayat poin, stempel, voucher, dan transaksi', 'Dashboard dasar', 'Notifikasi transaksi'] },
-    growth: { fit: 'Untuk merek yang mulai menjalankan kampanye.', feats: ['Semua isi Launch', 'Segmen sendiri', 'Kampanye email dan WhatsApp', 'Pesan ulang tahun', 'Laporan retensi dan outlet', 'Ekspor laporan'] },
-    scale: { fit: 'Untuk company dengan beberapa merek.', badge: 'Multi-merek', feats: ['Semua isi Growth', 'Multi-merek dan dashboard company', 'RFM dan CLV', 'Otomasi journey', 'API', 'Peran lanjutan', 'Dukungan prioritas'] },
+    growth: { fit: 'Untuk brand yang mulai menjalankan campaign.', feats: ['Semua isi Launch', 'Segmen sendiri', 'Campaign email dan WhatsApp', 'Pesan ulang tahun', 'Laporan retensi dan outlet', 'Ekspor laporan'] },
+    scale: { fit: 'Untuk company dengan beberapa brand.', badge: 'Multi-brand', feats: ['Semua isi Growth', 'Multi-brand dan dashboard company', 'RFM dan CLV', 'Otomasi journey', 'API', 'Peran lanjutan', 'Dukungan prioritas'] },
     enterprise: { fit: 'Untuk jaringan besar dengan kebutuhan khusus.', feats: ['Semua isi Scale', 'White label', 'Infrastruktur khusus', 'Integrasi khusus', 'SLA'] }
   };
   function priceText(p) {
@@ -320,7 +320,7 @@
   function plansTable() {
     var K = T('Kontrak');
     return '<div class="nt-scroll"><table class="nt-table nt-plantable"><colgroup><col class="c-name"><col class="c-price"><col class="c-n"><col class="c-n"><col class="c-n"><col class="c-m"><col class="c-m"><col class="c-x"><col class="c-x"></colgroup><thead><tr>' +
-      th('letter-case', T('Paket')) + th('hash', T(st.bill === 'y' ? 'Harga per tahun' : 'Harga per bulan')) + th('hash', T('Merek')) + th('hash', T('Outlet')) + th('hash', T('User')) + th('hash', T('Member')) + th('hash', T('Konektor POS')) + th('hash', T('Outlet tambahan')) + th('hash', T('Setup sekali bayar')) +
+      th('letter-case', T('Paket')) + th('hash', T(st.bill === 'y' ? 'Harga per tahun' : 'Harga per bulan')) + th('hash', T('Brand')) + th('hash', T('Outlet')) + th('hash', T('User')) + th('hash', T('Member')) + th('hash', T('Konektor POS')) + th('hash', T('Outlet tambahan')) + th('hash', T('Setup sekali bayar')) +
       '</tr></thead><tbody>' + PLANS.map(function (p) {
         var pr = priceText(p), c = PCARD[p.k];
         var n = function (v) { return p.custom ? K : v ? num(v) : ''; };
@@ -332,8 +332,8 @@
       }).join('') + '</tbody></table></div>';
   }
   function quotaRows(p) {
-    if (p.custom) return [['building', T('Merek, outlet, user, dan member sesuai kontrak')]];
-    return [['heart-handshake', qty(p.brands, 'merek')], ['building-store', qty(p.outlets, 'outlet')], ['users', qty(p.users, 'user')], ['id', qty(p.members, 'member')],
+    if (p.custom) return [['building', T('Brand, outlet, user, dan member sesuai kontrak')]];
+    return [['heart-handshake', qty(p.brands, 'brand')], ['building-store', qty(p.outlets, 'outlet')], ['users', qty(p.users, 'user')], ['id', qty(p.members, 'member')],
       ['plug-connected', p.pos ? qty(p.pos, 'konektor POS') : T('Tanpa integrasi POS')]];
   }
   function plansGallery() {
@@ -355,12 +355,12 @@
   function plansBody() { return st.pview === 'gallery' ? plansGallery() : plansTable(); }
   function secPaket() {
     return section('paket',
-      para(T('Lima paket dengan satu tagihan per company. Merek, outlet, user, dan member di atas kuota ditagih sebagai tambahan.')) +
+      para(T('Lima paket dengan satu tagihan per company. Brand, outlet, user, dan member di atas kuota ditagih sebagai tambahan.')) +
       db({ id: 'db-paket', icon: 'packages', title: T('Paket'), views: [['table', 'Tabel', 'table'], ['gallery', 'Galeri', 'layout-grid']], view: st.pview, viewAct: 'pview', tools: billToggle('paket'), body: '<div id="ptPlans">' + plansBody() + '</div>',
         foot: T('{n} paket · semua harga sebelum PPN 11%', { n: PLANS.length }) }) +
       toggle(T('Aturan tambahan, bayar tahunan, dan PPN'), bullets([
         T('Tambahan dihitung hanya di atas kuota paket.'),
-        T('Tambahan per bulan: merek {b}, setiap 5 user {u}, setiap 10.000 member {m}.', { b: rp(X.brand), u: rp(X.userPrice), m: rp(X.memberPrice) }),
+        T('Tambahan per bulan: brand {b}, setiap 5 user {u}, setiap 10.000 member {m}.', { b: rp(X.brand), u: rp(X.userPrice), m: rp(X.memberPrice) }),
         T('Outlet tambahan: Launch {a}, Growth {b}, Scale {c}. Makin besar paket, makin murah per outlet.', { a: rp(199000), b: rp(179000), c: rp(149000) }),
         T('Bayar tahunan: 2 bulan gratis, dan biaya setup dihapus.'),
         T('Semua harga sebelum PPN 11%.')
@@ -369,7 +369,7 @@
 
   /* ══ 4. calculator (tool) ══ */
   var FIELDS = {
-    brands: { min: 1, max: 50, step: 1, label: 'Merek' },
+    brands: { min: 1, max: 50, step: 1, label: 'Brand' },
     outlets: { min: 1, max: 500, step: 1, label: 'Outlet' },
     users: { min: 1, max: 500, step: 1, label: 'User' },
     members: { min: 0, max: 2000000, step: 1000, label: 'Member' },
@@ -389,39 +389,39 @@
     var c = st.calc, p = plan(c.plan), paid = PLANS.filter(function (x) { return !x.custom; });
     var inc = function (n) { return T('Termasuk {n} di {p}', { n: num(n), p: pname(p) }); };
     return '<div class="pt-calc-presets"><span class="pt-muted">' + T('Isi cepat') + '</span>' +
-      '<button type="button" class="pt-pill" data-pt="example">' + T('Contoh: Scale, 4 merek, 15 outlet') + '</button>' +
-      '<button type="button" class="pt-pill" data-pt="treeToCalc">' + T('Struktur di atas: {b}, {o}', { b: qty(counts().b, 'merek'), o: qty(counts().o, 'outlet') }) + '</button></div>' +
+      '<button type="button" class="pt-pill" data-pt="example">' + T('Contoh: Scale, 4 brand, 15 outlet') + '</button>' +
+      '<button type="button" class="pt-pill" data-pt="treeToCalc">' + T('Struktur di atas: {b}, {o}', { b: qty(counts().b, 'brand'), o: qty(counts().o, 'outlet') }) + '</button></div>' +
       '<div class="pt-field"><span class="pt-field-l">' + T('Paket') + '</span><div class="pt-seg pt-planseg" role="radiogroup" aria-label="' + T('Paket') + '">' + paid.map(function (x) {
         return '<button type="button" role="radio" aria-checked="' + (c.plan === x.k) + '" data-pt="plan" data-v="' + x.k + '">' + pname(x) + '</button>';
       }).join('') + '</div><p class="pt-hint">' + T('Enterprise memakai harga sesuai kontrak.') + '</p></div>' +
       '<div class="pt-field"><span class="pt-field-l">' + T('Periode') + '</span>' + billToggle('calc') + '</div>' +
       '<div class="pt-fields">' +
-      stepper('brands', p.extras ? inc(p.brands) + '. ' + T('Tambahan {p} per merek.', { p: rp(X.brand) }) : inc(p.brands) + '.') +
+      stepper('brands', p.extras ? inc(p.brands) + '. ' + T('Tambahan {p} per brand.', { p: rp(X.brand) }) : inc(p.brands) + '.') +
       stepper('outlets', p.extras ? inc(p.outlets) + '. ' + T('Tambahan {p} per outlet.', { p: rp(p.xOutlet) }) : inc(p.outlets) + '.') +
       stepper('users', p.extras ? inc(p.users) + '. ' + T('Tambahan {p} per 5 user.', { p: rp(X.userPrice) }) : inc(p.users) + '.') +
       stepper('members', p.extras ? inc(p.members) + '. ' + T('Tambahan {p} per 10.000 member.', { p: rp(X.memberPrice) }) : inc(p.members) + '.') +
       '</div>' +
       '<fieldset class="pt-field pt-addons"><legend class="pt-field-l">' + T('Add-on') + '</legend>' + ADDONS.map(function (a) {
         var s = addonStatus(a, p.k, c.brands), on = s === 'add' && c.addons.indexOf(a.k) >= 0, dis = s !== 'add';
-        var tag = s === 'inc' ? '<span class="tag tag-success tag-sm">' + T('Termasuk') + '</span>' : s === 'need2' ? '<span class="pt-ad-why">' + T('Perlu 2 merek atau lebih') + '</span>' : s === 'no' ? '<span class="pt-ad-why">' + T('Tidak tersedia di {p}', { p: pname(p) }) + '</span>' : '';
+        var tag = s === 'inc' ? '<span class="tag tag-success tag-sm">' + T('Termasuk') + '</span>' : s === 'need2' ? '<span class="pt-ad-why">' + T('Perlu 2 brand atau lebih') + '</span>' : s === 'no' ? '<span class="pt-ad-why">' + T('Tidak tersedia di {p}', { p: pname(p) }) + '</span>' : '';
         return '<label class="pt-ad' + (dis ? ' is-off' : '') + '"><span class="check"><input type="checkbox" data-in="addon" value="' + a.k + '"' + (on || s === 'inc' ? ' checked' : '') + (dis ? ' disabled' : '') + '><span class="check-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></span></span>' +
           '<span class="pt-ad-t"><b>' + esc(a.name) + '</b>' + tag + '</span><span class="pt-ad-p num">' + rp(a.m) + (a.usage ? ' + ' + T('pemakaian') : '') + '</span></label>';
       }).join('') + '</fieldset>' +
       '<div class="pt-fields">' +
-      stepper('waMkt', p.campaigns ? T('Sekitar {p} per pesan: tarif Meta {m} + 10%.', { p: rp(WA.mkt * (1 + WA.fee)), m: rpd(WA.mkt) }) : T('Kampanye WhatsApp mulai Growth.'), !p.campaigns) +
+      stepper('waMkt', p.campaigns ? T('Sekitar {p} per pesan: tarif Meta {m} + 10%.', { p: rp(WA.mkt * (1 + WA.fee)), m: rpd(WA.mkt) }) : T('Campaign WhatsApp mulai Growth.'), !p.campaigns) +
       stepper('waUtil', T('Sekitar {p} per pesan: tarif Meta {m} + 10%.', { p: rp(WA.util * (1 + WA.fee)), m: rpd(WA.util) })) +
       '</div>';
   }
   function lineLabel(l, p) {
     if (l.k === 'plan') return [T('Paket {p}', { p: pname(p) }), ''];
-    if (l.k === 'brands') return [T('Merek tambahan'), T('{n} × {p}', { n: num(l.n), p: rp(l.unit) })];
+    if (l.k === 'brands') return [T('Brand tambahan'), T('{n} × {p}', { n: num(l.n), p: rp(l.unit) })];
     if (l.k === 'outlets') return [T('Outlet tambahan'), T('{n} × {p}', { n: num(l.n), p: rp(l.unit) })];
     if (l.k === 'users') return [T('User tambahan'), T('{x} di atas kuota: {n} × {p} per 5 user', { x: qty(l.over, 'user'), n: num(l.n), p: rp(l.unit) })];
     if (l.k === 'members') return [T('Member tambahan'), T('{x} di atas kuota: {n} × {p} per 10.000 member', { x: qty(l.over, 'member'), n: num(l.n), p: rp(l.unit) })];
     return [T('Add-on {a}', { a: esc(l.name) }), ''];
   }
   function row(lab, sub, amt, cls) { return '<div class="pt-line' + (cls ? ' ' + cls : '') + '"><div class="pt-line-l"><span>' + lab + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="pt-line-a num">' + amt + '</span></div>'; }
-  var OVER = { brands: 'merek', outlets: 'outlet', users: 'user', members: 'member' };
+  var OVER = { brands: 'brand', outlets: 'outlet', users: 'user', members: 'member' };
   function calcOut() {
     var c = st.calc, q = quote(c), p = q.plan, y = q.bill === 'y', b = better(c);
     var lines = q.lines.map(function (l) { var t = lineLabel(l, p); return row(t[0], t[1], rp(l.amt)); }).join('');
@@ -451,9 +451,9 @@
     return section('kalkulator',
       para(T('Tambahan hanya dihitung di atas kuota paket. Setup ditagih sekali, dan gratis untuk bayar tahunan.')) +
       embed('kalkulator', T('Kalkulator harga draf. Semua angka sebelum PPN 11%.'), '<div class="pt-calc"><div id="ptCalcIn" class="pt-calc-in">' + calcIn() + '</div><div class="pt-calc-side"><div id="ptCalcOut" class="pt-out" aria-live="polite">' + calcOut() + '</div></div></div>', 'calculator') +
-      toggle(T('Contoh hitungan: Scale, 4 merek, 15 outlet'), bullets([
-        T('Paket Scale: {p}, termasuk 3 merek dan 10 outlet.', { p: rp(1799000) }),
-        T('1 merek tambahan × {p} = {t}.', { p: rp(199000), t: rp(199000) }),
+      toggle(T('Contoh hitungan: Scale, 4 brand, 15 outlet'), bullets([
+        T('Paket Scale: {p}, termasuk 3 brand dan 10 outlet.', { p: rp(1799000) }),
+        T('1 brand tambahan × {p} = {t}.', { p: rp(199000), t: rp(199000) }),
         T('5 outlet tambahan × {p} = {t}.', { p: rp(149000), t: rp(745000) }),
         '<b>' + T('Total per bulan: {t}, sebelum PPN 11%.', { t: rp(2743000) }) + '</b>'
       ])));
@@ -477,16 +477,16 @@
   function addonPlans(a) {
     return ['launch', 'growth', 'scale', 'enterprise'].map(function (k) { var s = a.plans[k]; return s ? ptag(pname(plan(k)), s === 'inc') : ''; }).join('');
   }
-  var ADD_X = { analytics: 'Analisis RFM dan CLV untuk melihat member yang paling bernilai.', mktauto: 'Otomasi journey: pesan berurutan sesuai perilaku member.', waauto: 'Pesan WhatsApp otomatis: ulang tahun, naik level, dan member yang lama tidak datang.', cross: 'Satu ID member dan poin di beberapa merek, dengan izin member. Perlu 2 merek atau lebih.', api: 'API dan webhook untuk menghubungkan sistem sendiri.' };
+  var ADD_X = { analytics: 'Analisis RFM dan CLV untuk melihat member yang paling bernilai.', mktauto: 'Otomasi journey: pesan berurutan sesuai perilaku member.', waauto: 'Pesan WhatsApp otomatis: ulang tahun, naik level, dan member yang lama tidak datang.', cross: 'Satu ID member dan poin di beberapa brand, dengan izin member. Perlu 2 brand atau lebih.', api: 'API dan webhook untuk menghubungkan sistem sendiri.' };
   function secAddon() {
     var all = ptag(T('Semua paket'), false), paid = ptag(T('Semua paket berbayar'), false);
     var groups = [
       { g: T('Semua add-on'), rows: ADDONS.map(function (a) { return [esc(a.name), rp(a.m) + ' ' + T('/ bulan') + (a.usage ? ' + ' + T('pemakaian') : ''), T(ADD_X[a.k]), addonPlans(a)]; }) },
       { g: T('Pemakaian WhatsApp: tarif Meta + 10%'), rows: [
-        [T('Pesan marketing'), T('sekitar {p} per pesan', { p: rp(WA.mkt * 1.1) }), T('Tarif Meta {m} + 10%. Untuk kampanye dan promo.', { m: rpd(WA.mkt) }), ptag('Growth') + ptag('Scale') + ptag('Enterprise')],
+        [T('Pesan marketing'), T('sekitar {p} per pesan', { p: rp(WA.mkt * 1.1) }), T('Tarif Meta {m} + 10%. Untuk campaign dan promo.', { m: rpd(WA.mkt) }), ptag('Growth') + ptag('Scale') + ptag('Enterprise')],
         [T('Pesan notifikasi dan autentikasi'), T('sekitar {p} per pesan', { p: rp(WA.util * 1.1) }), T('Tarif Meta {m} + 10%. Untuk struk, poin masuk, dan kode masuk.', { m: rpd(WA.util) }), all]] },
       { g: T('Tambahan di atas kuota'), rows: [
-        [T('Merek'), rp(X.brand) + ' ' + T('/ merek / bulan'), T('Merek berikutnya ikut tagihan company yang sama.'), paid],
+        [T('Brand'), rp(X.brand) + ' ' + T('/ brand / bulan'), T('Brand berikutnya ikut tagihan company yang sama.'), paid],
         [T('Outlet'), rp(199000) + ' / ' + rp(179000) + ' / ' + rp(149000), T('Per outlet per bulan untuk Launch, Growth, dan Scale. Makin besar paket, makin murah.'), ptag('Launch') + ptag('Growth') + ptag('Scale')],
         [T('User'), rp(X.userPrice) + ' ' + T('/ 5 user / bulan'), T('Untuk tim yang bertambah di outlet dan kantor.'), paid],
         [T('Member'), rp(X.memberPrice) + ' ' + T('/ 10.000 member / bulan'), T('Member lama tidak pernah dihapus karena batas paket.'), paid]] }
@@ -499,7 +499,7 @@
         }).join('');
       }).join('') + '</tbody></table>';
     return section('addon',
-      para(T('Add-on menambah modul ke paket. Pemakaian WhatsApp ditagih per pesan, dan biayanya tampil sebelum kampanye dikirim.')) +
+      para(T('Add-on menambah modul ke paket. Pemakaian WhatsApp ditagih per pesan, dan biayanya tampil sebelum campaign dikirim.')) +
       db({ id: 'db-addon', icon: 'puzzle', title: T('Add-on dan pemakaian'), body: body, foot: T('Tanda centang: sudah termasuk di paket itu.') }) +
       callout('info', 'brand-whatsapp', T('Tarif Meta bisa berubah. Biaya WhatsApp mengikuti tarif terbaru dan tampil sebelum kirim. SMS tidak dipakai.')));
   }
@@ -507,10 +507,10 @@
   /* ══ 6. revenue streams database ══ */
   var STREAMS = [
     ['building', 'Langganan company', 'Berulang', 'Biaya paket per bulan atau per tahun. Satu tagihan per company.', 'Rp0 sampai Rp1.799.000 per bulan'],
-    ['heart-handshake', 'Merek', 'Berulang', 'Merek di atas kuota paket.', 'Rp199.000 per merek'],
+    ['heart-handshake', 'Brand', 'Berulang', 'Brand di atas kuota paket.', 'Rp199.000 per brand'],
     ['building-store', 'Outlet', 'Berulang', 'Outlet di atas kuota. Makin besar paket, makin murah per outlet.', 'Rp149.000 sampai Rp199.000'],
     ['users-group', 'Bundel user dan member', 'Berulang', 'Untuk tim dan basis member yang tumbuh.', 'Rp99.000 per 5 user, Rp149.000 per 10.000 member'],
-    ['puzzle', 'Add-on', 'Berulang', 'Modul tambahan: analitik, otomasi, lintas merek, dan API.', 'Rp199.000 sampai Rp299.000'],
+    ['puzzle', 'Add-on', 'Berulang', 'Modul tambahan: analitik, otomasi, lintas brand, dan API.', 'Rp199.000 sampai Rp299.000'],
     ['brand-whatsapp', 'Pemakaian WhatsApp', 'Pemakaian', 'Tarif Meta ditambah 10% biaya layanan.', 'Sekitar Rp392 sampai Rp645 per pesan'],
     ['rocket', 'Setup, migrasi, integrasi khusus', 'Sekali bayar', 'Onboarding, pindah data member, dan konektor khusus.', 'Setup Rp500.000 sampai Rp3.000.000'],
     ['headset', 'Dukungan khusus', 'Kontrak', 'Tim dukungan dan SLA untuk klien besar.', 'Sesuai kontrak']
@@ -530,8 +530,8 @@
   /* ══ 7. architecture ══ */
   var SERVICES = [['user-shield', 'Login dan peran'], ['key', 'Entitlement'], ['file-invoice', 'Billing'], ['database', 'Ledger poin'], ['mail', 'Email dan WhatsApp'], ['plug-connected', 'Integrasi POS'], ['chart-bar', 'Laporan'], ['history', 'Log audit']];
   var TENANTS = [{ k: 'A', b: [2, 3] }, { k: 'B', b: [3] }, { k: 'C', b: [4, 5, 3] }];
-  function tenantSub(t) { return qty(t.b.length, 'merek') + ' · ' + qty(t.b.reduce(function (s, n) { return s + n; }, 0), 'outlet'); }
-  function tenantDesc() { return esc(T('Platform Providea Loyalty melayani tiga company contoh. Setiap company punya merek dan outlet sendiri, dan semua memakai layanan bersama: login dan peran, entitlement, billing, ledger poin, email dan WhatsApp, integrasi POS, laporan, dan log audit.')); }
+  function tenantSub(t) { return qty(t.b.length, 'brand') + ' · ' + qty(t.b.reduce(function (s, n) { return s + n; }, 0), 'outlet'); }
+  function tenantDesc() { return esc(T('Platform Providea Loyalty melayani tiga company contoh. Setiap company punya brand dan outlet sendiri, dan semua memakai layanan bersama: login dan peran, entitlement, billing, ledger poin, email dan WhatsApp, integrasi POS, laporan, dan log audit.')); }
   function tenantSVG(wide) {
     var s = '', k;
     if (wide) {
@@ -549,7 +549,7 @@
           '<text class="pt-sv-tag" x="' + (x + w - 20) + '" y="' + (y + 34) + '" text-anchor="end">' + esc(T('Tenant')) + '</text>';
         t.b.forEach(function (n, bi) {
           var by = y + 76 + bi * 30;
-          s += '<rect class="pt-sv-pill" x="' + (x + 20) + '" y="' + by + '" width="100" height="24" rx="7"/><text class="pt-sv-pt" x="' + (x + 30) + '" y="' + (by + 16.5) + '">' + esc(T('Merek {n}', { n: bi + 1 })) + '</text>';
+          s += '<rect class="pt-sv-pill" x="' + (x + 20) + '" y="' + by + '" width="100" height="24" rx="7"/><text class="pt-sv-pt" x="' + (x + 30) + '" y="' + (by + 16.5) + '">' + esc(T('Brand {n}', { n: bi + 1 })) + '</text>';
           for (k = 0; k < n; k++) s += '<rect class="pt-sv-out" x="' + (x + 132 + k * 22) + '" y="' + (by + 4) + '" width="16" height="16" rx="4"/>';
         });
       });
@@ -573,7 +573,7 @@
         '<text class="pt-sv-tag pt-sv-sm" x="' + (x + w - 16) + '" y="' + (y0 + 28) + '" text-anchor="end">' + esc(T('Tenant')) + '</text>';
       t.b.forEach(function (n, bi) {
         var by = y0 + 62 + bi * 28;
-        s += '<rect class="pt-sv-pill" x="' + (x + 16) + '" y="' + by + '" width="88" height="22" rx="6"/><text class="pt-sv-pt pt-sv-xs" x="' + (x + 25) + '" y="' + (by + 15.5) + '">' + esc(T('Merek {n}', { n: bi + 1 })) + '</text>';
+        s += '<rect class="pt-sv-pill" x="' + (x + 16) + '" y="' + by + '" width="88" height="22" rx="6"/><text class="pt-sv-pt pt-sv-xs" x="' + (x + 25) + '" y="' + (by + 15.5) + '">' + esc(T('Brand {n}', { n: bi + 1 })) + '</text>';
         for (k = 0; k < n; k++) s += '<rect class="pt-sv-out" x="' + (x + 114 + k * 20) + '" y="' + (by + 4) + '" width="14" height="14" rx="4"/>';
       });
       mids.push(y0 + 28); y0 += h + 14;
@@ -655,7 +655,7 @@
   var MXCOLS = ['gratis', 'launch', 'growth', 'scale', 'enterprise'];
   var MX = [
     { g: 'Kuota', rows: [
-      ['limit.brands', 'Merek', ['1', '1', '1', '3', 'Kontrak']],
+      ['limit.brands', 'Brand', ['1', '1', '1', '3', 'Kontrak']],
       ['limit.outlets', 'Outlet', ['1', '1', '3', '10', 'Kontrak']],
       ['limit.users', 'User', ['2', '3', '10', '25', 'Kontrak']],
       ['limit.members', 'Member', ['300', '3.000', '15.000', '75.000', 'Kontrak']],
@@ -665,15 +665,15 @@
       ['loyalty.points_stamps', 'Poin dan stempel', ['Pilih satu', 1, 1, 1, 1]],
       ['loyalty.tiers', 'Level member', ['', 1, 1, 1, 1]],
       ['loyalty.vouchers', 'Voucher', ['', 1, 1, 1, 1]],
-      ['loyalty.cross_brand', 'Loyalty lintas merek', ['', '', '', 'a', 1]]] },
+      ['loyalty.cross_brand', 'Loyalty lintas brand', ['', '', '', 'a', 1]]] },
     { g: 'Integrasi POS', rows: [
       ['pos.connector', 'Integrasi POS', ['', 1, 1, 1, 1]],
       ['api.access', 'API dan webhook', ['', 'a', 'a', 1, 1]]] },
-    { g: 'Pesan dan kampanye', rows: [
+    { g: 'Pesan dan campaign', rows: [
       ['notify.transaction', 'Notifikasi transaksi', [1, 1, 1, 1, 1]],
       ['segments.custom', 'Segmen sendiri', ['', '', 1, 1, 1]],
-      ['campaign.email', 'Kampanye email', ['', '', 1, 1, 1]],
-      ['campaign.whatsapp', 'Kampanye WhatsApp', ['', '', 1, 1, 1]],
+      ['campaign.email', 'Campaign email', ['', '', 1, 1, 1]],
+      ['campaign.whatsapp', 'Campaign WhatsApp', ['', '', 1, 1, 1]],
       ['automation.birthday', 'Pesan ulang tahun', ['', '', 1, 1, 1]],
       ['automation.journey', 'Otomasi journey', ['', '', 'a', 1, 1]],
       ['whatsapp.automation', 'WhatsApp otomatis', ['', '', 'a', 'a', 1]]] },
@@ -682,7 +682,7 @@
       ['reports.retention', 'Laporan retensi dan outlet', ['', '', 1, 1, 1]],
       ['reports.export', 'Ekspor laporan', ['', '', 1, 1, 1]],
       ['analytics.rfm_clv', 'RFM dan CLV', ['', 'a', 'a', 1, 1]],
-      ['company.dashboard', 'Dashboard company lintas merek', ['', '', '', 1, 1]]] },
+      ['company.dashboard', 'Dashboard company lintas brand', ['', '', '', 1, 1]]] },
     { g: 'Tim dan layanan', rows: [
       ['brand.no_badge', 'Tanpa badge Providea', ['', 1, 1, 1, 1]],
       ['roles.advanced', 'Peran lanjutan', ['', '', '', 1, 1]],
@@ -714,7 +714,7 @@
       embed('multi-tenant', T('Tiga company contoh di satu platform. Kotak kecil adalah outlet.'), '<div class="pt-fig">' + tenantSVG(true) + tenantSVG(false) + '</div>', 'stack-2') +
       bullets([
         lead(T('Tenant scope:'), T('setiap baris data membawa ID company. Query tanpa tenant ditolak.')),
-        lead(T('Tagihan per company:'), T('merek dan outlet di bawah satu company masuk satu tagihan.')),
+        lead(T('Tagihan per company:'), T('brand dan outlet di bawah satu company masuk satu tagihan.')),
         lead(T('Data di Jakarta:'), T('server dan cadangan di Jakarta, sesuai UU PDP.'))
       ]) +
       h2('integrasi-pos') +
@@ -731,8 +731,8 @@
     { k: 'trial', n: 'Trial', c: 'Uji coba', dot: 'info', team: 'Semua fitur paket yang dicoba terbuka.', mem: 'Kartu, poin, dan voucher berjalan normal.', next: 'Bayar: Active. Tidak bayar: kembali ke Gratis, data tetap.' },
     { k: 'active', n: 'Active', c: 'Lunas, berjalan', dot: 'success', team: 'Semua fitur paket dan add-on aktif.', mem: 'Berjalan normal.', next: 'Invoice berikutnya terbit di awal periode.' },
     { k: 'pastdue', n: 'Past Due', c: 'Lewat jatuh tempo', dot: 'warning', team: 'Fitur tetap jalan. Pengingat dikirim ke pemilik.', mem: 'Berjalan normal.', next: 'Bayar: Active. Belum bayar: Grace.' },
-    { k: 'grace', n: 'Grace', c: 'Masa tenggang', dot: 'warning', team: 'Banner tagihan di dashboard. Kampanye baru ditahan.', mem: 'Kartu dan poin berjalan normal.', next: 'Bayar: Active. Tenggang habis: Suspended.' },
-    { k: 'suspended', n: 'Suspended', c: 'Hanya baca', dot: 'danger', team: 'Dashboard hanya baca. Kampanye dan pesan berhenti.', mem: 'Poin yang sudah ada tetap terlihat.', next: 'Bayar: Active. Tidak dilanjutkan: Cancelled.' },
+    { k: 'grace', n: 'Grace', c: 'Masa tenggang', dot: 'warning', team: 'Banner tagihan di dashboard. Campaign baru ditahan.', mem: 'Kartu dan poin berjalan normal.', next: 'Bayar: Active. Tenggang habis: Suspended.' },
+    { k: 'suspended', n: 'Suspended', c: 'Hanya baca', dot: 'danger', team: 'Dashboard hanya baca. Campaign dan pesan berhenti.', mem: 'Poin yang sudah ada tetap terlihat.', next: 'Bayar: Active. Tidak dilanjutkan: Cancelled.' },
     { k: 'cancelled', n: 'Cancelled', c: 'Berhenti', dot: 'neutral', team: 'Akses berakhir. Data bisa diekspor dulu.', mem: 'Halaman member ditutup. Data dihapus setelah masa simpan, sesuai UU PDP.', next: 'Bisa berlangganan lagi kapan saja.' }
   ];
   var EDGES = ['Bayar', 'Jatuh tempo lewat', 'Belum bayar', 'Tenggang habis', 'Tidak dilanjutkan'];
@@ -776,12 +776,12 @@
   function stateDetail() {
     var s = STATES.filter(function (x) { return x.k === st.state; })[0];
     return '<div class="pt-stdet-h"><span class="pt-stdot pt-bg-' + s.dot + '"></span><b>' + s.n + '</b><span class="pt-muted">' + T(s.c) + '</span></div>' +
-      '<dl class="pt-stdet-l"><div><dt>' + T('Tim merek') + '</dt><dd>' + T(s.team) + '</dd></div><div><dt>' + T('Member') + '</dt><dd>' + T(s.mem) + '</dd></div><div><dt>' + T('Selanjutnya') + '</dt><dd>' + T(s.next) + '</dd></div></dl>';
+      '<dl class="pt-stdet-l"><div><dt>' + T('Tim brand') + '</dt><dd>' + T(s.team) + '</dd></div><div><dt>' + T('Member') + '</dt><dd>' + T(s.mem) + '</dd></div><div><dt>' + T('Selanjutnya') + '</dt><dd>' + T(s.next) + '</dd></div></dl>';
   }
   function secBilling() {
     return section('billing',
       para(T('Enam status, dari uji coba sampai berhenti. Pilot memakai invoice manual. Mesin billing dengan status ini masuk fase 2.')) +
-      embed('billing', T('Ketuk status untuk melihat dampaknya bagi tim merek dan member.'), '<div class="pt-fig pt-billfig" id="ptBillSvg">' + billSVG(true) + billSVG(false) + '</div><div class="pt-stdet" id="ptStDet" aria-live="polite">' + stateDetail() + '</div>', 'calendar-dollar') +
+      embed('billing', T('Ketuk status untuk melihat dampaknya bagi tim brand dan member.'), '<div class="pt-fig pt-billfig" id="ptBillSvg">' + billSVG(true) + billSVG(false) + '</div><div class="pt-stdet" id="ptStDet" aria-live="polite">' + stateDetail() + '</div>', 'calendar-dollar') +
       toggle(T('Semua status dalam satu daftar'), bullets(STATES.map(function (s) { return lead(s.n + ' (' + T(s.c) + '):', T(s.team) + ' ' + T(s.next)); }))));
   }
   function drawState() {
@@ -791,9 +791,9 @@
 
   /* ══ 9. roadmap board ══ */
   var ROAD = [
-    { k: 'Pilot', when: '20 hari kerja, Desember 2026', dot: 'success', items: ['Fondasi tenant, merek, dan outlet', 'Peran (RBAC) dan entitlement', 'Member tanpa aplikasi, poin, dan stempel', 'Integrasi POS pertama', 'Invoice manual'] },
-    { k: 'Fase 2', when: 'Setelah pilot terbukti', dot: 'info', items: ['Mesin billing', 'Onboarding self-serve', 'Segmen dan kampanye', 'Dashboard rujukan iSeller'] },
-    { k: 'Fase 3', when: 'Setelah fase 2', dot: 'neutral', items: ['Otomasi', 'Loyalty lintas merek', 'RFM dan CLV', 'API'] },
+    { k: 'Pilot', when: '20 hari kerja, Desember 2026', dot: 'success', items: ['Fondasi tenant, brand, dan outlet', 'Peran (RBAC) dan entitlement', 'Member tanpa aplikasi, poin, dan stempel', 'Integrasi POS pertama', 'Invoice manual'] },
+    { k: 'Fase 2', when: 'Setelah pilot terbukti', dot: 'info', items: ['Mesin billing', 'Onboarding self-serve', 'Segmen dan campaign', 'Dashboard rujukan iSeller'] },
+    { k: 'Fase 3', when: 'Setelah fase 2', dot: 'neutral', items: ['Otomasi', 'Loyalty lintas brand', 'RFM dan CLV', 'API'] },
     { k: 'Fase 4', when: 'Setelah fase 3', dot: 'neutral', items: ['POS lain', 'White label', 'Franchise', 'Dashboard partner'] }
   ];
   function secRoadmap() {

@@ -388,7 +388,7 @@
       { id: 'vt1', name: 'Hadiah sambutan · gratis topping', trigger: 'Saat daftar', tier: 'all', issued: 2140, used: 1426, on: true },
       { id: 'vt2', name: 'Hadiah naik Gold · gratis topping', trigger: 'Naik ke Gold', tier: 'gold', issued: 231, used: 152, on: true },
       { id: 'vt3', name: 'Ulang tahun · potongan Rp25.000', trigger: 'Bulan ulang tahun', tier: 'all', issued: 164, used: 97, on: true },
-      { id: 'vt4', name: 'Selasa Gold · diskon 20% cup besar', trigger: 'Kampanye', tier: 'gold', issued: 256, used: 64, on: true },
+      { id: 'vt4', name: 'Selasa Gold · diskon 20% cup besar', trigger: 'Campaign', tier: 'gold', issued: 256, used: 64, on: true },
       { id: 'vt5', name: 'Kartu stempel penuh · cup kecil gratis', trigger: '10 stempel', tier: 'all', issued: 318, used: 271, on: true },
       { id: 'vt6', name: 'Platinum bulanan · beli 1 gratis 1', trigger: 'Tiap bulan', tier: 'platinum', issued: 75, used: 49, on: true },
       { id: 'vt7', name: 'Tukar 15 poin · gratis topping', trigger: 'Tukar poin', tier: 'all', issued: 402, used: 377, on: true },
@@ -773,11 +773,11 @@
   function footer() {
     var col = function (h, links) { return '<div class="sfoot-col"><h3>' + T(h) + '</h3>' + links.map(function (l) { return '<a href="' + l[1] + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '>' + (l[3] ? ic(l[3], 16) : '') + T(l[0]) + '</a>'; }).join('') + '</div>'; };
     return '<footer class="sfoot"><div class="sfoot-grid"><div class="sfoot-brand"><a class="logo" href="index.html"><span class="logo-mark">' + mark(22) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
-      '<p>' + T('Kartu member, poin, dan voucher tanpa aplikasi untuk merek dengan 1 sampai 20 outlet.') + '</p></div>' +
+      '<p>' + T('Kartu member, poin, dan voucher tanpa aplikasi untuk brand dengan 1 sampai 20 outlet.') + '</p></div>' +
       col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Integrasi POS', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
       col('Kisah pelanggan', [['Kamtono', 'kisah.html?k=kamtono'], ['Mendaya Ramen', 'kisah.html?k=mendaya'], ['Bobs', 'kisah.html?k=bobs']]) +
       col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com.au', false, 'mail'], ['Coba demo', 'masuk.html#demo']]) +
-      '</div><div class="sfoot-bottom"><span>© 2026 Providea</span><span>' + T('Providea Loyalty · demo produk. Merek, orang, dan angka di demo ini fiktif. Gambar kafe adalah ilustrasi.') + '</span></div></footer>';
+      '</div><div class="sfoot-bottom"><span>© 2026 Providea</span><span>' + T('Providea Loyalty · demo produk. Brand, orang, dan angka di demo ini fiktif. Gambar kafe adalah ilustrasi.') + '</span></div></footer>';
   }
   function renderBar() {
     var el = document.getElementById('demobar'); if (!el) return;

@@ -12,7 +12,7 @@
   /* scr: phone screen for the step. Rina Maharani, Gold: a Rp47.000 sale earns floor(4 x 1,25) = 5 points, 1 stamp. */
   var STEPS = [
     { t: 'Pindai QR', x: 'Pelanggan memindai QR di meja kasir dengan kamera HP.', scr: 'scan' },
-    { t: 'Buka di browser', x: 'Halaman member merek langsung terbuka. Tidak perlu unduh aplikasi.', scr: 'join' },
+    { t: 'Buka di browser', x: 'Halaman member brand langsung terbuka. Tidak perlu unduh aplikasi.', scr: 'join' },
     { t: 'Daftar 30 detik', x: 'Isi nama dan nomor HP. Kode masuk lewat WhatsApp.', scr: 'otp' },
     { t: 'Belanja di kasir', x: 'Saat pelanggan check-in, kasir langsung melihat nama dan tier-nya.', scr: 'checkin' },
     { t: 'Poin masuk', x: 'Poin dan stempel muncul di kartu di HP saat itu juga.', scr: 'home' },
@@ -54,9 +54,9 @@
           '<div class="fl-step-b"><div><p>' + T(s.x) + '</p></div></div></li>';
       }).join('') + '</ol>' +
       '<a class="fl-try" href="anggota.html#/scan"><span class="lp-go">' + T('Coba alurnya di demo') + ic('arrow-right', 16) + '</span></a></div>' +
-      '<div class="fl-stage">' + scene(0, false) + '<p class="fl-note">' + ic('info-circle', 13) + T('Layar diambil dari demo ini. Merek dan angka contoh.') + '</p></div>' +
+      '<div class="fl-stage">' + scene(0, false) + '<p class="fl-note">' + ic('info-circle', 13) + T('Layar diambil dari demo ini. Brand dan angka contoh.') + '</p></div>' +
       '</div></div></div>' +
-      '<p class="fl-note is-stacked">' + ic('info-circle', 13) + T('Layar diambil dari demo ini. Merek dan angka contoh.') + '</p></section>';
+      '<p class="fl-note is-stacked">' + ic('info-circle', 13) + T('Layar diambil dari demo ini. Brand dan angka contoh.') + '</p></section>';
   }
 
   function init() {

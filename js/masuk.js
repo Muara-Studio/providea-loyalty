@@ -19,8 +19,8 @@
   var linkErr = null, flow = null;
 
   var ROLES = [
-    { page: 'dashboard.html', goto: 'dashboard pemilik', href: 'dashboard.html?tur=1', icon: 'layout-dashboard', name: 'Pemilik merek', open: 'Buka dashboard', desc: 'Laporan, member, dan program loyalitas.',
-      tries: ['Lihat ringkasan angka contoh', 'Ubah syarat tier dan nilai poin', 'Susun kampanye WhatsApp dan lihat biayanya sebelum kirim'] },
+    { page: 'dashboard.html', goto: 'dashboard pemilik', href: 'dashboard.html?tur=1', icon: 'layout-dashboard', name: 'Pemilik brand', open: 'Buka dashboard', desc: 'Laporan, member, dan program loyalitas.',
+      tries: ['Lihat ringkasan angka contoh', 'Ubah syarat tier dan nilai poin', 'Susun campaign WhatsApp dan lihat biayanya sebelum kirim'] },
     { page: 'kasir.html', goto: 'POS outlet', href: 'kasir.html?tur=1', icon: 'device-tablet', name: 'Kasir POS', open: 'Buka POS', desc: 'POS outlet yang terhubung, di Outlet Cempaka.',
       tries: ['Cari Rina, lalu tambah penjualan', 'Pakai voucher atau bayar pakai poin', 'Lihat alur yang sama di POS'] },
     { page: 'anggota.html', goto: 'halaman member di HP', href: 'anggota.html?tur=1#/scan', icon: 'device-mobile', name: 'Pelanggan', open: 'Buka HP member', desc: 'Halaman member di HP, tanpa unduh aplikasi.',
@@ -47,7 +47,7 @@
     return '<aside class="ms-aside" aria-label="' + T('Tentang akun demo') + '"><div class="ms-aside-top">' + P.sjLogo(28) + '<span>' + T('Kamtono · Outlet Cempaka') + '</span></div>' +
       '<div class="ms-aside-mid"><h2 class="ms-aside-title">' + T('Satu akun demo, tiga layar.') + '</h2>' +
       '<p class="ms-aside-sub">' + T('Pemilik membuka dashboard, kasir memakai tablet, pelanggan memakai HP. Data contoh yang sama muncul di ketiganya.') + '</p>' + feed() + '</div>' +
-      '<p class="ms-aside-foot">' + T('Merek Kamtono, orang, dan angka di demo ini fiktif.') + '</p></aside>';
+      '<p class="ms-aside-foot">' + T('Brand Kamtono, orang, dan angka di demo ini fiktif.') + '</p></aside>';
   }
 
   function headHtml(back, title, sub, icon) {
@@ -57,8 +57,8 @@
   var BACK = '<a class="back-link" href="index.html">' + ic('chevron-left', 16) + T('Kembali ke beranda') + '</a>';
   function accessCard() {
     return '<div class="ms-or ms-step">' + T('atau') + '</div>' +
-      '<section class="npanel ms-card ms-step" aria-labelledby="msAccT"><div class="npanel-head"><span class="npanel-title" id="msAccT">' + ic('key', 16) + T('Minta akses untuk merekmu') + '</span></div>' +
-      '<div class="npanel-body"><p class="sec">' + T('Untuk merek dengan 1 sampai 20 outlet. Isi nama, email, dan jumlah outlet. Tim kami membalas lewat email.') + '</p>' +
+      '<section class="npanel ms-card ms-step" aria-labelledby="msAccT"><div class="npanel-head"><span class="npanel-title" id="msAccT">' + ic('key', 16) + T('Minta akses untuk brand kamu') + '</span></div>' +
+      '<div class="npanel-body"><p class="sec">' + T('Untuk brand dengan 1 sampai 20 outlet. Isi nama, email, dan jumlah outlet. Tim kami membalas lewat email.') + '</p>' +
       '<button type="button" class="btn btn-secondary btn-block" data-act="access" data-feature="masuk-minta-akses">' + ic('mail', 18) + '<span class="btn-label">' + T('Minta akses') + '</span></button></div></section>';
   }
   function mailCard() {

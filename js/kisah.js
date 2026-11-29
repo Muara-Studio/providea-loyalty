@@ -106,7 +106,7 @@
       hpAlt: 'Web-app member Bobs di HP: kartu Gold Rina dengan 186 poin',
       tabAlt: 'POS Bobs di tablet: pesanan dengan member Rina, poin dan stempel yang didapat',
       rules: [['18', 'outlet', 'satu web-app member'], ['1×', 'pindai', 'untuk memindahkan kartu kertas lama']],
-      lead: 'Bobs adalah merek boba milk tea fiktif dengan 18 outlet. Sebelumnya, setiap pelanggan membawa kartu stempel kertas.',
+      lead: 'Bobs adalah brand boba milk tea fiktif dengan 18 outlet. Sebelumnya, setiap pelanggan membawa kartu stempel kertas.',
       before: 'Kartu kertas di 18 outlet, tanpa satu pun nama pelanggan.',
       pains: [
         ['Kartu hilang, stempel hilang', 'Pelanggan lupa membawa kartu, atau kartunya basah dan sobek. Stempel yang sudah terkumpul ikut hilang.'],
@@ -148,7 +148,7 @@
       '<div class="ks-hero"><div class="ks-hero-top"><div class="ks-hero-copy">' +
       '<span class="ks-brand">' + brandIcon(36) + '<span><b>' + esc(C.name) + '</b><small>' + T(C.ind) + '</small></span></span>' +
       '<h1 id="ks-t" class="ks-h1">' + T(C.title) + '</h1><p class="ks-outcome">' + T(C.outcome) + '</p>' +
-      '<span class="ks-hero-tags"><span class="ks-chip">' + ic('info-circle', 14) + T('Kisah contoh dengan merek fiktif') + '</span><span class="ks-chip">' + ic('chart-bar', 14) + T('Angka contoh') + '</span></span></div>' +
+      '<span class="ks-hero-tags"><span class="ks-chip">' + ic('info-circle', 14) + T('Kisah contoh dengan brand fiktif') + '</span><span class="ks-chip">' + ic('chart-bar', 14) + T('Angka contoh') + '</span></span></div>' +
       '<div class="ks-art" aria-hidden="true"><img src="' + C.art + '" alt="" decoding="async"></div></div>' +
       '<dl class="ks-facts">' + C.facts.map(function (f) { return '<div><dt>' + T(f[0]) + '</dt><dd>' + T(f[1]) + '</dd></div>'; }).join('') + '</dl></div></section>';
   }
@@ -231,14 +231,14 @@
 
   /* ── results: four sample figures ── */
   function results() {
-    return '<section class="ks-wrap" aria-labelledby="ks-res"><div class="ks-head ks-head-row"><div>' + label('Hasil') + '<h2 id="ks-res" class="ks-h2">' + T(C.after) + '</h2></div><div class="ks-res-note">' + sample() + '<p class="ks-sub">' + T('Merek, orang, dan angka di halaman ini fiktif. Angkanya menunjukkan apa yang diukur di dashboard.') + '</p></div></div>' +
+    return '<section class="ks-wrap" aria-labelledby="ks-res"><div class="ks-head ks-head-row"><div>' + label('Hasil') + '<h2 id="ks-res" class="ks-h2">' + T(C.after) + '</h2></div><div class="ks-res-note">' + sample() + '<p class="ks-sub">' + T('Brand, orang, dan angka di halaman ini fiktif. Angkanya menunjukkan apa yang diukur di dashboard.') + '</p></div></div>' +
       '<div class="ks-figs">' + C.figs.map(function (f) {
         return '<div class="ks-fig"><span class="ks-fig-v"><b class="num">' + f[0] + '</b><span class="unit-pill">' + T(f[1]) + '</span></span><p>' + T(f[2]) + '</p></div>'; }).join('') + '</div></section>';
   }
 
   /* ── other stories ── */
   function others() {
-    return '<section class="ks-wrap" aria-labelledby="ks-more"><div class="ks-head ks-head-row"><div>' + label('Kisah lain') + '<h2 id="ks-more" class="ks-h2">' + T('Dua merek lain, dua masalah lain.') + '</h2></div></div>' +
+    return '<section class="ks-wrap" aria-labelledby="ks-more"><div class="ks-head ks-head-row"><div>' + label('Kisah lain') + '<h2 id="ks-more" class="ks-h2">' + T('Dua brand lain, dua masalah lain.') + '</h2></div></div>' +
       '<div class="ks-more">' + ORDER.filter(function (x) { return x !== k; }).map(function (x) {
         var o = CASES[x];
         return '<a class="ks-card is-' + x + '" href="kisah.html?k=' + x + '"><span class="ks-card-img"><img src="' + o.photo + L() + '.webp" alt="" loading="lazy" decoding="async"></span>' +
@@ -260,7 +260,7 @@
   /* "Minta akses": the PLAsk module handles it when present; otherwise compose an email */
   if (!P.ACT.access) P.ACT.access = function (el) {
     if (window.PLAsk && typeof window.PLAsk.access === 'function') { window.PLAsk.access({ feature: el.getAttribute('data-feature') || 'kisah' }); return; }
-    var body = T('Halo Providea, saya membaca kisah contoh {b} dan ingin mencoba Providea Loyalty untuk merek saya.', { b: C.name }) + '\n\n' + T('Nama merek:') + '\n' + T('Jumlah outlet:') + '\n' + T('POS yang dipakai:') + '\n';
+    var body = T('Halo Providea, saya membaca kisah contoh {b} dan ingin mencoba Providea Loyalty untuk brand saya.', { b: C.name }) + '\n\n' + T('Nama brand:') + '\n' + T('Jumlah outlet:') + '\n' + T('POS yang dipakai:') + '\n';
     location.href = 'mailto:hello@providea.com.au?subject=' + encodeURIComponent(T('Minta akses Providea Loyalty')) + '&body=' + encodeURIComponent(body);
   };
 

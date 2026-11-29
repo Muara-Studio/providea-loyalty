@@ -416,7 +416,7 @@
     return CAMP[b].map(function (k) { var wa = k.ch.indexOf('wa') >= 0; return { name: k.name, seg: k.seg, ch: k.ch, at: Date.now() - k.d * DAY, sent: k.sent, read: k.read, used: k.used, cost: wa ? Math.round(k.sent * WA_RATE) : 0 }; });
   }
   W.campaigns = {
-    name: 'Hasil kampanye', icon: 'speakerphone', span: 2,
+    name: 'Hasil campaign', icon: 'speakerphone', span: 2,
     desc: 'Hasil promo WhatsApp, email, dan Wallet, lengkap dengan biaya.',
     cfg: function () { return { ch: 'all', sort: 'recent' }; },
     menu: function () { return [{ h: 'Saluran' }, { k: 'ch', v: 'all', t: 'Semua saluran' }, { k: 'ch', v: 'wa', t: 'WhatsApp saja' }, { sep: 1 }, { h: 'Urutkan' }, { k: 'sort', v: 'recent', t: 'Terbaru' }, { k: 'sort', v: 'used', t: 'Paling banyak dipakai' }]; },
@@ -426,13 +426,13 @@
       list.sort(function (x, y) { return c.sort === 'used' ? y.used - x.used : y.at - x.at; });
       var wa = all.filter(function (k) { return k.ch.indexOf('wa') >= 0; }), cost = wa.reduce(function (a, k) { return a + k.cost; }, 0), used = wa.reduce(function (a, k) { return a + k.used; }, 0);
       var head = '<div class="bd-minis">' + [[rp(cost), 'biaya WhatsApp, di luar PPN'], [num(used), 'kunjungan dari voucher WhatsApp'], [used ? rp(cost / used) : '–', 'biaya per kunjungan']].map(function (m) { return '<div class="bd-mini"><b class="num">' + m[0] + '</b><span>' + T(m[1]) + '</span></div>'; }).join('') + '</div>';
-      return head + '<div class="bd-camps"><div class="bd-camp is-head"><span>' + T('Kampanye') + '</span><span class="al-r">' + T('Terkirim') + '</span><span class="al-r">' + T('Dibaca') + '</span><span class="al-r">' + T('Dipakai') + '</span><span class="al-r">' + T('Biaya') + '</span><span class="al-r">' + T('Penjualan dari voucher') + '</span></div>' +
+      return head + '<div class="bd-camps"><div class="bd-camp is-head"><span>' + T('Campaign') + '</span><span class="al-r">' + T('Terkirim') + '</span><span class="al-r">' + T('Dibaca') + '</span><span class="al-r">' + T('Dipakai') + '</span><span class="al-r">' + T('Biaya') + '</span><span class="al-r">' + T('Penjualan dari voucher') + '</span></div>' +
         (list.length ? list.map(function (k) {
           var sales = k.used * TICKET[b];
           return '<div class="bd-camp"><span class="bd-camp-name"><span class="t-strong ellip">' + esc(T(k.name)) + '</span><span class="bd-camp-meta">' + k.ch.map(chip).join('') + '<span class="t-small sec">' + esc(T(k.seg)) + ' · ' + P.fdate(k.at, true) + '</span></span></span>' +
             '<span class="al-r num" data-l="' + esc(T('Terkirim')) + '">' + num(k.sent) + '</span><span class="al-r num" data-l="' + esc(T('Dibaca')) + '">' + (k.read ? num(k.read) : '–') + '</span><span class="al-r num" data-l="' + esc(T('Dipakai')) + '"><span><b>' + num(k.used) + '</b> <span class="muted">' + pct(k.used, k.sent) + '%</span></span></span>' +
             '<span class="al-r num" data-l="' + esc(T('Biaya')) + '">' + (k.cost ? rp(k.cost) : T('Gratis')) + '</span><span class="al-r num" data-l="' + esc(T('Penjualan dari voucher')) + '">' + rp(sales) + '</span></div>';
-        }).join('') : '<p class="bd-empty">' + T('Belum ada kampanye di saluran ini.') + '</p>') + '</div>' +
+        }).join('') : '<p class="bd-empty">' + T('Belum ada campaign di saluran ini.') + '</p>') + '</div>' +
         '<p class="bd-foot-note">' + T('Biaya WhatsApp di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.', { t: rp(TICKET[b]) }) + '</p>';
     }
   };

@@ -191,13 +191,13 @@
     var s = D.SEGS[k], n = s.n(), tot = total();
     return '<div class="seg-card"><div class="row between"><span class="row" style="min-width:0"><span class="hub-card-icon" style="width:36px;height:36px">' + ic(s.icon, 18) + '</span><span class="t-h3 ellip">' + T(s.name) + '</span></span>' + tag('', T('{p}% member', { p: Math.round(n / tot * 100) })) + '</div>' +
       '<span class="t-small sec">' + T(s.rule) + '</span>' + stat(P.num(n), T('member'), T('Belanja rata-rata {rp} dalam 12 bulan', { rp: P.rp(DN().avg[k]) })) +
-      '<p class="t-small sec grow">' + T(s.tip) + '</p><div class="row wrap">' + lbtn(T('Lihat member'), 'users', '#/member?seg=' + k) + lbtn(T('Kirim kampanye'), 'send', '#/kampanye/baru?seg=' + k, 'primary') + '</div></div>';
+      '<p class="t-small sec grow">' + T(s.tip) + '</p><div class="row wrap">' + lbtn(T('Lihat member'), 'users', '#/member?seg=' + k) + lbtn(T('Kirim campaign'), 'send', '#/kampanye/baru?seg=' + k, 'primary') + '</div></div>';
   }
   function tierSegCard() {
     var ts = P.S.rules.tiers, cnt = tierCounts(P.S.rules);
     return '<div class="seg-card"><div class="row between"><span class="row" style="min-width:0"><span class="hub-card-icon" style="width:36px;height:36px">' + ic('crown', 18) + '</span><span class="t-h3 ellip">' + T('Per tier') + '</span></span>' + tag('', T('{n} tier', { n: ts.length })) + '</div>' +
       '<span class="t-small sec">' + T('Member dikelompokkan menurut tier sekarang') + '</span>' +
-      '<div class="pg-tier-rows grow">' + ts.map(function (t, i) { return '<div class="pg-tier-row">' + P.tierTag(t, true) + '<span class="num t-strong">' + P.num(cnt[i] || 0) + '</span><a class="btn btn-ghost btn-sm" href="#/kampanye/baru?seg=tier-' + t.id + '" aria-label="' + esc(T.text('Kirim kampanye ke tier {t}', { t: t.name })) + '">' + ic('send', 16) + '<span class="btn-label">' + T('Kirim') + '</span></a></div>'; }).join('') + '</div>' +
+      '<div class="pg-tier-rows grow">' + ts.map(function (t, i) { return '<div class="pg-tier-row">' + P.tierTag(t, true) + '<span class="num t-strong">' + P.num(cnt[i] || 0) + '</span><a class="btn btn-ghost btn-sm" href="#/kampanye/baru?seg=tier-' + t.id + '" aria-label="' + esc(T.text('Kirim campaign ke tier {t}', { t: t.name })) + '">' + ic('send', 16) + '<span class="btn-label">' + T('Kirim') + '</span></a></div>'; }).join('') + '</div>' +
       '<div class="row wrap">' + lbtn(T('Atur tier'), 'crown', '#/tier') + '</div></div>';
   }
   var segDraft = null;
@@ -210,7 +210,7 @@
       var c = segCount(s), sum = segSummary(s);
       return '<tr class="is-clickable" data-act="segOpen" data-id="' + s.id + '"><td><span class="stack pg-cell" style="--gap:2px"><span class="t-strong ellip" title="' + esc(s.seed ? T(s.name) : s.name) + '">' + segName(s) + '</span><span class="t-small sec ellip pg-only-m" title="' + esc(sum) + '">' + esc(sum) + '</span></span></td>' +
         '<td class="hide-m"><span class="pg-rule ellip" title="' + esc(sum) + '">' + esc(sum) + '</span></td><td class="al-right num">' + P.num(c.est) + '</td><td class="hide-m">' + P.fdate(s.at || Date.now(), true) + '</td>' +
-        '<td class="al-right"><a class="btn btn-ghost btn-sm" data-act="pgGo" href="#/kampanye/baru?seg=' + s.id + '">' + ic('send', 16) + '<span class="btn-label">' + T('Kirim kampanye') + '</span></a></td></tr>';
+        '<td class="al-right"><a class="btn btn-ghost btn-sm" data-act="pgGo" href="#/kampanye/baru?seg=' + s.id + '">' + ic('send', 16) + '<span class="btn-label">' + T('Kirim campaign') + '</span></a></td></tr>';
     }).join('');
     return pageHead(T('Segmen'), T('Segmen siap pakai dan segmen sendiri. Semua dihitung ulang setiap malam.'), lbtn(T('Buat segmen'), 'plus', '#/segmen/buat', 'primary')) +
       '<div class="pg-sec-head"><h2 class="t-h3">' + T('Segmen siap pakai') + '</h2><span class="t-small sec">' + T('Dari aktivitas member') + '</span></div>' +
@@ -260,7 +260,7 @@
     var key = bk() + '|' + r.id;
     if (!segDraft || segDraft.key !== key) {
       var ex = r.id === 'buat' ? null : findSeg(r.id);
-      if (!ex && r.id !== 'buat') return pageHead(T('Segmen tidak ditemukan'), T('Segmen ini sudah dihapus atau milik merek lain.'), '', ['#/segmen', T('Segmen')]);
+      if (!ex && r.id !== 'buat') return pageHead(T('Segmen tidak ditemukan'), T('Segmen ini sudah dihapus atau milik brand lain.'), '', ['#/segmen', T('Segmen')]);
       segDraft = { key: key, isNew: !ex, s: ex ? clone(ex) : { id: P.uid('cs-'), name: '', match: 'and', groups: [{ match: 'and', conds: [condDefault('last'), condDefault('consent')] }] } };
       if (ex && ex.seed) segDraft.s.name = T(ex.name);
     }
@@ -285,7 +285,7 @@
       '<div class="dash-2 rb-layout">' + npanel(T('Aturan segmen'), 'filter', rules) +
       '<div class="stack rb-side" style="--gap:16px">' + npanel(T('Perkiraan jumlah'), 'users', '<div id="rbCount">' + countHtml(c) + '</div>') +
       npanel(T('Member contoh yang cocok'), 'list-check', '<div id="rbList">' + matchList(c) + '</div>') +
-      (segDraft.isNew ? '' : npanel(T('Pakai atau hapus'), 'settings', '<div class="stack" style="--gap:12px"><p class="t-small sec">' + T('Kirim kampanye ke segmen ini, atau hapus bila tidak dipakai lagi. Kampanye yang sudah terkirim tetap tercatat.') + '</p><div class="row wrap">' + lbtn(T('Kirim kampanye'), 'send', '#/kampanye/baru?seg=' + s.id, 'secondary') + btn(T('Hapus segmen'), 'trash', 'data-act="segDel"', 'ghost') + '</div></div>')) +
+      (segDraft.isNew ? '' : npanel(T('Pakai atau hapus'), 'settings', '<div class="stack" style="--gap:12px"><p class="t-small sec">' + T('Kirim campaign ke segmen ini, atau hapus bila tidak dipakai lagi. Campaign yang sudah terkirim tetap tercatat.') + '</p><div class="row wrap">' + lbtn(T('Kirim campaign'), 'send', '#/kampanye/baru?seg=' + s.id, 'secondary') + btn(T('Hapus segmen'), 'trash', 'data-act="segDel"', 'ghost') + '</div></div>')) +
       '</div></div>';
   }
   function mCount(c) { return '<span class="t-strong num">' + T('Sekitar {n} member', { n: P.num(c.est) }) + '</span><span class="t-small sec">' + T('Perkiraan dari data contoh') + '</span>'; }
@@ -326,13 +326,13 @@
     s.at = Date.now();
     if (ex) list[list.indexOf(ex)] = s; else list.unshift(s);
     audit(ex ? 'Mengubah segmen {m}' : 'Membuat segmen {m}', { m: nm }); P.save(); syncSegs(); segDraft = null;
-    location.hash = '#/segmen'; P.toast(T('Segmen disimpan. Bisa dipakai di kampanye.'));
+    location.hash = '#/segmen'; P.toast(T('Segmen disimpan. Bisa dipakai di campaign.'));
   };
   ACT.segDel = function () {
     var s = segDraft && findSeg(segDraft.s.id); if (!s) return;
     var nm = s.seed ? T(s.name) : s.name, usedBy = P.S.campaigns.filter(function (k) { return k.seg === s.id; }).length;
-    confirmBox({ title: T('Hapus segmen {n}?', { n: nm }), desc: T('Segmen hilang dari daftar dan dari pilihan kampanye. Tindakan ini tidak bisa dikembalikan.'),
-      body: usedBy ? '<div class="info-note">' + ic('info-circle', 16) + '<span>' + T('{n} kampanye memakai segmen ini. Kampanye itu tetap tercatat dengan nama segmen.', { n: usedBy }) + '</span></div>' : '',
+    confirmBox({ title: T('Hapus segmen {n}?', { n: nm }), desc: T('Segmen hilang dari daftar dan dari pilihan campaign. Tindakan ini tidak bisa dikembalikan.'),
+      body: usedBy ? '<div class="info-note">' + ic('info-circle', 16) + '<span>' + T('{n} campaign memakai segmen ini. Campaign itu tetap tercatat dengan nama segmen.', { n: usedBy }) + '</span></div>' : '',
       go: T('Hapus segmen'), icon: 'trash', ok: function () {
         var list = segs(); list.splice(list.indexOf(s), 1);
         if (usedBy) { P.S.segsGone = P.S.segsGone || {}; P.S.segsGone[s.id] = nm; } else delete D.SEGS[s.id];
@@ -480,7 +480,7 @@
       '<div class="row between wrap mt-12"><span class="t-small sec num">' + T('Menampilkan {a} dari {b} kode', { a: P.num(Math.min(vf.lim, shown.length)), b: P.num(shown.length) }) + '</span>' + (shown.length > vf.lim ? btn(T('Tampilkan lebih banyak'), 'chevron-down', 'data-act="pcMore"', 'ghost') : '') + '</div>';
   }
   function progDetail(id) {
-    var p = findProg(id); if (!p) return pageHead(T('Program tidak ditemukan'), T('Program ini sudah dihapus atau milik merek lain.'), '', ['#/voucher', T('Voucher')]);
+    var p = findProg(id); if (!p) return pageHead(T('Program tidak ditemukan'), T('Program ini sudah dihapus atau milik brand lain.'), '', ['#/voucher', T('Voucher')]);
     if (vf.pid !== id) vf = { pid: id, gid: p.groups[0] ? p.groups[0].id : '', q: '', st: 'all', lim: 12 };
     var g = by(p.groups, vf.gid) || p.groups[0]; if (g) vf.gid = g.id;
     var st = pStat(p), uses = pUses(p), n = pCodes(p), usedCodes = 0, free = 0;
@@ -531,7 +531,7 @@
     var md = P.modal({ title: T('Buat kode'), desc: T('Kode unik untuk {g}. Setiap kode mengikuti syarat grup.', { g: gName(g) }), width: 460,
       body: '<div class="stack" style="--gap:14px"><div class="grid cols-2" style="--gap:12px">' + fld(T('Jumlah kode'), inH('id="gcn" type="number" min="1" max="500" step="1" inputmode="numeric"', 50), { hint: T('1 sampai 500 sekali buat'), err: 'gcnE' }) +
         fld(T('Penanda grup'), inH('id="gct" maxlength="6" autocomplete="off"', tg0), { hint: T('2 sampai 6 huruf atau angka'), err: 'gctE' }) + '</div>' +
-        '<div class="info-note">' + ic('ticket', 16) + '<span>' + T('Contoh kode: {c}. Awalan {p} mengikuti merek.', { c: '<b class="num" id="gcx">' + esc(ex()) + '</b>', p: esc(P.BRAND.prefix) }) + '</span></div></div>',
+        '<div class="info-note">' + ic('ticket', 16) + '<span>' + T('Contoh kode: {c}. Awalan {p} mengikuti brand.', { c: '<b class="num" id="gcx">' + esc(ex()) + '</b>', p: esc(P.BRAND.prefix) }) + '</span></div></div>',
       foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="gcGo">' + ic('plus', 18) + '<span class="btn-label">' + T('Buat kode') + '</span></button>' });
     var tIn = md.el.querySelector('#gct'); tIn.oninput = function () { tIn.value = tIn.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); md.el.querySelector('#gcx').textContent = ex(tIn.value); };
     md.el.querySelector('#gcGo').onclick = function () {
@@ -918,7 +918,7 @@
   }
   var ROLES5 = [['owner', 'Pemilik', 'brand'], ['manager', 'Manajer', 'info'], ['cashier', 'Kasir', ''], ['marketing', 'Marketing', 'outline'], ['viewer', 'Viewer', 'outline']];
   var PERM5 = [['Lihat ringkasan dan laporan', 1, 1, 0, 1, 1], ['Cari member dan tambah penjualan', 1, 1, 1, 0, 0], ['Pakai voucher dan bayar pakai poin', 1, 1, 1, 0, 0], ['Batalkan penjualan dengan alasan', 1, 1, 1, 0, 0], ['Ubah tier manual dengan alasan', 1, 1, 0, 0, 0],
-    ['Kelola voucher', 1, 1, 0, 1, 0], ['Buat segmen dan kirim kampanye', 1, 0, 0, 1, 0], ['Ubah aturan tier dan poin', 1, 0, 0, 0, 0], ['Ekspor data member', 1, 0, 0, 0, 0], ['Kelola outlet dan staf', 1, 0, 0, 0, 0]];
+    ['Kelola voucher', 1, 1, 0, 1, 0], ['Buat segmen dan kirim campaign', 1, 0, 0, 1, 0], ['Ubah aturan tier dan poin', 1, 0, 0, 0, 0], ['Ekspor data member', 1, 0, 0, 0, 0], ['Kelola outlet dan staf', 1, 0, 0, 0, 0]];
   var PIN_ROLES = { owner: 1, manager: 1, cashier: 1 };
   function roleOf(k) { return ROLES5.filter(function (r) { return r[0] === k; })[0] || ROLES5[2]; }
   function sSeed(b) {
@@ -983,7 +983,7 @@
   function pinPos(o) { if (o.lat == null || o.lng == null || o.lat === '' || o.lng === '') return null; var x = (+o.lng - BOX.w) / (BOX.e - BOX.w) * 100, y = (BOX.n - +o.lat) / (BOX.n - BOX.s) * 100; return [Math.max(0, Math.min(100, x)), Math.max(0, Math.min(100, y))]; }
   function outletForm(r) {
     var isNew = r.id === 'buat', key = bk() + '|' + r.id;
-    if (!oD || oD.key !== key) { var ex = isNew ? null : by(outlets(), r.id); if (!isNew && !ex) return pageHead(T('Outlet tidak ditemukan'), T('Outlet ini milik merek lain.'), '', ['#/outlet', T('Outlet dan staf')]); oD = { key: key, isNew: isNew, o: ex ? clone(ex) : newOutlet(), wasMain: ex ? !!ex.main : false }; }
+    if (!oD || oD.key !== key) { var ex = isNew ? null : by(outlets(), r.id); if (!isNew && !ex) return pageHead(T('Outlet tidak ditemukan'), T('Outlet ini milik brand lain.'), '', ['#/outlet', T('Outlet dan staf')]); oD = { key: key, isNew: isNew, o: ex ? clone(ex) : newOutlet(), wasMain: ex ? !!ex.main : false }; }
     var o = oD.o, pp = pinPos(o), c = o.contact || (o.contact = {});
     function inp(k, label, o2) { o2 = o2 || {}; var v = k.indexOf('contact.') === 0 ? c[k.slice(8)] : o[k]; return fld(label, inH('data-o="' + k + '" ' + (o2.attrs || 'autocomplete="off"'), v == null ? '' : v, o2.pre, o2.suf), { req: o2.req, err: o2.err, hint: o2.hint, cls: o2.cls }); }
     var provs = PROVS.indexOf(o.prov) < 0 && o.prov ? PROVS.concat([o.prov]) : PROVS;
@@ -1161,7 +1161,7 @@
     var sessions = [[mobile ? 'device-mobile' : 'device-desktop', uaName(), T('Perangkat ini') + ' · ' + T('aktif sekarang'), tag('success', T('Sesi ini'))], ['device-mobile', T('{b} di {o}', { b: 'Safari', o: 'iOS' }), 'Jakarta · ' + P.ago(Date.now() - 2 * HOUR), ''], ['device-tablet', T('Tablet kasir {o}', { o: main ? main.name : '' }), T('{b} di {o}', { b: 'Chrome', o: 'Android' }) + ' · ' + P.ago(Date.now() - 26 * HOUR), '']];
     var data = '<div class="pf-photo-row">' + avatarBig(pf.name, 72) + '<div class="stack" style="--gap:8px"><div class="row wrap" style="--gap:8px"><label class="btn btn-secondary btn-sm" for="pfFile">' + ic('photo', 16) + '<span class="btn-label">' + T('Ganti foto') + '</span></label><input type="file" id="pfFile" class="sr-only" accept="image/png,image/jpeg,image/webp">' + (photo ? btn(T('Hapus foto'), 'trash', 'data-act="pfNoPhoto"', 'ghost btn-sm') : '') + '</div><span class="t-small sec">' + T('Pratinjau di browser ini saja. Foto tidak diunggah di demo.') + '</span></div></div>' +
       '<div class="grid cols-2 mt-16" style="--gap:14px">' + fld(T('Nama'), inH('id="pfName" maxlength="40" autocomplete="name"', pf.name), { req: 1, err: 'pfNameE', cls: 'of-full' }) + fld(T('Email'), inH('id="pfEmail" type="email" maxlength="60" autocomplete="email"', pf.email), { req: 1, err: 'pfEmailE', hint: T('Link masuk dikirim ke email ini.') }) + fld(T('Telepon'), inH('id="pfPhone" inputmode="tel" maxlength="16" autocomplete="tel"', pf.phone)) + '</div>' +
-      '<div class="lv-list mt-16"><div class="lv-row"><span class="lv-label">' + T('Peran') + '</span><span class="lv-value">' + tag('brand', T('Pemilik')) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Outlet') + '</span><span class="lv-value">' + T('Semua outlet ({n})', { n: outs.length }) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Merek') + '</span><span class="lv-value">' + esc(P.BRAND.name) + '</span></div></div>' +
+      '<div class="lv-list mt-16"><div class="lv-row"><span class="lv-label">' + T('Peran') + '</span><span class="lv-value">' + tag('brand', T('Pemilik')) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Outlet') + '</span><span class="lv-value">' + T('Semua outlet ({n})', { n: outs.length }) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Brand') + '</span><span class="lv-value">' + esc(P.BRAND.name) + '</span></div></div>' +
       '<div class="row wrap mt-16">' + btn(T('Simpan profil'), 'device-floppy', 'data-act="pfSave"', 'primary') + '</div>';
     var sec = '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Cara masuk') + '<span class="lv-hint">' + T('Berlaku 30 menit, sekali pakai') + '</span></span><span class="lv-value">' + T('Link masuk lewat email') + '</span></div>' +
       '<div class="lv-row"><span class="lv-label">' + T('Terakhir masuk') + '</span><span class="lv-value num">' + P.fdate(last) + ' · ' + P.ftime(last) + '</span></div>' +

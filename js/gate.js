@@ -127,7 +127,7 @@
   function formHtml(id, o) {
     return '<form class="pi-form" id="' + id + '-form" novalidate>' +
       '<div class="field" data-f="email"><label class="field-label" for="' + id + '-email">' + T('Email') + '</label>' +
-      '<div class="input input-lg">' + ic('mail', 18, 'input-icon') + '<input id="' + id + '-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="' + T('nama@merekmu.com') + '" value="' + esc(draft.email) + '" aria-describedby="' + id + '-email-err"></div>' +
+      '<div class="input input-lg">' + ic('mail', 18, 'input-icon') + '<input id="' + id + '-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="' + T('nama@brandkamu.com') + '" value="' + esc(draft.email) + '" aria-describedby="' + id + '-email-err"></div>' +
       '<p class="field-error" id="' + id + '-email-err" hidden></p></div>' +
       '<div class="pi-consent" data-f="consent"><label class="check"><input type="checkbox" name="consent" id="' + id + '-consent"' + (draft.consent ? ' checked' : '') + ' aria-describedby="' + id + '-consent-err"><span class="check-box">' + ic('check', 14) + '</span>' +
       '<span class="check-label">' + T(CONSENT) + '</span></label>' +
@@ -223,7 +223,7 @@
         if (isResend) { render(); alertMsg(errText(d)); return; }
         btn.disabled = false; btn.setAttribute('aria-busy', 'false');
         btn.innerHTML = ic('mail-forward', 18) + '<span class="btn-label">' + T('Kirim link masuk') + '</span>';
-        if (d.code === 'invalid_email') err('email', T('Format email belum benar. Contoh: nama@merekmu.com'));
+        if (d.code === 'invalid_email') err('email', T('Format email belum benar. Contoh: nama@brandkamu.com'));
         else if (d.code === 'consent_required') err('consent', T('Centang persetujuan dulu.'));
         else alertMsg(errText(d));
         try { if (ts.id != null && window.turnstile) window.turnstile.reset(ts.id); } catch (e) {}
@@ -240,7 +240,7 @@
       var form = e.target, raw = form.elements.email.value, email = normEmail(raw), ok = true;
       alertMsg('');
       if (!raw.trim()) { err('email', T('Isi email dulu.')); ok = false; }
-      else if (!email) { err('email', T('Format email belum benar. Contoh: nama@merekmu.com')); ok = false; }
+      else if (!email) { err('email', T('Format email belum benar. Contoh: nama@brandkamu.com')); ok = false; }
       if (!form.elements.consent.checked) { err('consent', T('Centang persetujuan dulu.')); ok = false; }
       if (!ok) { (email ? form.elements.consent : form.elements.email).focus(); return; }
       if (turnstileOn() && !turnstileToken()) { alertMsg(T('Tunggu verifikasi keamanan selesai, lalu kirim lagi.')); return; }

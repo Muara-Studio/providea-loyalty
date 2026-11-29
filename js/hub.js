@@ -34,7 +34,7 @@
     { k: 'voucher', t: 'Ajak kembali yang mulai jarang datang', x: 'Voucher sekali pakai dikirim lewat WhatsApp ke pelanggan yang tepat.', win: 'Promo tepat sasaran, biayanya terlihat sebelum kirim.', cta: 'Lihat voucher', href: 'anggota.html#/voucher' }
   ];
   var WINS = [
-    ['database', 'Data pelanggan milik merekmu', 'Nama, nomor HP, dan riwayat belanja tersimpan rapi dan bisa diekspor.'],
+    ['database', 'Data pelanggan milik brand kamu', 'Nama, nomor HP, dan riwayat belanja tersimpan rapi dan bisa diekspor.'],
     ['users-group', 'Promo ke orang yang tepat', 'Segmen otomatis: member baru, aktif, mulai jarang, dan lama tidak datang.'],
     ['receipt-off', 'Tanpa biaya cetak kartu', 'Kartu ada di HP dan di Apple Wallet atau Samsung Wallet.'],
     ['chart-line', 'Hasil terlihat tiap minggu', 'Repeat rate, member aktif, dan voucher dipakai di satu layar.']
@@ -75,19 +75,19 @@
   var SC = {
     member: { label: 'HP pelanggan', icon: 'device-mobile', text: 'Kartu, poin, stempel, voucher, dan Wallet. Terbuka di browser, tanpa unduh aplikasi.', href: 'anggota.html#/home' },
     kasir: { label: 'Kasir', icon: 'device-tablet', text: 'Kasir tetap memakai POS brand. Pesanan yang selesai masuk ke kartu member, dan tier tampil sebagai tag pelanggan.', href: 'kasir.html' },
-    dash: { label: 'Dashboard', icon: 'layout-dashboard', text: 'Laporan, member, tier, voucher, segmen, dan promo WhatsApp untuk pemilik merek.', href: 'dashboard.html' }
+    dash: { label: 'Dashboard', icon: 'layout-dashboard', text: 'Laporan, member, tier, voucher, segmen, dan promo WhatsApp untuk pemilik brand.', href: 'dashboard.html' }
   };
   var PEOPLE = [
     { k: 'cust', icon: 'device-mobile', title: 'Untuk pelanggan', text: 'Daftar 30 detik, langsung dapat hadiah.', points: ['Tanpa unduh aplikasi, cukup pindai QR', 'Kartu, poin, stempel, dan voucher di satu halaman', 'Kartu bisa disimpan di Apple Wallet atau Samsung Wallet'], cta: 'Coba sebagai pelanggan', href: 'anggota.html#/scan' },
     { k: 'kasir', icon: 'device-tablet', title: 'Untuk kasir', text: 'Kenali pelanggan tanpa bertanya.', points: ['Tetap di POS yang sudah dipakai: cari member dengan nomor HP atau email', 'Poin masuk otomatis dan tier tampil sebagai tag pelanggan', 'Voucher dicek saat bayar, kode yang sudah dipakai ditolak'], cta: 'Coba sebagai kasir', href: 'kasir.html' },
-    { k: 'owner', icon: 'layout-dashboard', title: 'Untuk pemilik merek', text: 'Tahu siapa yang kembali, dan kenapa.', points: ['Enam angka utama, dari member baru sampai repeat rate', 'Kirim promo ke segmen yang tepat, biaya terlihat dulu', 'Atur program, outlet, dan staf dari satu tempat'], cta: 'Coba sebagai pemilik', href: 'dashboard.html' }
+    { k: 'owner', icon: 'layout-dashboard', title: 'Untuk pemilik brand', text: 'Tahu siapa yang kembali, dan kenapa.', points: ['Enam angka utama, dari member baru sampai repeat rate', 'Kirim promo ke segmen yang tepat, biaya terlihat dulu', 'Atur program, outlet, dan staf dari satu tempat'], cta: 'Coba sebagai pemilik', href: 'dashboard.html' }
   ];
   var FAQ = [
     ['Apakah pelanggan harus unduh aplikasi?', 'Tidak. Halaman member terbuka di browser HP, dan kartu bisa disimpan di Apple Wallet atau Samsung Wallet. HP lain bisa memasang halaman member ke layar utama.'],
     ['Apakah bisa dipakai dengan POS yang sudah ada?', 'Bisa. Kasir tetap memakai POS yang sudah ada, dan member, poin, serta voucher terhubung lewat integrasi. Providea Loyalty tidak mengganti POS.'],
     ['Bagaimana bila internet outlet putus?', 'Penjualan tetap tercatat di POS. Poin dikirim ke kartu member saat internet kembali.'],
-    ['Berapa biaya kirim promo?', 'Email promo termasuk paket. Promo WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran. Perkiraan biaya selalu tampil sebelum kampanye dikirim.'],
-    ['Apakah poin bisa dicairkan jadi uang?', 'Tidak. Poin hanya dipakai sebagai potongan atau hadiah di merek itu sendiri, misalnya 1 poin = Rp500 saat bayar.'],
+    ['Berapa biaya kirim promo?', 'Email promo termasuk paket. Promo WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran. Perkiraan biaya selalu tampil sebelum campaign dikirim.'],
+    ['Apakah poin bisa dicairkan jadi uang?', 'Tidak. Poin hanya dipakai sebagai potongan atau hadiah di brand itu sendiri, misalnya 1 poin = Rp500 saat bayar.'],
     ['Apakah data pelanggan aman?', 'Data disimpan di Jakarta. Persetujuan syarat terpisah dari izin promo, member bisa unduh atau hapus datanya, dan setiap ekspor tercatat di log audit.']
   ];
 
@@ -113,7 +113,7 @@
       '<h2 class="kh-h1">' + T(c.hTitle) + '</h2><p class="kh-sub">' + T(c.hText) + '</p>' +
       '<p class="hs-fig"><b class="num">' + c.hFig[0] + '</b><span>' + T(c.hFig[1]) + '</span><small>' + T('Angka contoh') + '</small></p>' +
       '<div class="lh-cta"><a class="lh-btn" href="kisah.html?k=' + c.k + '">' + T('Baca kisah {b}', { b: c.name }) + ic('arrow-right', 16) + '</a></div></div>' +
-      '<p class="kh-note">' + ic('info-circle', 13) + T('Merek fiktif. Ilustrasi, layar diambil dari demo ini.') + '</p></article>';
+      '<p class="kh-note">' + ic('info-circle', 13) + T('Brand fiktif. Ilustrasi, layar diambil dari demo ini.') + '</p></article>';
   }
   function slideSale(L) {
     return '<article class="hs-slide kh-panel is-sale" aria-roledescription="slide" aria-label="' + T('{a} dari {b}', { a: 5, b: 5 }) + '">' +
@@ -261,23 +261,23 @@
   }
   function benefits() {
     return '<section class="lp-wrap" id="manfaat" aria-labelledby="mx-t">' + head('mx-t', 'Pelanggan makin dekat. Bisnis ikut untung.', 'Empat cara Providea Loyalty mengikat pelanggan ke produkmu. Pakai satu atau semuanya, aturannya bisa diubah kapan saja.') +
-      '<div class="mx-grid">' + MX.map(function (m, i) { return '<a class="mx" href="' + m.href + '"' + rd(i) + '><div class="mx-well is-' + m.k + '">' + well(m.k) + '</div><div class="mx-txt"><h3>' + T(m.t) + '</h3><p>' + T(m.x) + '</p><p class="mx-win">' + ic('trending-up', 16) + '<span><b>' + T('Untuk merek:') + '</b> ' + T(m.win) + '</span></p></div>' + go(T(m.cta)) + '</a>'; }).join('') + '</div>' +
-      '<div class="wins" data-reveal><header class="wins-h">' + ic('building-store', 18) + '<b>' + T('Yang didapat merekmu') + '</b></header><div class="wins-in">' +
+      '<div class="mx-grid">' + MX.map(function (m, i) { return '<a class="mx" href="' + m.href + '"' + rd(i) + '><div class="mx-well is-' + m.k + '">' + well(m.k) + '</div><div class="mx-txt"><h3>' + T(m.t) + '</h3><p>' + T(m.x) + '</p><p class="mx-win">' + ic('trending-up', 16) + '<span><b>' + T('Untuk brand:') + '</b> ' + T(m.win) + '</span></p></div>' + go(T(m.cta)) + '</a>'; }).join('') + '</div>' +
+      '<div class="wins" data-reveal><header class="wins-h">' + ic('building-store', 18) + '<b>' + T('Yang didapat brand kamu') + '</b></header><div class="wins-in">' +
       WINS.map(function (w) { return '<div class="win">' + ic(w[0], 22) + '<b>' + T(w[1]) + '</b><span>' + T(w[2]) + '</span></div>'; }).join('') + '</div></div></section>';
   }
 
   /* ── set up for your business ── */
   function personalize() {
     var L = P.lang(), cards = [['kamtono', 'img/kamtono/card-'], ['mendaya', 'img/brands/mendaya/card-'], ['bobs', 'img/brands/bobs/card-']];
-    return '<section class="lp-wrap" id="solusi" aria-labelledby="id-t">' + head('id-t', 'Disesuaikan dengan cara bisnismu berjalan.', 'Tampilan, program, dan koneksi kasir diatur sesuai kebutuhan merekmu. Kamu yang memilih, kami yang memasang.') + '<div class="lp-bento">' +
-      '<div class="lp-tile is-big"' + rd(0) + '><div class="lp-tex"><img src="img/hero.webp" alt="" loading="lazy" decoding="async"></div><div class="stack" style="--gap:12px">' + ic('palette', 30, 'big') + '<span class="lp-tile-t">' + T('Kartu member dengan wajah merekmu') + '</span><span class="lp-tile-x">' + T('Logo, warna, dan nama merekmu tampil di HP pelanggan. Pelanggan cukup memakai nomor HP, tanpa unduh aplikasi.') + '</span></div>' +
+    return '<section class="lp-wrap" id="solusi" aria-labelledby="id-t">' + head('id-t', 'Disesuaikan dengan cara bisnismu berjalan.', 'Tampilan, program, dan koneksi kasir diatur sesuai kebutuhan brand kamu. Kamu yang memilih, kami yang memasang.') + '<div class="lp-bento">' +
+      '<div class="lp-tile is-big"' + rd(0) + '><div class="lp-tex"><img src="img/hero.webp" alt="" loading="lazy" decoding="async"></div><div class="stack" style="--gap:12px">' + ic('palette', 30, 'big') + '<span class="lp-tile-t">' + T('Kartu member dengan wajah brand kamu') + '</span><span class="lp-tile-x">' + T('Logo, warna, dan nama brand kamu tampil di HP pelanggan. Pelanggan cukup memakai nomor HP, tanpa unduh aplikasi.') + '</span></div>' +
         '<div class="pz-cards" aria-hidden="true">' + cards.map(function (c, i) { return '<img class="pz-card is-' + c[0] + '" style="--i:' + i + '" src="' + c[1] + L + '.webp" alt="" loading="lazy" decoding="async">'; }).join('') + '</div>' +
         '<span class="pz-cap">' + T('Contoh: kartu Kamtono, Mendaya Ramen, dan Bobs') + '</span></div>' +
       '<div class="lp-tile is-wide"' + rd(1) + '>' + ic('plug-connected', 30, 'big') + '<span class="lp-tile-t">' + T('Terhubung dengan POS yang sudah dipakai') + '</span><span class="lp-tile-x">' + T('Pesanan yang selesai masuk otomatis lewat integrasi. Kasir tidak belajar alat baru.') + '</span>' +
         '<span class="lp-chips"><span class="is-on">' + ic('building-store', 14) + T('Satu data untuk semua outlet') + '</span></span></div>' +
       '<div class="lp-tile"' + rd(2) + '>' + ic('adjustments-horizontal', 30, 'big') + '<span class="lp-tile-t">' + T('Program sesuai jenis usaha') + '</span><span class="lp-tile-x">' + T('Stempel untuk kopi dan froyo, poin untuk restoran, tier untuk pelanggan rutin.') + '</span></div>' +
-      '<div class="lp-tile"' + rd(3) + '>' + ic('brand-whatsapp', 30, 'big') + '<span class="lp-tile-t">' + T('Promo lewat saluran yang dibaca') + '</span><span class="lp-tile-x">' + T('WhatsApp, email, atau notifikasi Wallet. Biaya tiap kampanye terlihat sebelum kirim.') + '</span></div></div>' +
-      '<div class="pz-cta" data-reveal><div><b>' + T('Lihat dulu, lalu putuskan.') + '</b><span>' + T('Masuk dengan akun demo dan coba semua layar. Atau minta akses untuk merekmu sendiri.') + '</span></div>' +
+      '<div class="lp-tile"' + rd(3) + '>' + ic('brand-whatsapp', 30, 'big') + '<span class="lp-tile-t">' + T('Promo lewat saluran yang dibaca') + '</span><span class="lp-tile-x">' + T('WhatsApp, email, atau notifikasi Wallet. Biaya tiap campaign terlihat sebelum kirim.') + '</span></div></div>' +
+      '<div class="pz-cta" data-reveal><div><b>' + T('Lihat dulu, lalu putuskan.') + '</b><span>' + T('Masuk dengan akun demo dan coba semua layar. Atau minta akses untuk brand kamu sendiri.') + '</span></div>' +
       '<div class="pz-btns"><a class="btn btn-primary" href="masuk.html#demo">' + ic('login-2', 18) + T('Coba akun demo') + '</a><button type="button" class="btn btn-secondary" data-act="access">' + ic('mail', 18) + T('Minta akses') + '</button></div></div></section>';
   }
 
@@ -310,7 +310,7 @@
   }
   function caseStudy() {
     var c = CASES.filter(function (x) { return x.k === csTab; })[0];
-    return '<section class="lp-wrap" id="kisah" aria-labelledby="case-t">' + head('case-t', 'Tiga bisnis, tiga cara pengunjung datang.', 'Contoh dari tiga merek fiktif: kedai froyo yang baru buka, jaringan ramen, dan kedai boba. Lihat masalahnya, apa yang dipasang, dan hasilnya.') +
+    return '<section class="lp-wrap" id="kisah" aria-labelledby="case-t">' + head('case-t', 'Tiga bisnis, tiga cara pengunjung datang.', 'Contoh dari tiga brand fiktif: kedai froyo yang baru buka, jaringan ramen, dan kedai boba. Lihat masalahnya, apa yang dipasang, dan hasilnya.') +
       '<div class="cs-tabs" role="tablist" aria-label="' + T('Pilih kisah contoh') + '">' + CASES.map(function (x) { var on = x.k === csTab; return '<button type="button" role="tab" class="cs-tab is-' + x.k + (on ? ' is-active' : '') + '" aria-selected="' + on + '" data-act="cs" data-v="' + x.k + '">' + brandMark(x.k, 32) + '<span><b>' + esc(x.name) + '</b><small>' + T(x.ind) + '</small></span></button>'; }).join('') + '</div>' +
       '<div id="csWrap" data-reveal>' + casePanel(c) + '</div></section>';
   }
@@ -346,7 +346,7 @@
     return '<section class="lp-close" id="mulai" aria-labelledby="cl-t"><div class="lp-tex"><img src="img/arc.webp" alt="" loading="lazy" decoding="async"></div><div data-reveal>' +
       '<h2 id="cl-t" class="lp-close-t">' + T('Mulai kenali pelangganmu hari ini.') + '</h2>' +
       '<p class="lp-close-x">' + T('Rasakan punya bisnis yang dekat dengan pelanggannya. Coba demo dengan akun contoh, cukup 2 menit.') + '</p>' +
-      '<div class="lp-close-btns"><a class="lp-close-btn" href="masuk.html#demo">' + T('Coba demo sekarang') + ic('arrow-right', 18) + '</a><button type="button" class="lp-close-btn is-glass" data-act="access">' + T('Minta akses untuk merekmu') + '</button></div></div>' +
+      '<div class="lp-close-btns"><a class="lp-close-btn" href="masuk.html#demo">' + T('Coba demo sekarang') + ic('arrow-right', 18) + '</a><button type="button" class="lp-close-btn is-glass" data-act="access">' + T('Minta akses untuk brand kamu') + '</button></div></div>' +
       '<ol class="lp-steps">' + steps.map(function (s, i) { return '<li' + rd(i) + '><a href="' + s[3] + '"><span class="lp-step-n num">' + (i + 1) + '</span><span><b>' + T(s[1]) + '</b><small>' + T(s[2]) + '</small></span>' + ic(s[0], 22) + '</a></li>'; }).join('') + '</ol></section>';
   }
 

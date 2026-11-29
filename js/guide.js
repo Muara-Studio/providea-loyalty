@@ -50,7 +50,7 @@
   function checkPerson(form) {
     var ok = true, n = val(form, 'name'), e = val(form, 'email');
     setErr(form, 'name', n ? '' : T('Isi nama kamu.')); if (!n) ok = false;
-    setErr(form, 'email', emailOk(e) ? '' : T('Isi email yang benar, misalnya nama@merek.com.')); if (!emailOk(e)) ok = false;
+    setErr(form, 'email', emailOk(e) ? '' : T('Isi email yang benar, misalnya nama@brand.com.')); if (!emailOk(e)) ok = false;
     if (!ok) { var bad = form.querySelector('.is-invalid input'); if (bad) bad.focus(); }
     return ok;
   }
@@ -104,11 +104,11 @@
   function access(o) {
     o = o || {};
     var feature = o.feature || 'minta-akses';
-    track('access', feature, T('Minta akses untuk merekmu'), 'open');
+    track('access', feature, T('Minta akses untuk brand kamu'), 'open');
     var p = me();
-    var m = P.modal({ title: T('Minta akses untuk merekmu'), desc: T('Ceritakan sedikit tentang merekmu. Tim kami membalas lewat email.'), width: 560, cls: 'pg-askm',
+    var m = P.modal({ title: T('Minta akses untuk brand kamu'), desc: T('Ceritakan sedikit tentang brand kamu. Tim kami membalas lewat email.'), width: 560, cls: 'pg-askm',
       body: '<form id="pgAccessForm" class="pg-form" novalidate><div class="pg-row2">' + input('name', T('Nama'), p.name, { ac: 'name', req: 1, focus: !p.name }) + input('email', T('Email'), p.email, { type: 'email', ac: 'email', req: 1 }) + '</div>' +
-        input('brand', T('Nama merek'), '', { ac: 'organization', req: 1, focus: !!p.name, ph: T('Misalnya Kopi Senja') }) +
+        input('brand', T('Nama brand'), '', { ac: 'organization', req: 1, focus: !!p.name, ph: T('Misalnya Kopi Senja') }) +
         '<fieldset class="field pg-fs" data-f="outlets"><legend class="field-label">' + T('Jumlah outlet') + '</legend><div class="pg-opts">' + OUTLETS.map(function (x, i) {
           return '<label class="pg-opt"><input type="radio" name="outlets" value="' + x + '"' + (i === 0 ? ' checked' : '') + '><span>' + T(x) + '</span></label>'; }).join('') + '</div></fieldset>' +
         input('pos', T('POS yang dipakai'), '', { opt: 1, ph: T('Nama aplikasi kasir, kalau ada') }) +
@@ -119,12 +119,12 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var ok = checkPerson(form), b = val(form, 'brand');
-      setErr(form, 'brand', b ? '' : T('Isi nama merekmu.'));
+      setErr(form, 'brand', b ? '' : T('Isi nama brand kamu.'));
       if (!ok) return; if (!b) { form.elements.brand.focus(); return; }
       var n = val(form, 'name'), em = val(form, 'email'), out = (form.querySelector('[name=outlets]:checked') || {}).value || '1', pos = val(form, 'pos'), msg = val(form, 'msg');
       store('pl-ask-me', { name: n, email: em });
       var subject = '[Providea Loyalty] ' + T('Minta akses') + ': ' + b;
-      var text = T('Nama') + ': ' + n + '\n' + T('Email') + ': ' + em + '\n' + T('Merek') + ': ' + b + '\n' + T('Jumlah outlet') + ': ' + T(out) + '\n' + T('POS yang dipakai') + ': ' + (pos || '-') +
+      var text = T('Nama') + ': ' + n + '\n' + T('Email') + ': ' + em + '\n' + T('Brand') + ': ' + b + '\n' + T('Jumlah outlet') + ': ' + T(out) + '\n' + T('POS yang dipakai') + ': ' + (pos || '-') +
         (msg ? '\n\n' + T('Pesan') + ':\n' + msg : '') + footer(feature);
       var url = mailUrl(subject, text);
       track('access', feature, b, 'mail');
@@ -146,17 +146,17 @@
         { id: 'member-pindai', sel: '.cam-pill', hover: 1, dot: 1, title: 'Pindai QR Daftar via WhatsApp', text: 'Pelanggan memindai QR di standee dengan kamera HP. WhatsApp terbuka dengan pesan pendaftaran yang sudah terisi, tanpa unduh aplikasi.' },
         { id: 'member-wa-kirim', sel: '.wa-send.is-ready', hover: 1, dot: 1, title: 'Kirim satu pesan', text: 'Pelanggan cukup menekan kirim. Nomor WhatsApp-nya otomatis terverifikasi, tanpa kode OTP. Pesan masuk ke nomor resmi Providea Loyalty.' },
         { id: 'member-wa-balas', sel: '.wa-tbtn[data-act=waOpenCard], .wa-tbtn[data-act=waInviteOpen]', hover: 1, title: 'Balasan berisi tautan kartu', text: 'Providea Loyalty membalas dengan tautan kartu member. Member baru langsung muncul di tablet kasir dan dashboard.' },
-        { id: 'member-daftar', sel: '.ps-body [data-act=joinWa]', hover: 1, dot: 1, title: 'Halaman daftar merek', text: 'Tombol utama membuka WhatsApp. Daftar dengan nomor HP atau email tetap ada sebagai cara kedua.' },
+        { id: 'member-daftar', sel: '.ps-body [data-act=joinWa]', hover: 1, dot: 1, title: 'Halaman daftar brand', text: 'Tombol utama membuka WhatsApp. Daftar dengan nomor HP atau email tetap ada sebagai cara kedua.' },
         { id: 'member-masuk-wa', sel: '.ps-body [data-act=loginWa]', hover: 1, dot: 1, title: 'Masuk lewat WhatsApp', text: 'Member yang keluar atau ganti HP mengirim kode lewat WhatsApp, lalu halaman langsung masuk. Gratis, tanpa SMS. Kode OTP dan email tetap tersedia.' },
         { id: 'member-kirim-kode', sel: '[data-act=sendCode]', hover: 1, title: 'Kirim kode', text: 'Kode 6 angka dikirim lewat WhatsApp atau email. Dengan begitu nomor dan email member pasti benar.' },
         { id: 'member-kode', sel: '.pnotif', title: 'Kode masuk', text: 'Di demo ini, ketuk notifikasi untuk mengisi kode secara otomatis.' },
         { id: 'member-verifikasi', sel: '[data-act=verify]', hover: 1, title: 'Verifikasi', text: 'Setelah kode benar, pelanggan langsung jadi member Silver dan mendapat voucher sambutan.' },
-        { id: 'member-kartu', sel: '.mcard', hover: 1, dot: 1, title: 'Kartu member dan QR', text: 'Kartu ini milik merek, bukan aplikasi pihak lain. Poin, tier, dan nomor member tampil di satu tempat. Ketuk kartu untuk menampilkan QR.' },
+        { id: 'member-kartu', sel: '.mcard', hover: 1, dot: 1, title: 'Kartu member dan QR', text: 'Kartu ini milik brand, bukan aplikasi pihak lain. Poin, tier, dan nomor member tampil di satu tempat. Ketuk kartu untuk menampilkan QR.' },
         { id: 'member-tunjukkan-qr', sel: '.ps-body .btn-primary[data-act=showQr]', hover: 1, title: 'Tunjukkan QR ke kasir', text: 'Kasir memindai QR ini untuk menambah poin dan stempel. QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai.' },
         { id: 'member-tier', sel: '.ps-body .pcard:has(.pbar)', dot: 1, title: 'Tier member', text: 'Bilah ini menunjukkan sisa belanja sampai tier berikutnya. Gold mendapat poin 1,25×, Platinum 1,5×.' },
         { id: 'member-stempel', sel: '.ps-body .pcard:has(.stamps)', dot: 1, title: 'Kartu stempel', text: 'Setiap cup menambah satu stempel. Stempel ke-10 menjadi voucher cup kecil gratis.' },
         { id: 'member-voucher', sel: '.ps-body .pcard:has(.vchip)', dot: 1, title: 'Voucher', text: 'Voucher sekali pakai dengan kode sendiri. Ketuk voucher untuk melihat QR yang dipindai kasir.' },
-        { id: 'member-tukar-poin', sel: '.ps-body .seg-switch:has([data-act=vTab])', dot: 1, title: 'Voucher dan tukar poin', text: 'Lihat voucher yang dimiliki, atau tukar poin jadi voucher dari katalog merek.' },
+        { id: 'member-tukar-poin', sel: '.ps-body .seg-switch:has([data-act=vTab])', dot: 1, title: 'Voucher dan tukar poin', text: 'Lihat voucher yang dimiliki, atau tukar poin jadi voucher dari katalog brand.' },
         { id: 'member-wallet', sel: '.ps-body [data-act=go][data-r=wallet].pcard, .ps-body [data-act=walletGo], .ps-body .seg-switch:has([data-act=wTab])', hover: '.ps-body [data-act=go][data-r=wallet].pcard, .ps-body [data-act=walletGo]', dot: 1, title: 'Kartu di Wallet', text: 'Kartu bisa masuk ke Apple Wallet atau Samsung Wallet. Poin di kartu ikut berubah setelah belanja.' },
         { id: 'member-catatan', sel: '.mv-notes .npanel', title: 'Yang terjadi', text: 'Panel ini menjelaskan apa yang terjadi di balik layar pada langkah yang sedang dibuka.' }
       ]
@@ -176,15 +176,15 @@
       ]
     },
     dash: {
-      role: 'pemilik merek', name: 'Dashboard pemilik', steps: [
-        { id: 'dash-menu', sel: '.sidebar .sb-nav, .m-dash-bar [data-act=drawer]', title: 'Menu pemilik', text: 'Semua bagian dashboard ada di sini: ringkasan, member, segmen, tier dan poin, voucher, kampanye, serta outlet dan staf.' },
+      role: 'pemilik brand', name: 'Dashboard pemilik', steps: [
+        { id: 'dash-menu', sel: '.sidebar .sb-nav, .m-dash-bar [data-act=drawer]', title: 'Menu pemilik', text: 'Semua bagian dashboard ada di sini: ringkasan, member, segmen, tier dan poin, voucher, campaign, serta outlet dan staf.' },
         { id: 'dash-ringkasan', sel: '[data-w="kpis"]', dot: 1, dotIn: 1, title: 'Ringkasan angka', text: 'Member baru, join rate, member aktif, repeat rate, poin beredar, dan voucher dipakai. Semua angka di demo ini angka contoh.' },
         { id: 'dash-periode', sel: '.page-head .tabs-segmented:has([data-act=period])', hover: '[data-act=period]', title: 'Periode', text: 'Ganti 7, 30, atau 90 hari. Angka di halaman ikut berubah.' },
         { id: 'dash-laporan', sel: '[data-act=report]', hover: 1, title: 'Unduh laporan', text: 'Unduh angka periode ini sebagai file CSV.' },
         { id: 'dash-member', side: 'right', sel: '.sidebar .sb-item[href="#/member"]', title: 'Member', text: 'Daftar semua member dengan tier, poin, dan kunjungan. Klik satu baris untuk melihat riwayatnya.' },
         { id: 'dash-tier', side: 'right', sel: '.sidebar .sb-item[href="#/tier"]', title: 'Tier dan poin', text: 'Atur syarat tier, nilai poin, stempel, dan masa berlaku. Pratinjau hitungan muncul sebelum disimpan.' },
         { id: 'dash-voucher', side: 'right', sel: '.sidebar .sb-item[href="#/voucher"]', title: 'Voucher', text: 'Buat voucher dan pilih pemicunya: saat daftar, naik tier, ulang tahun, atau tukar poin.' },
-        { id: 'dash-kampanye', side: 'right', sel: '.sidebar .sb-item[href="#/kampanye"]', title: 'Kampanye dengan biaya', text: 'Kirim promo ke satu segmen lewat WhatsApp, email, atau Wallet. Perkiraan biaya terlihat sebelum dikirim.' },
+        { id: 'dash-kampanye', side: 'right', sel: '.sidebar .sb-item[href="#/kampanye"]', title: 'Campaign dengan biaya', text: 'Kirim promo ke satu segmen lewat WhatsApp, email, atau Wallet. Perkiraan biaya terlihat sebelum dikirim.' },
         { id: 'dash-outlet', side: 'right', sel: '.sidebar .sb-item[href="#/outlet"]', title: 'Outlet dan staf', text: 'Tambah outlet, undang staf, atur hak akses tiap peran, dan lihat log audit.' },
         { id: 'dash-whatsapp', side: 'right', sel: '.sidebar .sb-item[href="#/whatsapp"]', title: 'WhatsApp', text: 'Nomor pengirim Providea Loyalty, template pesan, batas kirim harian, dan jenis pesan.' },
         /* inner pages */
@@ -193,12 +193,12 @@
         { id: 'dash-syarat-tier', sel: '.tier-cards', dot: 1, dotIn: 1, title: 'Syarat tier', text: 'Setiap tier punya target poin dan pengali poin. Klik Ubah untuk menggantinya.' },
         { id: 'dash-simpan-aturan', sel: '[data-act=rulesSave]', hover: 1, title: 'Simpan aturan', text: 'Aturan baru dipakai untuk transaksi berikutnya. Setiap perubahan tercatat di log audit.' },
         { id: 'dash-buat-voucher', sel: '[data-act=newV]', hover: 1, title: 'Buat program voucher', text: 'Buat program voucher, misalnya Voucher Opening, dengan grup nilai dan kodenya.' },
-        { id: 'dash-kampanye-baru', sel: '.page-head a[href="#/kampanye/baru"]', hover: 'a[href^="#/kampanye/baru"]', title: 'Kampanye baru', text: 'Pilih segmen dan saluran, tulis pesan, lalu lihat biayanya sebelum mengirim.' },
+        { id: 'dash-kampanye-baru', sel: '.page-head a[href="#/kampanye/baru"]', hover: 'a[href^="#/kampanye/baru"]', title: 'Campaign baru', text: 'Pilih segmen dan saluran, tulis pesan, lalu lihat biayanya sebelum mengirim.' },
         { id: 'dash-saluran', sel: '.ch-cards', dot: 1, title: 'Saluran', text: 'Pilih WhatsApp, email, atau notifikasi Wallet. Email promo termasuk paket.' },
         { id: 'dash-biaya', sel: '.npanel:has([data-act=csend])', dot: 1, dotIn: 1, title: 'Perkiraan biaya', text: 'Biaya dihitung dari jumlah member di segmen dan tarif tiap saluran, sebelum pesan dikirim.' },
-        { id: 'dash-kirim', sel: '[data-act=csend]', hover: 1, title: 'Kirim kampanye', text: 'Di demo ini tidak ada pesan yang benar-benar terkirim.' },
+        { id: 'dash-kirim', sel: '[data-act=csend]', hover: 1, title: 'Kirim campaign', text: 'Di demo ini tidak ada pesan yang benar-benar terkirim.' },
         { id: 'dash-wa-biaya', sel: '.npanel:has(.wa-cost)', dot: 1, dotIn: 1, title: 'Jenis pesan', text: 'Pesan utility, authentication, dan marketing ditagih sesuai pemakaian. Balasan untuk pesan dari member gratis.' },
-        { id: 'dash-wa-tahap', sel: '.wa-next', title: 'Nomor milik merek sendiri', text: 'Sekarang pesan dikirim dari nomor Providea Loyalty. Nomor WhatsApp milik merek sendiri menyusul di tahap berikutnya.' },
+        { id: 'dash-wa-tahap', sel: '.wa-next', title: 'Nomor milik brand sendiri', text: 'Sekarang pesan dikirim dari nomor Providea Loyalty. Nomor WhatsApp milik brand sendiri menyusul di tahap berikutnya.' },
         { id: 'dash-standee', sel: '[data-act=standee]', hover: 1, dot: 1, title: 'QR standee', text: 'Cetak QR untuk meja kasir. QR yang sama dipakai untuk daftar dan check-in.' },
         { id: 'dash-undang', sel: '[data-act=invite]', hover: 1, title: 'Tambah staf', text: 'Tambah staf dengan peran, outlet, dan PIN kasir. Link masuk dikirim lewat email.' }
       ]

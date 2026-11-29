@@ -16,7 +16,7 @@ Object.assign(window.EN = window.EN || {}, {
 });
 /* Kasir Providea as an add-on (28 Nov 2026) */
 Object.assign(window.EN, {
-  'Kasir tetap memakai POS merekmu. Untuk outlet tanpa POS terhubung ada Kasir Providea, add-on di tablet.': 'Cashiers keep your brand’s POS. Outlets without a connected POS can use Kasir Providea, a tablet add-on.',
+  'Kasir tetap memakai POS brand kamu. Untuk outlet tanpa POS terhubung ada Kasir Providea, add-on di tablet.': 'Cashiers keep your brand’s POS. Outlets without a connected POS can use Kasir Providea, a tablet add-on.',
   'Tetap di POS yang sudah dipakai: cari member dengan nomor HP atau email': 'Stay in the POS you already use: find the member by phone number or email',
   'Poin masuk otomatis dan tier tampil sebagai tag pelanggan': 'Points arrive automatically and the tier shows as a customer tag',
   'Voucher dicek saat bayar, kode yang sudah dipakai ditolak': 'Vouchers are checked at payment, and used codes are rejected',
