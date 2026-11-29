@@ -212,14 +212,25 @@
         '<td class="hide-m"><span class="pg-rule ellip" title="' + esc(sum) + '">' + esc(sum) + '</span></td><td class="al-right num">' + P.num(c.est) + '</td><td class="hide-m">' + P.fdate(s.at || Date.now(), true) + '</td>' +
         '<td class="al-right"><a class="btn btn-ghost btn-sm" data-act="pgGo" href="#/kampanye/baru?seg=' + s.id + '">' + ic('send', 16) + '<span class="btn-label">' + T('Kirim campaign') + '</span></a></td></tr>';
     }).join('');
-    return pageHead(T('Segmen'), T('Segmen siap pakai dan segmen sendiri. Semua dihitung ulang setiap malam.'), lbtn(T('Buat segmen'), 'plus', '#/segmen/buat', 'primary')) +
-      '<div class="pg-sec-head"><h2 class="t-h3">' + T('Segmen siap pakai') + '</h2><span class="t-small sec">' + T('Dari aktivitas member') + '</span></div>' +
-      '<div class="seg-cards">' + ['new', 'active', 'risk', 'lapsed', 'top'].map(presetCard).join('') + tierSegCard() + '</div>' +
-      '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('filter', 16) + T('Segmen sendiri') + '<span class="npanel-count num">' + own.length + '</span></span><span class="npanel-action t-small sec">' + T('Perkiraan dari data contoh') + '</span></header><div class="npanel-body pad-none">' +
+    return pageHead(T('Segmen'), T('Segmen sendiri dan grup pelanggan. Semua dihitung ulang setiap malam.'), lbtn(T('Buat segmen'), 'plus', '#/segmen/buat', 'primary')) +
+      '<div class="npanel"><header class="npanel-head"><span class="npanel-title">' + ic('filter', 16) + T('Segmen sendiri') + '<span class="npanel-count num">' + own.length + '</span></span><span class="npanel-action t-small sec">' + T('Perkiraan dari data contoh') + '</span></header><div class="npanel-body pad-none">' +
       (own.length ? '<div class="dtable-wrap"><table class="dtable pg-segs"><thead><tr><th>' + T('Segmen') + '</th><th class="hide-m">' + T('Aturan') + '</th><th class="al-right">' + T('Perkiraan member') + '</th><th class="hide-m">' + T('Diubah') + '</th><th class="al-right"><span class="sr-only">' + T('Aksi') + '</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<div class="pg-empty">' + ic('filter', 24) + '<span class="t-strong">' + T('Belum ada segmen sendiri') + '</span><span class="t-small sec">' + T('Gabungkan tag, tier, kunjungan, belanja, izin, sumber daftar, dan bulan ulang tahun.') + '</span>' + lbtn(T('Buat segmen'), 'plus', '#/segmen/buat', 'primary') + '</div>') +
-      '</div></div>';
+      '</div></div>' + groupsPanel() +
+      '<div class="pg-sec-head mt-16"><span class="row" style="--gap:8px"><h2 class="t-h3">' + T('Segmen otomatis') + '</h2>' + tag('info', T('Segera hadir')) + '</span><span class="t-small sec">' + T('Contoh dari aktivitas member di data demo') + '</span></div>' +
+      '<div class="seg-cards">' + ['new', 'active', 'risk', 'lapsed', 'top'].map(presetCard).join('') + tierSegCard() + '</div>';
   };
+  /* 29 Nov 2026 (iSeller customer groups, deck review): every tier is a customer group, and an own segment can be saved as one.
+     A group shows as a customer tag in the connected POS. */
+  function groupsPanel() {
+    var ts = P.S.rules.tiers, cnt = tierCounts(P.S.rules), own = segs().filter(function (x) { return x.asGroup; });
+    function row(name, from, n, tagTxt, href) { return '<tr' + (href ? ' class="is-clickable" data-act="pgGo" href="' + href + '"' : '') + '><td>' + name + '</td><td class="hide-m sec">' + from + '</td><td class="al-right num">' + n + '</td><td class="hide-m"><span class="tag tag-outline tag-sm ellip" title="' + esc(tagTxt) + '">' + esc(tagTxt) + '</span></td></tr>'; }
+    var rows = ts.map(function (t, i) { return row(P.tierTag(t, true), T('Dari tier'), P.num(cnt[i] || 0), String(t.name).toUpperCase(), '#/tier'); }).join('') +
+      own.map(function (x) { return row('<span class="t-strong ellip">' + segName(x) + '</span>', T('Dari segmen'), P.num(segCount(x).est), String(x.seed ? T.text(x.name) : x.name).toUpperCase(), '#/segmen/' + x.id); }).join('');
+    return '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('users-group', 16) + T('Grup pelanggan') + '<span class="npanel-count num">' + (ts.length + own.length) + '</span></span><span class="npanel-action t-small sec">' + T('Tampil sebagai tag pelanggan di POS') + '</span></header><div class="npanel-body pad-none">' +
+      '<div class="dtable-wrap"><table class="dtable pg-groups"><thead><tr><th>' + T('Grup') + '</th><th class="hide-m">' + T('Asal') + '</th><th class="al-right">' + T('Member') + '</th><th class="hide-m">' + T('Tag di POS') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (own.length ? '' : '<p class="t-small sec pg-groups-note">' + T('Tier selalu jadi grup. Centang Jadikan grup pelanggan di segmen sendiri untuk menambah grup lain.') + '</p>') + '</div></div>';
+  }
   ACT.segOpen = function (el) { location.hash = '#/segmen/' + el.dataset.id; };
 
   function valueCtrl(c, g, i) {
@@ -276,6 +287,7 @@
     }).join('');
     var rules = '<div class="stack" style="--gap:16px">' +
       fld(T('Nama segmen'), inH('id="rbName" data-rb="name" maxlength="60" autocomplete="off" placeholder="' + esc(T.text('Contoh: Pelanggan setia di Kelapa Gading')) + '"', s.name), { req: 1, err: 'rbNameErr' }) +
+      '<div class="field">' + chk('data-rb="asGroup"', !!s.asGroup, T('Jadikan grup pelanggan')) + '<span class="field-hint">' + T('Grup tampil sebagai tag pelanggan di POS yang terhubung, dan bisa dipakai untuk campaign.') + '</span></div>' +
       '<div class="rb-mcount" id="rbCountM">' + mCount(c) + '</div>' +
       (many ? '<div class="rb-top"><span class="t-small sec">' + T('Member masuk segmen bila') + '</span>' + segTabs('rbTop', [['and', T('semua grup cocok')], ['or', T('salah satu grup cocok')]], s.match) + '</div>' : '') +
       '<div class="rb-groups">' + groups + '</div>' +
@@ -296,6 +308,7 @@
   }
   function rbSet(el) {
     var k = el.dataset.rb, s = segDraft && segDraft.s; if (!s) return;
+    if (k === 'asGroup') { s.asGroup = !!el.checked; return; }
     if (k === 'name') { s.name = el.value; showErr(null, 'rbNameErr', ''); return; }
     var g = s.groups[+el.dataset.g], c = g && g.conds[+el.dataset.c]; if (!c) return;
     if (k === 'f') { if (c.f !== el.value) { g.conds[+el.dataset.c] = condDefault(el.value); rerender(); } return; }
@@ -343,7 +356,7 @@
   /* ══════════ D. Voucher ══════════ */
   var CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function mkCode(pre, tg, r) { var s = ''; for (var i = 0; i < 4; i++) s += CH[Math.floor(r() * CH.length)]; return pre + '-' + tg + '-' + s; }
-  function grp(id, type, value, o) { var g = { id: id, name: '', type: type, value: value, maxDisc: 0, minSpend: 0, outlets: 'all', items: 'all', perMember: 1, use: 'single', usesPerCode: 1, limit: 0, stack: false, active: true, codes: [] }; for (var k in o) g[k] = o[k]; return g; }
+  function grp(id, type, value, o) { var g = { id: id, name: '', type: type, value: value, maxDisc: 0, minSpend: 0, outlets: 'all', items: 'all', perMember: 1, use: 'single', usesPerCode: 1, limit: 0, stack: false, active: true, days: [0, 1, 2, 3, 4, 5, 6], hours: null, codes: [] }; for (var k in o) g[k] = o[k]; return g; }
   function vSeed(b) {
     var x = P.brandInfo(b), pre = x.prefix, r = rng('vprog-' + b), t = Date.now(), outs = x.outlets;
     var val = { kamtono: [20000, 50000, 15000, 20000, 60000, 150000], mendaya: [50000, 100000, 25000, 30000, 150000, 300000], bobs: [10000, 25000, 10000, 15000, 40000, 100000] }[b] || [20000, 50000, 15000, 20000, 60000, 150000];
@@ -359,7 +372,7 @@
         grp('vg-a', 'rp', val[0], { minSpend: val[4], codes: codes(k(val[0]), 40, 9, 18) }),
         grp('vg-b', 'rp', val[1], { minSpend: val[5], codes: codes(k(val[1]), 20, 3, 18) })] },
       { id: 'vp-kantor', seed: 1, name: 'Kerja sama kantor', desc: 'Satu kode bersama untuk karyawan kantor di sekitar outlet.', start: t - 60 * DAY, end: t + 120 * DAY, active: true, archived: false, created: t - 62 * DAY, groups: [
-        grp('vg-k', 'pct', 10, { maxDisc: val[1] / 2, use: 'multi', usesPerCode: 200, perMember: 4, codes: [{ c: pre + '-KANTOR10', used: 37, at: t - 2 * DAY, outlet: outs[0] }] })] },
+        grp('vg-k', 'pct', 10, { maxDisc: val[1] / 2, use: 'multi', usesPerCode: 200, perMember: 4, days: [1, 2, 3, 4, 5], hours: { from: '11:00', to: '14:00' }, codes: [{ c: pre + '-KANTOR10', used: 37, at: t - 2 * DAY, outlet: outs[0] }] })] },
       { id: 'vp-lebaran', seed: 1, name: 'Promo Lebaran 2026', desc: 'Program musiman yang sudah selesai.', start: t - 260 * DAY, end: t - 230 * DAY, active: true, archived: false, created: t - 265 * DAY, groups: [
         grp('vg-l', 'rp', val[2], { minSpend: val[4], codes: codes('LBR', 15, 6, 28).map(function (c) { if (c.used) c.at -= 230 * DAY; return c; }) })] },
       { id: 'vp-kol', seed: 1, name: 'Kolaborasi kreator', desc: 'Kode untuk kreator konten. Belum dibagikan.', start: t + 5 * DAY, end: t + 65 * DAY, active: false, archived: false, created: t - 3 * DAY, groups: [
@@ -396,6 +409,10 @@
     if (cats.length) parts.push(T('{n} kategori', { n: cats.length })); if (prods.length) parts.push(T('{n} produk', { n: prods.length }));
     return parts.join(', ') || T('Semua produk');
   }
+  /* 29 Nov 2026 (iSeller voucher groups): valid days of the week and an optional hour window, e.g. quiet-hour vouchers */
+  var DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  function hm(v) { v = String(v || ''); return P.lang() === 'en' ? v : v.replace(':', '.'); }
+  function daysText(d) { d = Array.isArray(d) ? d.slice().sort() : [0, 1, 2, 3, 4, 5, 6]; if (d.length === 7) return T('Semua hari'); if (d.join() === '1,2,3,4,5') return T('Senin sampai Jumat'); if (d.join() === '0,6') return T('Akhir pekan'); return d.map(function (i) { return T(DAYS[i]); }).join(', '); }
   function gConds(g) {
     var out = [['receipt', g.minSpend ? T('Min. belanja {rp}', { rp: P.rp(g.minSpend) }) : T('Tanpa minimal belanja')]];
     if (g.type === 'pct') out.push(['discount', g.maxDisc ? T('Maks. potongan {rp}', { rp: P.rp(g.maxDisc) }) : T('Tanpa batas potongan')]);
@@ -405,6 +422,8 @@
     out.push(['user', g.perMember ? T('{n}× per member', { n: g.perMember }) : T('Tanpa batas per member')]);
     out.push(['ticket', g.use === 'multi' ? T('Berulang, {n}× per kode', { n: P.num(cap(g)) }) : T('Sekali pakai per kode')]);
     out.push(['gauge', g.limit ? T('Batas total {n} pemakaian', { n: P.num(g.limit) }) : T('Tanpa batas total')]);
+    out.push(['calendar-event', daysText(g.days)]);
+    out.push(['clock', g.hours ? T('Jam {a} sampai {b}', { a: hm(g.hours.from), b: hm(g.hours.to) }) : T('Sepanjang hari')]);
     out.push(['stack-2', g.stack ? T('Bisa digabung promo lain') : T('Tidak bisa digabung promo lain')]);
     return out;
   }
@@ -646,6 +665,7 @@
     var isNew = !g0, gs = g0 ? clone(g0) : grp(P.uid('vg-'), 'rp', 50000, {}), outs = outlets(), cats = P.BRAND.cats, menu = P.MENU, used = g0 ? gUses(g0) : 0;
     if (gs.outlets === 'all') gs.outlets = []; if (gs.items === 'all') gs.items = { cats: [], prods: [] };
     gs.oAll = !gs.outlets.length; gs.iAll = !gs.items.cats.length && !gs.items.prods.length; gs.addN = isNew ? 50 : 0;
+    gs.days = Array.isArray(gs.days) ? gs.days.slice() : [0, 1, 2, 3, 4, 5, 6]; gs.hrsOn = !!gs.hours; gs.hFrom = gs.hours ? gs.hours.from : '14:00'; gs.hTo = gs.hours ? gs.hours.to : '17:00';
     function body() {
       var pct = gs.type === 'pct';
       return '<div class="stack" style="--gap:16px">' +
@@ -661,6 +681,10 @@
         (gs.oAll ? '' : '<div class="pg-checklist">' + outs.map(function (o) { return chk('data-go="' + o.id + '"', gs.outlets.indexOf(o.id) >= 0, esc(o.name) + (o.active ? '' : ' <span class="t-small muted">· ' + T('nonaktif') + '</span>')); }).join('') + '</div>') + '<span class="field-error" id="ggoE" hidden></span></div>' +
         '<div class="field"><span class="field-label">' + T('Produk atau kategori') + '</span>' + chk('data-gf="iAll"', gs.iAll, T('Semua produk')) +
         (gs.iAll ? '' : '<div class="pg-checklist pg-prods">' + cats.map(function (c) { var on = gs.items.cats.indexOf(c[0]) >= 0; return '<div class="pg-cat">' + chk('data-gc="' + c[0] + '"', on, '<b>' + esc(T.text(c[1])) + '</b> <span class="t-small sec">· ' + T('seluruh kategori') + '</span>') + (on ? '' : '<div class="pg-cat-items">' + menu.filter(function (m) { return m.cat === c[0]; }).map(function (m) { return chk('data-gp="' + m.id + '"', gs.items.prods.indexOf(m.id) >= 0, esc(T.text(m.name))); }).join('') + '</div>') + '</div>'; }).join('') + '</div>') + '<span class="field-error" id="ggiE" hidden></span></div>' +
+        '<div class="field"><span class="field-label">' + T('Hari berlaku') + '</span><div class="pg-days">' + DAYS.map(function (d, i) { return chk('data-gd="' + i + '"', gs.days.indexOf(i) >= 0, T(d)); }).join('') + '</div><span class="field-error" id="ggdE" hidden></span></div>' +
+        '<div class="field"><span class="field-label">' + T('Jam berlaku') + '</span><div class="row wrap" style="--gap:12px">' + segTabs('ggHrs', [['all', T('Sepanjang hari')], ['set', T('Jam tertentu')]], gs.hrsOn ? 'set' : 'all') +
+          (gs.hrsOn ? '<span class="row" style="--gap:8px">' + inH('data-gf="hFrom" type="time" step="900" aria-label="' + esc(T.text('Jam mulai')) + '"', gs.hFrom, '', '', 'pg-w120') + '<span class="sec">' + T('sampai') + '</span>' + inH('data-gf="hTo" type="time" step="900" aria-label="' + esc(T.text('Jam selesai')) + '"', gs.hTo, '', '', 'pg-w120') + '</span>' : '') + '</div>' +
+          '<span class="field-hint">' + T('Contoh: voucher jam sepi, Selasa jam 14.00 sampai 17.00.') + '</span><span class="field-error" id="gghE" hidden></span></div>' +
         '<div class="pg-md-sec"><span class="t-strong">' + T('Pemakaian') + '</span></div>' +
         '<div class="grid cols-2" style="--gap:12px">' + fld(T('Batas per member'), inH('data-gf="perMember" type="number" min="0" step="1" inputmode="numeric"', gs.perMember || '', '', T('kali')), { hint: T('Kosongkan bila tanpa batas') }) +
         fld(T('Batas total pemakaian'), inH('data-gf="limit" type="number" min="0" step="1" inputmode="numeric"', gs.limit || '', '', T('kali')), { hint: T('Untuk semua kode di grup ini') }) + '</div>' +
@@ -680,11 +704,13 @@
       if (d.gf === 'type') { gs.type = t.value; gs.value = t.value === 'pct' ? 10 : 50000; redraw(); }
       else if (d.gf === 'oAll') { gs.oAll = t.checked; redraw(); }
       else if (d.gf === 'iAll') { gs.iAll = t.checked; redraw(); }
+      else if (d.gd != null) { var di = +d.gd, dk = gs.days.indexOf(di); if (t.checked && dk < 0) gs.days.push(di); if (!t.checked && dk >= 0) gs.days.splice(dk, 1); }
       else if (d.go) { var i = gs.outlets.indexOf(d.go); if (t.checked && i < 0) gs.outlets.push(d.go); if (!t.checked && i >= 0) gs.outlets.splice(i, 1); }
       else if (d.gc) { var j = gs.items.cats.indexOf(d.gc); if (t.checked && j < 0) gs.items.cats.push(d.gc); if (!t.checked && j >= 0) gs.items.cats.splice(j, 1); if (t.checked) gs.items.prods = gs.items.prods.filter(function (id) { var m = menu.filter(function (x) { return x.id === id; })[0]; return !m || m.cat !== d.gc; }); redraw(); }
       else if (d.gp) { var k2 = gs.items.prods.indexOf(d.gp); if (t.checked && k2 < 0) gs.items.prods.push(d.gp); if (!t.checked && k2 >= 0) gs.items.prods.splice(k2, 1); }
     });
     md.el.addEventListener('click', function (e) {
+      var hb = e.target.closest('[data-act="ggHrs"]'); if (hb) { e.stopPropagation(); gs.hrsOn = hb.dataset.v === 'set'; redraw(); return; }
       var b = e.target.closest('[data-act="ggUse"]'); if (b) { e.stopPropagation(); gs.use = b.dataset.v; if (gs.use === 'multi' && gs.usesPerCode < 2) gs.usesPerCode = 100; redraw(); return; }
       var tb = e.target.closest('[data-act="ggTgl"]'); if (tb) { e.stopPropagation(); gs[tb.dataset.k] = !gs[tb.dataset.k]; tb.classList.toggle('is-on', gs[tb.dataset.k]); tb.setAttribute('aria-checked', String(gs[tb.dataset.k])); }
     }, true);
@@ -693,13 +719,15 @@
         var ok = true, pct = gs.type === 'pct', v = +gs.value || 0;
         var bad = v <= 0 || (pct && v > 100); showErr(md, 'ggvE', bad ? (pct ? T('Isi 1 sampai 100.') : T('Isi nilai potongan.')) : ''); if (bad) ok = false;
         var noO = !gs.oAll && !gs.outlets.length; showErr(md, 'ggoE', noO ? T('Pilih minimal satu outlet.') : ''); if (noO) ok = false;
+        var noD = !gs.days.length; showErr(md, 'ggdE', noD ? T('Pilih minimal satu hari.') : ''); if (noD) ok = false;
+        var badH = gs.hrsOn && !(gs.hFrom && gs.hTo && gs.hFrom < gs.hTo); showErr(md, 'gghE', badH ? T('Jam selesai harus setelah jam mulai.') : ''); if (badH) ok = false;
         var noI = !gs.iAll && !gs.items.cats.length && !gs.items.prods.length; showErr(md, 'ggiE', noI ? T('Pilih minimal satu kategori atau produk.') : ''); if (noI) ok = false;
         if (!ok) { var e1 = md.el.querySelector('.field-error:not([hidden])'); if (e1) e1.scrollIntoView({ block: 'center' }); return; }
         var g = g0 || { id: gs.id, codes: [] };
         g.name = String(gs.name || '').trim(); g.type = gs.type; g.value = v; g.maxDisc = pct ? Math.max(0, +gs.maxDisc || 0) : 0; g.minSpend = Math.max(0, +gs.minSpend || 0);
         g.outlets = gs.oAll ? 'all' : gs.outlets.slice(); g.items = gs.iAll ? 'all' : { cats: gs.items.cats.slice(), prods: gs.items.prods.slice() };
         g.perMember = Math.max(0, Math.round(+gs.perMember || 0)); g.limit = Math.max(0, Math.round(+gs.limit || 0)); g.use = gs.use; g.usesPerCode = gs.use === 'multi' ? Math.max(2, Math.round(+gs.usesPerCode || 100)) : 1;
-        g.stack = !!gs.stack; g.active = !!gs.active;
+        g.stack = !!gs.stack; g.active = !!gs.active; g.days = gs.days.slice().sort(); g.hours = gs.hrsOn ? { from: gs.hFrom, to: gs.hTo } : null;
         var made = 0;
         if (isNew) { p.groups.push(g); var n = Math.min(500, Math.max(0, Math.round(+gs.addN || 0))); if (n) made = genCodes(g, n, codeTag(g)); vf.gid = g.id; }
         audit(isNew ? 'Menambah grup {g} di {m}' : 'Mengubah grup {g} di {m}', { g: g.name || gValue(g), m: p.seed ? T(p.name) : p.name }); P.save(); md.close(); rerender();
@@ -788,7 +816,10 @@
         row(T('Poin didapat'), T('Dikali pengali tier.'), num('earnPer', R.earnPer, T('1 poin per Rp'), T('belanja'))) +
         row(T('Batas per transaksi'), '', num('capSale', R.capSale, '', T('poin'))) +
         row(T('Batas harian per member'), T('Mencegah satu nomor dipakai banyak orang.'), num('capDay', R.capDay, '', T('poin'))) +
-        row(T('Masa berlaku poin'), T('Pengingat lewat WhatsApp 14 hari sebelum hangus.'), seg('expiry', String(R.expiry), [['6', '6 bulan'], ['12', '12 bulan'], ['24', '24 bulan']])) +
+        /* 29 Nov 2026 (iSeller loyalty settings): expiry from the day a point is earned, or on one fixed date; reminder channel, email first */
+        row(T('Masa berlaku poin'), T('Hitung sejak poin didapat, atau hangus bersama di satu tanggal.'), '<div class="stack" style="--gap:8px">' + seg('expMode', R.expMode || 'rolling', [['rolling', 'Sejak poin didapat'], ['date', 'Tanggal tetap']]) +
+          ((R.expMode || 'rolling') === 'date' ? '<span class="input input-sm pg-w160"><input type="date" data-rdate="expDate" value="' + esc(R.expDate || '2026-12-31') + '" aria-label="' + esc(T.text('Tanggal poin hangus')) + '"></span>' : seg('expiry', String(R.expiry), [['6', '6 bulan'], ['12', '12 bulan'], ['24', '24 bulan']])) + '</div>') +
+        row(T('Pengingat poin hangus'), T('Dikirim 14 hari sebelumnya, lewat saluran yang diizinkan member.'), seg('expCh', R.expCh || 'email', [['email', 'Email'], ['wa', 'WhatsApp'], ['both', 'Email dan WhatsApp']])) +
         row(T('Kartu stempel'), T('1 cup = 1 stempel.'), num('stampGoal', R.stampGoal, '', T('stempel = cup kecil gratis'))) +
         row(T('Hadiah ulang tahun'), T('Voucher di bulan ulang tahun.'), num('bday', R.bday, 'Rp', '')) + '</div>') +
         '<div class="stack" style="--gap:16px">' + npanel(T('Bayar pakai poin'), 'coins', '<div class="radio-cards" style="grid-template-columns:minmax(0,1fr)">' +
@@ -800,6 +831,7 @@
   };
   AFTER.tier = function () {
     var R = tierDraft();
+    app.querySelectorAll('[data-rdate]').forEach(function (i) { i.onchange = function () { if (i.value) R[i.dataset.rdate] = i.value; rerender(); }; });
     app.querySelectorAll('[data-rule]').forEach(function (i) { i.onchange = function () { var k = i.dataset.rule, v = +i.value; if (k === 'preview') R.preview = v; else { R[k] = Math.max(k === 'earnPer' || k === 'pointValue' ? 1 : 0, v); if (k === 'earnPer') tierSort(R); } rerender(); }; });
   };
   ACT.rule = function (el) {

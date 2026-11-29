@@ -177,3 +177,28 @@ Object.assign(window.EN, {
   'Semua sesi berakhir, termasuk di browser ini. Untuk masuk lagi, minta link masuk baru lewat email.': 'Every session ends, including this browser. To sign in again, ask for a new sign-in link by email.',
   'Profil saya: {n}': 'My profile: {n}'
 });
+
+/* 29 Nov 2026: voucher group valid days and hours */
+Object.assign(window.EN, {
+  'Min': 'Sun', 'Sen': 'Mon', 'Sel': 'Tue', 'Rab': 'Wed', 'Kam': 'Thu', 'Jum': 'Fri', 'Sab': 'Sat',
+  'Semua hari': 'Every day', 'Senin sampai Jumat': 'Monday to Friday', 'Akhir pekan': 'Weekends',
+  'Jam {a} sampai {b}': '{a} to {b}', 'Sepanjang hari': 'All day',
+  'Hari berlaku': 'Valid days', 'Jam berlaku': 'Valid hours', 'Jam tertentu': 'Set hours', 'Jam mulai': 'Start time', 'Jam selesai': 'End time', 'sampai': 'to',
+  'Contoh: voucher jam sepi, Selasa jam 14.00 sampai 17.00.': 'Example: a quiet-hour voucher, Tuesday 2:00 to 5:00 pm.',
+  'Pilih minimal satu hari.': 'Choose at least one day.', 'Jam selesai harus setelah jam mulai.': 'The end time must be after the start time.'
+});
+
+/* 29 Nov 2026: customer groups and points expiry options */
+Object.assign(window.EN, {
+  'Jadikan grup pelanggan': 'Make it a customer group',
+  'Grup tampil sebagai tag pelanggan di POS yang terhubung, dan bisa dipakai untuk campaign.': 'The group shows as a customer tag in the connected POS, and can be used for campaigns.',
+  'Segmen sendiri dan grup pelanggan. Semua dihitung ulang setiap malam.': 'Your own segments and customer groups. All are recounted every night.',
+  'Segmen otomatis': 'Automatic segments', 'Segera hadir': 'Coming soon', 'Contoh dari aktivitas member di data demo': 'Examples from member activity in the demo data',
+  'Dari tier': 'From a tier', 'Dari segmen': 'From a segment', 'Grup pelanggan': 'Customer groups', 'Tampil sebagai tag pelanggan di POS': 'Shown as a customer tag in the POS',
+  'Grup': 'Group', 'Asal': 'Source', 'Tag di POS': 'POS tag',
+  'Tier selalu jadi grup. Centang Jadikan grup pelanggan di segmen sendiri untuk menambah grup lain.': 'Every tier is a group. Tick Make it a customer group on one of your segments to add more groups.',
+  'Hitung sejak poin didapat, atau hangus bersama di satu tanggal.': 'Count from the day a point is earned, or let all points expire on one date.',
+  'Sejak poin didapat': 'From the day earned', 'Tanggal tetap': 'Fixed date', 'Tanggal poin hangus': 'Points expiry date',
+  'Pengingat poin hangus': 'Points expiry reminder', 'Dikirim 14 hari sebelumnya, lewat saluran yang diizinkan member.': 'Sent 14 days before, through a channel the member allowed.',
+  'Email dan WhatsApp': 'Email and WhatsApp'
+});
