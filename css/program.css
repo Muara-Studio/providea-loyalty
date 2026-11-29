@@ -146,7 +146,6 @@
   .map-pin .ic { fill: var(--bg-surface); }
   .map-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 10px; border-radius: var(--radius-pill); background: var(--bg-surface); border: 1px solid var(--border-default); pointer-events: none; white-space: nowrap; }
   .pg-w-out { display: block; max-width: 240px; }
-  .pg-pin { letter-spacing: 0.2em; font-weight: 600; }
   .pg-perm th { white-space: nowrap; }
   .pg-perm td:first-child { min-width: 180px; }
   .pg-role-sum { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border-default); }

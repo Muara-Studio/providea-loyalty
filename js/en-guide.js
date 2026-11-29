@@ -171,10 +171,10 @@ Object.assign(window.EN, {
   'Cari member di kasir Providea': 'Find a member in the Providea cashier'
 });
 
-/* 28 Nov 2026: owner tour lines for the program module (voucher program, staff with cashier PIN) */
+/* 28 Nov 2026: owner tour lines for the program module (voucher program, staff) */
 Object.assign(window.EN, {
   'Buat program voucher': 'Create a voucher programme',
   'Buat program voucher, misalnya Voucher Opening, dengan grup nilai dan kodenya.': 'Create a voucher programme, for example an Opening voucher, with value groups and their codes.',
   'Tambah staf': 'Add staff',
-  'Tambah staf dengan peran, outlet, dan PIN kasir. Link masuk dikirim lewat email.': 'Add staff with a role, an outlet and a cashier PIN. The sign-in link is sent by email.'
+  'Tambah staf dengan peran dan outlet. Link masuk dikirim lewat email.': 'Add staff with a role and outlets. The sign-in link is sent by email.'
 });

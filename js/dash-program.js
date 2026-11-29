@@ -2,11 +2,11 @@
    C Segmen: preset segments plus own segments with a rule builder (AND/OR groups, live estimate).
    D Voucher: program → voucher groups → codes (generate or import), conditions, delete only while unused.
    E Tier dan poin: 2 to 8 tiers per brand with threshold, period, multiplier, benefits, retention and grace.
-   H Outlet dan staf: outlet form (outlets are disabled, never deleted), staff with roles and a 4-digit cashier PIN,
+   H Outlet dan staf: outlet form (outlets are disabled, never deleted), staff with roles (sign-in by email link only),
      and the user profile (#/profil, opened from the user block at the bottom of the sidebar).
    Loaded after js/dashboard.js: replaces PLDash.PAGES.segmen/voucher/tier/outlet and adds PLDash.PAGES.profil.
    State in PL.S: segs[brand], vprog[brand], outlets2[brand], staff2[brand], profile, segsGone; tiers stay in PL.S.R[brand].
-   Outlet, PIN and voucher rules follow the structure of common POS back offices (v7 brief, parts D and H). */
+   Outlet and voucher rules follow the structure of common POS back offices (v7 brief, parts D and H). */
 (function () {
   'use strict';
   var P = window.PL, D = window.PLDash;
@@ -958,14 +958,13 @@
       R('cashier', 'Kasir', '', ['member']), R('marketing', 'Marketing', 'outline', ['view', 'voucher', 'campaign']), R('viewer', 'Viewer', 'outline', ['view'])];
   }
   function roles() { return perBrand('roles', rSeed); }
-  var PIN_ROLES = { owner: 1, manager: 1, cashier: 1 };
   function roleRec(k) { var l = roles(); return by(l, k) || by(l, 'cashier') || l[0]; }
   function roleName(r) { return r.base ? T.text(r.name) : r.name; }
   /* [id, label, tag kind]: the label is already in the active language; escape it where it is shown */
   function roleOf(k) { var r = roleRec(k); return [r.id, roleName(r), r.kind || 'outline']; }
   function sSeed(b) {
     var t = Date.now(), O = function (i) { return 'o-' + b + '-' + i; };
-    function S(id, name, role, outs, last, pinD, o) { var s = { id: id, name: name, email: slug(name).replace('-', '.') + '@example.com', phone: '0813' + String(77000000 + name.length * 1231 + id.length * 97).slice(0, 8), role: role, outlets: outs, pinAt: pinD ? t - pinD * DAY : 0, active: true, last: last ? t - last : 0 }; for (var k in o) s[k] = o[k]; return s; }
+    function S(id, name, role, outs, last, pinD, o) { var s = { id: id, name: name, email: slug(name).replace('-', '.') + '@example.com', phone: '0813' + String(77000000 + name.length * 1231 + id.length * 97).slice(0, 8), role: role, outlets: outs, active: true, last: last ? t - last : 0 }; for (var k in o) s[k] = o[k]; return s; }
     var owner = S('s-owner', 'Sinta Wirawan', 'owner', 'all', 10 * MIN, 40);
     if (b === 'mendaya') return [owner, S('s-fajar', 'Fajar Nugroho', 'manager', [O(0), O(1)], 3 * HOUR, 30), S('s-rangga', 'Rangga Putra', 'manager', [O(2), O(3), O(4), O(5)], 5 * HOUR, 28), S('s-ayu', 'Ayu Kartika', 'cashier', [O(0)], 4 * MIN, 20), S('s-lia', 'Lia Safitri', 'cashier', [O(1)], 26 * HOUR, 19), S('s-bima', 'Bima Santika', 'cashier', [O(2)], 2 * HOUR, 12), S('s-nadia', 'Nadia Halim', 'marketing', 'all', 2 * DAY, 0), S('s-hana', 'Hana Pertiwi', 'viewer', 'all', 6 * DAY, 0), S('s-yoga', 'Yoga Prasetya', 'cashier', [O(4)], 40 * DAY, 60, { active: false })];
     if (b === 'bobs') return [owner, S('s-fajar', 'Fajar Nugroho', 'manager', [O(0), O(1), O(2)], 3 * HOUR, 30), S('s-rangga', 'Rangga Putra', 'manager', [O(3), O(4), O(5)], 5 * HOUR, 28), S('s-ayu', 'Ayu Kartika', 'cashier', [O(0)], 4 * MIN, 20), S('s-lia', 'Lia Safitri', 'cashier', [O(1)], 26 * HOUR, 19), S('s-bima', 'Bima Santika', 'cashier', [O(2)], 2 * HOUR, 12), S('s-nadia', 'Nadia Halim', 'marketing', 'all', 2 * DAY, 0), S('s-hana', 'Hana Pertiwi', 'viewer', 'all', 0, 0)];
@@ -997,14 +996,13 @@
       var s = sView(s0), r0 = roleOf(s.role);
       return '<tr class="is-clickable' + (s.active ? '' : ' is-off') + '" data-act="psEdit" data-id="' + s.id + '"><td><span class="m-cell"><span class="avatar avatar-neutral" style="width:32px;height:32px;font-size:12px">' + (s.id === 's-owner' && photo ? '<img src="' + photo + '" alt="">' : esc(P.initials(s.name))) + '</span><span class="m-cell-text"><span class="t-strong ellip">' + esc(s.name) + '</span><span class="t-small sec ellip">' + esc(s.email) + '</span>' + (s.active ? '' : '<span class="pg-only-m">' + tag('outline', T('Nonaktif')) + '</span>') + '</span></span></td>' +
         '<td>' + tag(r0[2], esc(r0[1])) + '</td><td class="hide-m"><span class="ellip pg-w-out" title="' + esc(sOutlets(s)) + '">' + esc(sOutlets(s)) + '</span></td>' +
-        '<td class="hide-m">' + (PIN_ROLES[s.role] ? (s.pinAt ? '<span class="pg-pin num" aria-label="' + esc(T.text('PIN diatur')) + '">••••</span>' : '<span class="muted">' + T('Belum diatur') + '</span>') : '') + '</td>' +
         '<td class="hide-m nowrap">' + (s.last ? P.ago(s.last) : '<span class="muted">' + T('Undangan terkirim') + '</span>') + '</td><td class="hide-m">' + (s.active ? tag('success', T('Aktif')) : tag('outline', T('Nonaktif'))) + '</td></tr>';
     }).join('');
     return pageHead(T('Outlet dan staf'), T('Outlet tidak bisa dihapus, hanya dinonaktifkan. Semua perubahan tercatat di log audit.'), btn(T('Tambah staf'), 'user-plus', 'data-act="invite"') + btn(T('Tambah outlet'), 'plus', 'data-act="addOutlet"', 'primary')) +
       '<div class="dash-2e eq-row">' + mainPanel + integ + '</div>' +
       '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('building-store', 16) + T('Semua outlet') + '<span class="npanel-count num">' + list.length + '</span></span><span class="npanel-action t-small sec pg-hide-m">' + T('{a} aktif · satu kartu member untuk semua outlet', { a: live }) + '</span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-outs"><thead><tr><th>' + T('Outlet') + '</th><th class="hide-m">' + T('Kota') + '</th><th class="hide-m">' + T('Telepon') + '</th><th class="al-right hide-m">' + T('Pajak') + '</th><th class="al-right hide-m">' + T('Staf') + '</th><th>' + T('Status') + '</th><th class="al-right"><span class="sr-only">' + T('Buka') + '</span></th></tr></thead><tbody>' + oRows + '</tbody></table></div>' +
       (many ? '<div class="pg-more">' + btn(oAll ? T('Tampilkan 6 outlet') : T('Tampilkan semua {n} outlet', { n: list.length }), oAll ? 'chevron-up' : 'chevron-down', 'data-act="oAll"', 'ghost') + '</div>' : '') + '</div></div>' +
-      '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('users', 16) + T('Staf') + '<span class="npanel-count num">' + st.length + '</span></span><span class="npanel-action t-small sec pg-hide-m">' + T('PIN kasir dipakai untuk ganti pengguna di aplikasi kasir') + '</span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-staff"><thead><tr><th>' + T('Nama') + '</th><th>' + T('Peran') + '</th><th class="hide-m">' + T('Outlet') + '</th><th class="hide-m">' + T('PIN kasir') + '</th><th class="hide-m">' + T('Terakhir masuk') + '</th><th class="hide-m">' + T('Status') + '</th></tr></thead><tbody>' + sRows + '</tbody></table></div></div></div>' +
+      '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('users', 16) + T('Staf') + '<span class="npanel-count num">' + st.length + '</span></span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-staff"><thead><tr><th>' + T('Nama') + '</th><th>' + T('Peran') + '</th><th class="hide-m">' + T('Outlet') + '</th><th class="hide-m">' + T('Terakhir masuk') + '</th><th class="hide-m">' + T('Status') + '</th></tr></thead><tbody>' + sRows + '</tbody></table></div></div></div>' +
       '<div class="dash-2 mt-16">' + rolesPanel(st) +
         npanel(T('Log audit'), 'list-details', '<div class="timeline">' + P.S.audit.slice(0, 8).map(function (a) { return '<div class="tl-item tl-signed"><span class="tl-mark"></span><span class="tl-main"><span class="tl-title" style="font-weight:400">' + esc(T.text(a.what, av(a.v))) + '</span><span class="tl-sub">' + esc(a.who) + ' · ' + P.ago(a.at) + '</span></span></div>'; }).join('') + '</div>') + '</div>';
   };
@@ -1154,7 +1152,7 @@
     P.save(); oD = null; location.hash = '#/outlet'; P.toast(ex ? T('Outlet disimpan') : T('Outlet ditambahkan'));
   };
 
-  /* staff: add (invite) or edit, with a role summary and the cashier PIN */
+  /* staff: add (invite) or edit, with a role summary. Staff sign in by email link only (29 Nov 2026: cashier PIN removed). */
   ACT.invite = function () { staffModal(null); };
   ACT.psEdit = function (el) { var s = by(staff(), el.dataset.id); if (s) staffModal(s); };
   function roleSummary(role) {
@@ -1163,23 +1161,20 @@
   }
   function staffModal(s0) {
     var isNew = !s0, outs = outlets(), isOwner = s0 && s0.id === 's-owner';
-    var ss = s0 ? clone(sView(s0)) : { id: P.uid('s-'), name: '', email: '', phone: '', role: 'cashier', outlets: [(outs.filter(function (o) { return o.main; })[0] || outs[0]).id], pinAt: 0, active: true, last: 0 };
+    var ss = s0 ? clone(sView(s0)) : { id: P.uid('s-'), name: '', email: '', phone: '', role: 'cashier', outlets: [(outs.filter(function (o) { return o.main; })[0] || outs[0]).id], active: true, last: 0 };
     if (ss.outlets === 'all') { ss.oAll = true; ss.outlets = []; } else ss.oAll = false;
     function body() {
-      var pinRole = !!PIN_ROLES[ss.role];
       return '<div class="stack" style="--gap:14px"><div class="grid cols-2" style="--gap:12px">' + fld(T('Nama'), inH('data-sf="name" maxlength="40" autocomplete="off"', ss.name), { req: 1, err: 'snE', cls: 'of-full' }) +
         fld(T('Email'), inH('data-sf="email" type="email" maxlength="60" autocomplete="off"', ss.email), { req: 1, err: 'seE', hint: isNew ? T('Link masuk dikirim ke email ini.') : '' }) + fld(T('Telepon'), inH('data-sf="phone" inputmode="tel" maxlength="16" autocomplete="off"', ss.phone)) + '</div>' +
         fld(T('Peran'), selH('data-sf="role"' + (isOwner ? ' disabled' : ''), roles().filter(function (r) { return isOwner || r.id !== 'owner'; }).map(function (r) { return [r.id, roleName(r)]; }), ss.role), { hint: isOwner ? T('Peran pemilik hanya bisa dipindah oleh admin Providea.') : '' }) + roleSummary(ss.role) +
         '<div class="field"><span class="field-label">' + T('Outlet') + '</span>' + (ss.role === 'owner' ? '<span class="t-small sec">' + T('Pemilik selalu punya akses ke semua outlet.') + '</span>' :
           chk('data-sf="oAll"', ss.oAll, T('Semua outlet, termasuk outlet baru')) + (ss.oAll ? '' : '<div class="pg-checklist">' + outs.map(function (o) { return chk('data-so="' + o.id + '"', ss.outlets.indexOf(o.id) >= 0, esc(o.name) + (o.active ? '' : ' <span class="t-small muted">· ' + T('nonaktif') + '</span>'), !o.active && ss.outlets.indexOf(o.id) < 0); }).join('') + '</div>')) + '<span class="field-error" id="soE" hidden></span></div>' +
-        (pinRole ? '<div class="field"><span class="field-label">' + T('PIN kasir') + '</span>' + (isNew ? inH('data-sf="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="new-password" placeholder="' + esc(T.text('4 angka')) + '" aria-label="' + esc(T.text('PIN kasir')) + '"', '', '', '', 'pg-w160') + '<span class="field-hint">' + T('Untuk ganti pengguna di aplikasi kasir. Kosongkan bila staf mengatur PIN sendiri saat pertama masuk.') + '</span><span class="field-error" id="spE" hidden></span>'
-          : '<div class="row wrap" style="--gap:12px">' + (ss.pinAt ? '<span class="pg-pin num">••••</span><span class="t-small sec">' + T('Diatur {d}', { d: P.fdate(ss.pinAt) }) + '</span>' : '<span class="t-small sec">' + T('Belum diatur') + '</span>') + '<button type="button" class="btn btn-secondary btn-sm" data-act="psPin" data-id="' + ss.id + '">' + ic('key', 16) + '<span class="btn-label">' + T(ss.pinAt ? 'Atur ulang PIN' : 'Atur PIN') + '</span></button></div>') + '</div>' : '') +
         (isNew ? '' : '<div class="pg-trow-box">' + trow(T('Aktif'), isOwner ? T('Akun pemilik tidak bisa dinonaktifkan.') : T('Staf nonaktif tidak bisa masuk. Riwayatnya tetap tersimpan.'), tgl(ss.active, 'data-act="ssTgl"' + (isOwner ? ' disabled' : ''), T('Aktif'))) + '</div>') + '</div>';
     }
     var foot = '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="ssGo">' + (isNew ? ic('mail', 18) + '<span class="btn-label">' + T('Kirim undangan') + '</span>' : T('Simpan')) + '</button>';
     var md = P.modal({ title: isNew ? T('Tambah staf') : T('Ubah staf {n}', { n: ss.name }), desc: isNew ? T('Staf menerima link masuk lewat email. Tanpa kata sandi.') : esc(roleOf(ss.role)[1]) + (ss.last ? ' · ' + T('terakhir masuk {a}', { a: P.ago(ss.last) }) : ''), width: 560, body: body(), foot: foot });
     function redraw() { var sc = md.body.scrollTop; md.set(body(), foot); md.body.scrollTop = sc; wire(); }
-    md.el.addEventListener('input', function (e) { var k = e.target.dataset.sf; if (k && e.target.type !== 'checkbox' && e.target.tagName !== 'SELECT') { ss[k] = k === 'pin' ? e.target.value.replace(/\D/g, '').slice(0, 4) : e.target.value; if (k === 'pin') e.target.value = ss.pin; } });
+    md.el.addEventListener('input', function (e) { var k = e.target.dataset.sf; if (k && e.target.type !== 'checkbox' && e.target.tagName !== 'SELECT') { ss[k] = e.target.value; } });
     md.el.addEventListener('change', function (e) {
       var t = e.target, d = t.dataset;
       if (d.sf === 'role') { ss.role = t.value; redraw(); }
@@ -1188,7 +1183,6 @@
     });
     md.el.addEventListener('click', function (e) {
       var tb = e.target.closest('[data-act="ssTgl"]'); if (tb) { e.stopPropagation(); if (tb.disabled) return; ss.active = !ss.active; tb.classList.toggle('is-on', ss.active); tb.setAttribute('aria-checked', String(ss.active)); return; }
-      var pb = e.target.closest('[data-act="psPin"]'); if (pb) { e.stopPropagation(); md.close(); pinModal(s0); }
     }, true);
     function wire() {
       md.el.querySelector('#ssGo').onclick = function () {
@@ -1197,13 +1191,10 @@
         var dup = list.filter(function (x) { return x.id !== ss.id && String(sView(x).email).toLowerCase() === em.toLowerCase(); })[0];
         showErr(md, 'seE', !okEmail(em) ? T('Format email belum benar.') : dup ? T('Email ini sudah dipakai staf lain.') : ''); if (!okEmail(em) || dup) ok = false;
         var noO = ss.role !== 'owner' && !ss.oAll && !ss.outlets.length; showErr(md, 'soE', noO ? T('Pilih minimal satu outlet.') : ''); if (noO) ok = false;
-        var pin = ss.pin || '', badPin = isNew && pin && (!/^\d{4}$/.test(pin) || weakPin(pin));
-        if (isNew) showErr(md, 'spE', badPin ? (/^\d{4}$/.test(pin) ? T('PIN terlalu mudah ditebak. Hindari angka berurutan atau angka yang sama.') : T('PIN harus 4 angka.')) : ''); if (badPin) ok = false;
         if (!ok) return;
-        var rec = isNew ? { id: ss.id, last: 0, pinAt: 0 } : s0;
+        var rec = isNew ? { id: ss.id, last: 0 } : s0;
         if (isOwner) { var pf = profile(); pf.name = nm; pf.email = em; pf.phone = String(ss.phone || '').trim(); }
         rec.name = nm; rec.email = em; rec.phone = String(ss.phone || '').trim(); rec.role = ss.role; rec.outlets = ss.role === 'owner' || ss.oAll ? 'all' : ss.outlets.slice(); rec.active = isOwner ? true : ss.active !== false;
-        if (isNew && pin) rec.pinAt = Date.now();
         if (isNew) { rec.active = true; list.push(rec); audit('Mengundang {m} sebagai staf', { m: nm }); }
         else { var was = s0.active; audit(was && !rec.active ? 'Menonaktifkan staf {m}' : !was && rec.active ? 'Mengaktifkan staf {m}' : 'Mengubah data staf {m}', { m: nm }); }
         P.save(); md.close(); rerender(); P.toast(isNew ? T('Undangan terkirim ke {e}', { e: em }) : T('Data staf disimpan'), isNew ? 'mail' : 'circle-check');
@@ -1211,22 +1202,6 @@
     }
     wire();
   }
-  function weakPin(p) { return /^(\d)\1{3}$/.test(p) || '0123456789'.indexOf(p) >= 0 || '9876543210'.indexOf(p) >= 0; }
-  function pinModal(s, after) {
-    var v = sView(s);
-    var md = P.modal({ title: T(s.pinAt ? 'Atur ulang PIN kasir' : 'Atur PIN kasir'), desc: T('PIN 4 angka untuk {n}. Dipakai saat ganti pengguna di aplikasi kasir.', { n: esc(v.name) }), width: 420,
-      body: '<div class="stack" style="--gap:14px"><div class="grid cols-2" style="--gap:12px">' + fld(T('PIN baru'), inH('id="pn1" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="new-password" autofocus', '')) + fld(T('Ulangi PIN'), inH('id="pn2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="new-password"', '')) + '</div>' +
-        '<span class="field-error" id="pnE" hidden></span><div class="info-note">' + ic('lock', 16) + '<span>' + T('PIN lama langsung tidak berlaku. PIN tidak pernah ditampilkan lagi, juga tidak untuk pemilik.') + '</span></div></div>',
-      foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="pnGo">' + ic('key', 18) + '<span class="btn-label">' + T('Simpan PIN') + '</span></button>' });
-    md.el.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, '').slice(0, 4); showErr(md, 'pnE', ''); }); });
-    md.el.querySelector('#pnGo').onclick = function () {
-      var a = md.el.querySelector('#pn1').value, b = md.el.querySelector('#pn2').value;
-      var err = !/^\d{4}$/.test(a) ? T('PIN harus 4 angka.') : weakPin(a) ? T('PIN terlalu mudah ditebak. Hindari angka berurutan atau angka yang sama.') : a !== b ? T('PIN tidak sama. Ketik ulang.') : '';
-      showErr(md, 'pnE', err); if (err) return;
-      s.pinAt = Date.now(); audit('Mengatur ulang PIN kasir {m}', { m: v.name }); P.save(); md.close(); rerender(); P.toast(T('PIN kasir diperbarui'), 'key'); if (after) after();
-    };
-  }
-  ACT.psPin = function (el) { var s = by(staff(), el.dataset.id); if (s) pinModal(s); };
 
   /* ── user profile (#/profil) ── */
   var photo = null;
@@ -1242,9 +1217,9 @@
   }
   function avatarBig(name, s) { return '<span class="avatar avatar-brand pf-avatar" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.36) + 'px">' + (photo ? '<img src="' + photo + '" alt="' + esc(T.text('Foto profil')) + '">' : esc(P.initials(name || 'S'))) + '</span>'; }
   PAGES.profil = function () {
-    var pf = profile(), me = by(staff(), 's-owner') || { pinAt: 0 }, sess = readSession(), st = sessTime(sess), last = st || Date.now() - 10 * MIN, outs = outlets(), main = outs.filter(function (o) { return o.main; })[0] || outs[0];
+    var pf = profile(), sess = readSession(), st = sessTime(sess), last = st || Date.now() - 10 * MIN, outs = outlets(), main = outs.filter(function (o) { return o.main; })[0] || outs[0];
     var mobile = /iPhone|iPad|Android/.test(navigator.userAgent);
-    var sessions = [[mobile ? 'device-mobile' : 'device-desktop', uaName(), T('Perangkat ini') + ' · ' + T('aktif sekarang'), tag('success', T('Sesi ini'))], ['device-mobile', T('{b} di {o}', { b: 'Safari', o: 'iOS' }), 'Jakarta · ' + P.ago(Date.now() - 2 * HOUR), ''], ['device-tablet', T('Tablet kasir {o}', { o: main ? main.name : '' }), T('{b} di {o}', { b: 'Chrome', o: 'Android' }) + ' · ' + P.ago(Date.now() - 26 * HOUR), '']];
+    var sessions = [[mobile ? 'device-mobile' : 'device-desktop', uaName(), T('Perangkat ini') + ' · ' + T('aktif sekarang'), tag('success', T('Sesi ini'))], ['device-mobile', T('{b} di {o}', { b: 'Safari', o: 'iOS' }), 'Jakarta · ' + P.ago(Date.now() - 2 * HOUR), ''], ['device-desktop', T('{b} di {o}', { b: 'Chrome', o: 'Windows' }), 'Bandung' + ' · ' + P.ago(Date.now() - 26 * HOUR), '']];
     var data = '<div class="pf-photo-row">' + avatarBig(pf.name, 72) + '<div class="stack" style="--gap:8px"><div class="row wrap" style="--gap:8px"><label class="btn btn-secondary btn-sm" for="pfFile">' + ic('photo', 16) + '<span class="btn-label">' + T('Ganti foto') + '</span></label><input type="file" id="pfFile" class="sr-only" accept="image/png,image/jpeg,image/webp">' + (photo ? btn(T('Hapus foto'), 'trash', 'data-act="pfNoPhoto"', 'ghost btn-sm') : '') + '</div><span class="t-small sec">' + T('Pratinjau di browser ini saja. Foto tidak diunggah di demo.') + '</span></div></div>' +
       '<div class="grid cols-2 mt-16" style="--gap:14px">' + fld(T('Nama'), inH('id="pfName" maxlength="40" autocomplete="name"', pf.name), { req: 1, err: 'pfNameE', cls: 'of-full' }) + fld(T('Email'), inH('id="pfEmail" type="email" maxlength="60" autocomplete="email"', pf.email), { req: 1, err: 'pfEmailE', hint: T('Link masuk dikirim ke email ini.') }) + fld(T('Telepon'), inH('id="pfPhone" inputmode="tel" maxlength="16" autocomplete="tel"', pf.phone)) + '</div>' +
       '<div class="lv-list mt-16"><div class="lv-row"><span class="lv-label">' + T('Peran') + '</span><span class="lv-value">' + tag('brand', T('Pemilik')) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Outlet') + '</span><span class="lv-value">' + T('Semua outlet ({n})', { n: outs.length }) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Brand') + '</span><span class="lv-value">' + esc(P.BRAND.name) + '</span></div></div>' +
@@ -1252,7 +1227,7 @@
     var sec = '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Cara masuk') + '<span class="lv-hint">' + T('Berlaku 30 menit, sekali pakai') + '</span></span><span class="lv-value">' + T('Link masuk lewat email') + '</span></div>' +
       '<div class="lv-row"><span class="lv-label">' + T('Terakhir masuk') + '</span><span class="lv-value num">' + P.fdate(last) + ' · ' + P.ftime(last) + '</span></div>' +
       (sess && sess.email ? '<div class="lv-row"><span class="lv-label">' + T('Masuk sebagai') + '</span><span class="lv-value pg-lv-text" title="' + esc(sess.email) + '">' + esc(sess.email) + '</span></div>' : '') +
-      '<div class="lv-row"><span class="lv-label">' + T('PIN kasir') + '<span class="lv-hint">' + (me.pinAt ? T('Diatur {d}', { d: P.fdate(me.pinAt) }) : T('Belum diatur')) + '</span></span><span class="lv-value"><button type="button" class="btn btn-secondary btn-sm" data-act="psPin" data-id="s-owner">' + ic('key', 16) + '<span class="btn-label">' + T(me.pinAt ? 'Atur ulang PIN' : 'Atur PIN') + '</span></button></span></div></div>';
+      '</div>';
     var sl = '<div class="pf-sessions">' + sessions.map(function (x) { return '<div class="pf-sess"><span class="int-ic">' + ic(x[0], 18) + '</span><span class="stack grow" style="--gap:2px;min-width:0"><span class="t-strong ellip">' + esc(x[1]) + '</span><span class="t-small sec ellip">' + esc(x[2]) + '</span></span>' + x[3] + '</div>'; }).join('') + '</div>' +
       '<p class="t-small muted mt-8">' + T('Dua sesi lain adalah contoh.') + '</p><div class="row wrap mt-16">' + btn(T('Keluar dari semua perangkat'), 'logout', 'data-act="pfOutAll"', 'danger') + '</div>';
     return pageHead(T('Profil saya'), T('Akun untuk masuk ke dashboard {b}.', { b: esc(P.BRAND.name) })) +
