@@ -1509,3 +1509,34 @@
   @media (min-width: 768px) and (max-width: 1199px) { .mdata.mdata-mem .mh-item.is-src { grid-column: span 2; } }
   @media (max-width: 767px) { .mdata.mdata-mem .mh-item.is-src { grid-column: 1 / -1; order: 5; } }
 }
+/* member profile header (29 Nov 2026, Thomas): the buttons sit on the name row, centred on it, from tablet up;
+   a long name shortens with an ellipsis instead of pushing the buttons onto their own line */
+@layer screens {
+  @media (min-width: 768px) {
+    .page-head.mh { flex-wrap: nowrap; align-items: center; }
+    .page-head.mh .page-head-text { flex: 1 1 0; }
+    .page-head.mh .page-head-actions { flex-wrap: nowrap; }
+    .page-head.mh .page-head-actions .btn { white-space: nowrap; }
+  }
+}
+@layer screens {
+  /* one line for avatar, name and tags: the name shortens first, so the buttons centre on that line */
+  @media (min-width: 768px) {
+    .page-head.mh .mh-name { flex-wrap: nowrap; }
+    .page-head.mh .mh-name > .avatar, .page-head.mh .mh-name > .tag { flex-shrink: 0; }
+    .page-head.mh .mh-title { flex: 0 1 auto; }
+  }
+  /* phone: the two actions are an equal pair under the name */
+  @media (max-width: 767px) {
+    .page-head.mh .page-head-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .page-head.mh .page-head-actions .btn { width: 100%; justify-content: center; min-width: 0; }
+    .page-head.mh .page-head-actions .btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+}
+@layer screens {
+  /* tablet: the phone link is an icon button (label kept for screen readers, tooltip on hover) so the name keeps its room */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .page-head.mh .mh-phone { padding-left: 10px; padding-right: 10px; }
+    .page-head.mh .mh-phone .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+}

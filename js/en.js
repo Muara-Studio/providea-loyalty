@@ -813,3 +813,4 @@ Object.assign(window.EN, {
 
 /* 29 Nov 2026: member profile membership card */
 Object.assign(window.EN, { 'Keanggotaan': 'Membership' });
+Object.assign(window.EN, { 'Lihat di HP': 'Member phone' });
