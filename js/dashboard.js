@@ -177,7 +177,7 @@
     var audits = P.S.audit.filter(function (a) { return JSON.stringify(a.v || {}).indexOf(m.name) >= 0; });
     function gi(label, val, cls) { return '<div class="mh-item' + (cls ? ' ' + cls : '') + '"><dt>' + T(label) + '</dt><dd>' + val + '</dd></div>'; }
     var head = '<a class="back-link" href="#/member">' + ic('chevron-left', 16) + T('Member') + '</a>' +
-      '<header class="page-head mh"><div class="page-head-text"><h1 class="t-h1 mh-name">' + P.avatar(m, 44) + '<span class="mh-title" title="' + esc(m.name) + '">' + esc(m.name) + '</span>' + P.segTag(P.segOf(m)) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + '</h1>' +
+      '<header class="page-head mh"><div class="page-head-text"><h1 class="t-h1 mh-name"><span class="mh-title" title="' + esc(m.name) + '">' + esc(m.name) + '</span>' + P.segTag(P.segOf(m)) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + '</h1>' +
       '</div>' +
       '<div class="page-head-actions">' + btn(T('Ubah tier'), 'crown', 'data-act="tierOv" data-id="' + m.id + '"') + '<a class="btn btn-ghost mh-phone" href="anggota.html#/home" title="' + esc(T.text('Lihat di HP member')) + '">' + ic('device-mobile', 18) + '<span class="btn-label"><span class="only-desktop">' + T('Lihat di HP member') + '</span><span class="only-mobile">' + T('Lihat di HP') + '</span></span></a></div></header>';
     /* 29 Nov 2026 (Thomas): phone, member no., join date, tier and source sit in a card like Data pelanggan */
