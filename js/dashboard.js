@@ -676,7 +676,7 @@
   ACT.waTest = function () { P.toast(T('Pesan tes terkirim ke WhatsApp pemilik (demo)'), 'brand-whatsapp'); };
 
   /* ── Outlets & staff ── */
-  var POS_OPT = ['POS yang sudah dipakai', 'Aplikasi kasir Providea (browser)', 'Belum ada POS'];
+  var POS_OPT = ['POS yang sudah dipakai', 'Belum ada POS'];
   var PERMS = [['Lihat ringkasan dan laporan', 1, 1, 0], ['Cari member dan tambah penjualan', 1, 1, 1], ['Pakai voucher dan bayar pakai poin', 1, 1, 1], ['Batalkan penjualan', 1, 1, 1], ['Ubah tier manual, dengan alasan', 1, 1, 0], ['Ubah aturan dan voucher', 1, 0, 0], ['Kirim kampanye', 1, 0, 0], ['Ekspor data member', 1, 0, 0], ['Kelola staf dan outlet', 1, 0, 0]];
   /* outlets of the active brand: Kamtono's list lives in the demo state; the sample brands start from their outlet names */
   function outlets() {
@@ -700,9 +700,9 @@
   PAGES.outlet = function () {
     var list = outlets(), many = list.length > 2;
     /* older saves kept a POS product name or an option that no longer exists: map it to a neutral option */
-    list.forEach(function (o) { if (POS_OPT.indexOf(o.pos) < 0) o.pos = /kasir|cashier/i.test(o.pos || '') ? POS_OPT[1] : POS_OPT[0]; });
+    list.forEach(function (o) { if (POS_OPT.indexOf(o.pos) < 0) o.pos = POS_OPT[0]; });
     var yes = '<span class="ic-yes">' + ic('check', 18) + '</span>', no = '<span class="ic-no">' + ic('minus', 18) + '</span>';
-    var posRow = P.BRAND.pos === 'kasir' ? ['device-tablet', T('Aplikasi kasir Providea (browser)'), T('Aktif di {n} outlet', { n: list.filter(function (o) { return o.live; }).length }), 'success'] : ['cash-register', T('POS (integrasi fleksibel)'), T('Terhubung · sinkron {a}', { a: P.ago(Date.now() - 2 * P.MIN) }), 'success'];
+    var posRow = ['cash-register', T('POS (integrasi fleksibel)'), T('Terhubung · sinkron {a}', { a: P.ago(Date.now() - 2 * P.MIN) }), 'success'];
     return pageHead(T('Outlet dan staf'), T('Peran per outlet. Semua perubahan tercatat di log audit.'), btn(T('Undang staf'), 'user-plus', 'data-act="invite"') + btn(T('Tambah outlet'), 'plus', 'data-act="addOutlet"', 'primary')) +
       '<div class="dash-2e eq-row">' + (many ? [list[0]] : list).map(function (o) {
         return outletPanel(o);

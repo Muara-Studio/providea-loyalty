@@ -49,7 +49,7 @@
     },
     mendaya: {
       id: 'mendaya', name: 'Mendaya Ramen', cat: 'Ramen', outlet: 'Kelapa Gading', domain: 'mendaya.providea.id', prefix: 'MDY', pdir: 'mendaya',
-      icon: 'img/brands/mendaya/icon.webp', meta: 'Ramen · 6 outlet', wmScale: 0.62, goal: 8, rewardValue: 62000, pos: 'kasir',
+      icon: 'img/brands/mendaya/icon.webp', meta: 'Ramen · 6 outlet', wmScale: 0.62, goal: 8, rewardValue: 62000, pos: 'pos',
       outlets: ['Kelapa Gading', 'Menteng', 'Kemang Raya', 'Tebet', 'BSD', 'Gading Serpong'],
       tiers: [
         { id: 'silver', name: 'Kohai', min: 0, mult: 1, look: 'silver', mean: 'Kohai: adik kelas, pelanggan baru' },
@@ -730,7 +730,7 @@
   var VIEW = '';
   /* site pages (landing, case pages, demo sign-in): a product-site menu instead of the view switcher */
   var NAV = [
-    { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'device-tablet', 'Kasir dan POS', 'Terhubung dengan POS, atau Kasir Providea sebagai add-on'], ['dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
+    { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'cash-register', 'Integrasi POS', 'POS yang sudah dipakai, terhubung ke kartu member'], ['dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
     { t: 'Cara kerja', href: 'index.html#cara-kerja' },
     { t: 'Manfaat', href: 'index.html#manfaat' },
     { t: 'Kisah pelanggan', items: [['kisah.html?k=kamtono', 'ice-cream-2', 'Kamtono', 'Froyo · outlet pertama'], ['kisah.html?k=mendaya', 'bowl-chopsticks', 'Mendaya Ramen', 'Ramen · 6 outlet'], ['kisah.html?k=bobs', 'cup', 'Bobs', 'Boba milk tea · 18 outlet']] },
@@ -769,7 +769,7 @@
     var col = function (h, links) { return '<div class="sfoot-col"><h3>' + T(h) + '</h3>' + links.map(function (l) { return '<a href="' + l[1] + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '>' + (l[3] ? ic(l[3], 16) : '') + T(l[0]) + '</a>'; }).join('') + '</div>'; };
     return '<footer class="sfoot"><div class="sfoot-grid"><div class="sfoot-brand"><a class="logo" href="index.html"><span class="logo-mark">' + mark(22) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
       '<p>' + T('Kartu member, poin, dan voucher tanpa aplikasi untuk merek dengan 1 sampai 20 outlet.') + '</p></div>' +
-      col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Kasir dan POS', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
+      col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Integrasi POS', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
       col('Kisah pelanggan', [['Kamtono', 'kisah.html?k=kamtono'], ['Mendaya Ramen', 'kisah.html?k=mendaya'], ['Bobs', 'kisah.html?k=bobs']]) +
       col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com.au', false, 'mail'], ['Coba demo', 'masuk.html#demo']]) +
       '</div><div class="sfoot-bottom"><span>© 2026 Providea</span><span>' + T('Providea Loyalty · demo produk. Merek, orang, dan angka di demo ini fiktif. Gambar kafe adalah ilustrasi.') + '</span></div></footer>';
@@ -778,7 +778,7 @@
     var el = document.getElementById('demobar'); if (!el) return;
     if (VIEW === 'hub' || VIEW === 'site') { siteBar(el); return; }
     el.classList.remove('is-site');
-    var tabs = [['anggota.html', 'device-mobile', 'HP member', 'member'], ['kasir.html', 'device-tablet', 'Kasir', 'kasir'], ['dashboard.html', 'layout-dashboard', 'Dashboard', 'dash']];
+    var tabs = [['anggota.html', 'device-mobile', 'HP member', 'member'], ['kasir.html', 'device-tablet', 'Kasir POS', 'kasir'], ['dashboard.html', 'layout-dashboard', 'Dashboard', 'dash']];
     el.innerHTML = '<a class="logo" href="./" aria-label="Providea Loyalty">' + '<span class="logo-mark">' + mark(24) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
       '<nav class="tabs-segmented tabs-sm demo-switch" aria-label="' + T('Pilih tampilan') + '">' + tabs.map(function (t) {
         return '<a class="tab' + (VIEW === t[3] ? ' is-active' : '') + '" href="' + t[0] + '"' + (VIEW === t[3] ? ' aria-current="page"' : '') + ' title="' + T(t[2]) + '">' + ic(t[1], 16) + '<span>' + T(t[2]) + '</span></a>';

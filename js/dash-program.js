@@ -875,7 +875,7 @@
   }
 
   /* ══════════ H. Outlet dan staf + profil ══════════ */
-  var POS_OPT = ['POS yang sudah dipakai', 'Aplikasi kasir Providea (browser)', 'Belum ada POS'];
+  var POS_OPT = ['POS yang sudah dipakai', 'Belum ada POS'];
   var PROVS = ['DKI Jakarta', 'Banten', 'Jawa Barat', 'Jawa Tengah', 'D.I. Yogyakarta', 'Jawa Timur', 'Bali', 'Sumatera Utara', 'Sulawesi Selatan'];
   var RECEIPTS = [['member', 'Dengan QR member'], ['std', 'Standar'], ['logo', 'Dengan logo'], ['short', 'Ringkas']];
   /* sample addresses (fictional street numbers) and map points per outlet name */
@@ -908,12 +908,12 @@
     var x = P.brandInfo(b), t = Date.now(), list = x.outlets.map(function (n, i) {
       var g = GEO[n] || ['', 'Jakarta Pusat', 'DKI Jakarta', '', -6.1754, 106.8272];
       return { id: 'o-' + b + '-' + i, name: n, addr: g[0], apt: '', phone: '021-' + (4500 + (i * 137) % 5000) + '-' + (1200 + (i * 71) % 8000), country: 'Indonesia', prov: g[2], city: g[1], zip: g[3], lat: g[4], lng: g[5],
-        tax: 10, receipt: 'member', main: n === x.outlet, active: true, contact: { name: '', email: slug(n) + '@' + b + '.example', web: x.domain, social: '@' + b + '.' + slug(n).replace(/-/g, '') }, opened: t - (b === 'kamtono' ? 138 : 182 - i * 9) * DAY, pos: x.pos === 'kasir' ? POS_OPT[1] : POS_OPT[0], tablets: 1 };
+        tax: 10, receipt: 'member', main: n === x.outlet, active: true, contact: { name: '', email: slug(n) + '@' + b + '.example', web: x.domain, social: '@' + b + '.' + slug(n).replace(/-/g, '') }, opened: t - (b === 'kamtono' ? 138 : 182 - i * 9) * DAY, pos: POS_OPT[0], tablets: 1 };
     });
     list[0].contact.name = 'Fajar Nugroho';
     /* outlets added in the older outlet page stay (Kamtono's list in S.outlets, the other brands' in S.outletsBy) */
     var old = b === 'kamtono' ? P.S.outlets : P.S.outletsBy && P.S.outletsBy[b];
-    (old || []).forEach(function (o) { if (!list.some(function (l) { return l.name === o.name; })) list.push({ id: o.id || P.uid('o'), name: o.name, addr: o.addr && o.addr !== 'Alamat contoh' ? o.addr : '', apt: '', phone: '', country: 'Indonesia', prov: 'DKI Jakarta', city: '', zip: '', lat: null, lng: null, tax: 10, receipt: 'member', main: false, active: o.live !== false, contact: { name: '', email: '', web: '', social: '' }, opened: o.opened || t, pos: o.pos || POS_OPT[0], tablets: o.live ? 1 : 0 }); });
+    (old || []).forEach(function (o) { if (!list.some(function (l) { return l.name === o.name; })) list.push({ id: o.id || P.uid('o'), name: o.name, addr: o.addr && o.addr !== 'Alamat contoh' ? o.addr : '', apt: '', phone: '', country: 'Indonesia', prov: 'DKI Jakarta', city: '', zip: '', lat: null, lng: null, tax: 10, receipt: 'member', main: false, active: o.live !== false, contact: { name: '', email: '', web: '', social: '' }, opened: o.opened || t, pos: POS_OPT.indexOf(o.pos) >= 0 ? o.pos : POS_OPT[0], tablets: o.live ? 1 : 0 }); });
     return list;
   }
   var ROLES5 = [['owner', 'Pemilik', 'brand'], ['manager', 'Manajer', 'info'], ['cashier', 'Kasir', ''], ['marketing', 'Marketing', 'outline'], ['viewer', 'Viewer', 'outline']];
@@ -941,7 +941,7 @@
     oD = null;
     var list = outlets(), st = staff(), main = list.filter(function (o) { return o.main; })[0] || list[0], many = list.length > 6, shown = oAll || !many ? list : list.slice(0, 6), live = list.filter(function (o) { return o.active; }).length;
     var yes = '<span class="ic-yes" role="img" aria-label="' + esc(T.text('Ya')) + '">' + ic('check', 18) + '</span>', no = '<span class="ic-no" role="img" aria-label="' + esc(T.text('Tidak')) + '">' + ic('minus', 18) + '</span>';
-    var posRow = P.BRAND.pos === 'kasir' ? ['device-tablet', T('Aplikasi kasir Providea (browser)'), T('Aktif di {n} outlet', { n: live }), 'success'] : ['cash-register', T('POS (integrasi fleksibel)'), T('Terhubung · sinkron {a}', { a: P.ago(Date.now() - 2 * P.MIN) }), 'success'];
+    var posRow = ['cash-register', T('POS (integrasi fleksibel)'), T('Terhubung · sinkron {a}', { a: P.ago(Date.now() - 2 * P.MIN) }), 'success'];
     var mainPanel = npanel(T('Outlet utama'), 'building-store', '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Nama') + '</span><span class="lv-value t-strong">' + esc(main.name) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Alamat') + '</span><span class="lv-value pg-lv-wrap" title="' + esc([main.addr, main.city].filter(Boolean).join(', ')) + '">' + (main.addr ? esc([main.addr, main.city].filter(Boolean).join(', ')) : '<span class="muted">' + T('Belum diisi') + '</span>') + '</span></div>' +
       '<div class="lv-row"><span class="lv-label">' + T('Telepon') + '</span><span class="lv-value num">' + (main.phone ? esc(main.phone) : '<span class="muted">' + T('Belum diisi') + '</span>') + '</span></div><div class="lv-row"><span class="lv-label">' + T('Status') + '</span><span class="lv-value">' + oStatus(main) + '</span></div>' +
       '<div class="lv-row"><span class="lv-label">' + T('POS') + '</span><span class="lv-value">' + esc(T.text(main.pos)) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Dibuka') + '</span><span class="lv-value">' + P.fdate(main.opened) + '</span></div></div>' +
@@ -1169,7 +1169,7 @@
       '<div class="lv-row"><span class="lv-label">' + T('PIN kasir') + '<span class="lv-hint">' + (me.pinAt ? T('Diatur {d}', { d: P.fdate(me.pinAt) }) : T('Belum diatur')) + '</span></span><span class="lv-value"><button type="button" class="btn btn-secondary btn-sm" data-act="psPin" data-id="s-owner">' + ic('key', 16) + '<span class="btn-label">' + T(me.pinAt ? 'Atur ulang PIN' : 'Atur PIN') + '</span></button></span></div></div>';
     var sl = '<div class="pf-sessions">' + sessions.map(function (x) { return '<div class="pf-sess"><span class="int-ic">' + ic(x[0], 18) + '</span><span class="stack grow" style="--gap:2px;min-width:0"><span class="t-strong ellip">' + esc(x[1]) + '</span><span class="t-small sec ellip">' + esc(x[2]) + '</span></span>' + x[3] + '</div>'; }).join('') + '</div>' +
       '<p class="t-small muted mt-8">' + T('Dua sesi lain adalah contoh.') + '</p><div class="row wrap mt-16">' + btn(T('Keluar dari semua perangkat'), 'logout', 'data-act="pfOutAll"', 'danger') + '</div>';
-    return pageHead(T('Profil saya'), T('Akun untuk masuk ke dashboard dan aplikasi kasir {b}.', { b: esc(P.BRAND.name) })) +
+    return pageHead(T('Profil saya'), T('Akun untuk masuk ke dashboard {b}.', { b: esc(P.BRAND.name) })) +
       '<div class="dash-2 pf-layout">' + npanel(T('Data diri'), 'user', data) + '<div class="stack" style="--gap:16px">' + npanel(T('Masuk dan keamanan'), 'shield-lock', sec) + npanel(T('Sesi aktif'), 'device-desktop', sl, null, '', sessions.length) + '</div></div>';
   };
   AFTER.profil = function () {

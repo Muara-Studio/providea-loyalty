@@ -740,3 +740,34 @@ Object.assign(window.EN, {
   'Kasir dan POS': 'Till and POS',
   'Terhubung dengan POS, atau Kasir Providea sebagai add-on': 'Connected to your POS, or Kasir Providea as an add-on'
 });
+
+/* 29 Nov 2026: no Providea cashier app. The POS page shows the outlet's own POS, connected (deck review). */
+Object.assign(window.EN, {
+  'Integrasi POS': 'POS integration',
+  'POS yang sudah dipakai, terhubung ke kartu member': 'Your existing POS, connected to the member card',
+  'Kasir POS': 'POS till',
+  'Terhubung': 'Connected',
+  'Pesanan di POS': 'Order in the POS',
+  'Pesanan selesai, poin masuk': 'Order completed, points added',
+  'POS {b} di Outlet Cempaka, terhubung ke Providea Loyalty. Tampilan POS ini ilustrasi. Brand, orang, dan angka fiktif. Data demo tersimpan di browser ini dan ikut muncul di HP member dan dashboard.': '{b} POS at the Cempaka outlet, connected to Providea Loyalty. This POS screen is an illustration. Brands, people and numbers are fictional. Demo data stays in this browser and also shows on the member phone and the dashboard.',
+  'Setiap tombol memutar satu kejadian di POS yang sudah dipakai outlet.': 'Each button plays one event in the POS the outlet already uses.',
+  'POS tetap dipakai': 'The POS stays',
+  'Outlet tetap memakai POS-nya sendiri. Providea Loyalty terhubung ke POS itu, jadi kasir tidak belajar alat baru.': 'The outlet keeps its own POS. Providea Loyalty connects to it, so cashiers learn no new tool.',
+  'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag grup pelanggan.': 'The cashier finds or adds the customer in the POS by phone number or email. The tier shows as a customer group tag.',
+  'Voucher dicek saat bayar. Kode yang sudah dipakai ditolak.': 'Vouchers are checked at payment. A code that was already used is refused.',
+  'Poin jadi potongan harga di POS. Saldo poin langsung berkurang.': 'Points become a discount in the POS. The points balance goes down at once.',
+  'Pesanan selesai': 'Order completed',
+  'Poin dan stempel masuk saat pesanan selesai. Pesanan batal tidak masuk.': 'Points and stamps are added when the order is completed. Cancelled orders are not counted.',
+  'Kasir tetap memakai POS brand. Pesanan yang selesai masuk ke kartu member, dan tier tampil sebagai tag pelanggan.': 'Cashiers keep the brand’s POS. Completed orders reach the member card, and the tier shows as a customer tag.',
+  'Bisa. Kasir tetap memakai POS yang sudah ada, dan member, poin, serta voucher terhubung lewat integrasi. Providea Loyalty tidak mengganti POS.': 'Yes. Cashiers keep the POS they already use, and members, points and vouchers connect through the integration. Providea Loyalty does not replace the POS.',
+  'Penjualan tetap tercatat di POS. Poin dikirim ke kartu member saat internet kembali.': 'Sales are still recorded in the POS. Points reach the member card when the internet is back.',
+  'Pesanan yang selesai masuk otomatis lewat integrasi. Kasir tidak belajar alat baru.': 'Completed orders come in automatically through the integration. Cashiers learn no new tool.',
+  'POS di tablet, contoh': 'POS on a tablet, example',
+  'Contoh koneksi POS ada di brand Bobs. Ganti brand untuk melihatnya.': 'The POS connection example is on the Bobs brand. Switch brands to see it.',
+  'Akun untuk masuk ke dashboard {b}.': 'The account you use to sign in to the {b} dashboard.',
+  'POS outlet': 'outlet POS',
+  'Buka POS': 'Open the POS',
+  'POS outlet yang terhubung, di Outlet Cempaka.': 'The connected outlet POS at the Cempaka outlet.',
+  'POS Kamtono di tablet: pesanan dengan member Rina, poin dan stempel yang didapat': 'Kamtono POS on a tablet: an order with member Rina, and the points and stamps earned',
+  'POS Mendaya Ramen di tablet: pop-up check-in Rina dari QR meja': 'Mendaya Ramen POS on a tablet: Rina’s check-in pop-up from the table QR'
+});

@@ -162,25 +162,17 @@
       ]
     },
     kasir: {
-      role: 'kasir', name: 'Kasir',
-      extra: function () { return document.querySelector('.k-app') && !document.querySelector('.k-member') ? 4 : 0; },
+      role: 'kasir', name: 'Kasir POS',
       prepare: function () {
         if (document.querySelector('.checkin-pop') && P.ACT.closeCi) P.ACT.closeCi();
-        if (document.querySelector('.k-app') && !document.querySelector('.k-member') && P.ACT.pick) P.ACT.pick({ dataset: { id: 'm-rina' } });
       },
       steps: [
-        { id: 'kasir-alur', sel: '.kv-steps', title: 'Alur demo kasir', text: 'Setiap tombol memutar satu kejadian. Pertama alur di POS yang sudah dipakai, lalu kasir Providea sebagai add-on.' },
-        { id: 'kasir-mode-pos', sel: '.k-mode', hover: '.k-mode .tab', dot: 1, title: 'POS adalah kasir utama', text: 'Outlet tetap memakai POS-nya sendiri. Providea Loyalty terhubung dengan POS yang sudah dipakai (integrasi fleksibel). Kasir Providea hanya add-on untuk outlet tanpa POS terhubung.' },
-        { id: 'kasir-pos-member', sel: '.pos-member', hover: '[data-act=posFind]', dot: 1, title: 'Pelanggan di POS', text: 'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag pelanggan.' },
-        { id: 'kasir-pos-bayar', sel: '[data-act=posPay]', hover: 1, title: 'Bayar di POS', text: 'Voucher dicek saat bayar. Setelah dibayar, poin dan stempel masuk otomatis ke kartu member.' },
-        { id: 'kasir-cari', sel: '.k-left-top .input', dot: 1, title: 'Cari member di kasir Providea', text: 'Ketik nomor HP, email, atau nomor member. Hasilnya muncul saat mengetik.' },
-        { id: 'kasir-pindai', sel: '.k-left-top [data-act=scan]', hover: '[data-act=scan]', title: 'Pindai QR member', text: 'Kamera tablet memindai QR di HP member. Nama, tier, dan voucher langsung tampil.' },
-        { id: 'kasir-wa', sel: '.k-left-top [data-act=join]', hover: '[data-act=join]', dot: 1, title: 'Member baru lewat WhatsApp', text: 'Tablet menampilkan QR Daftar via WhatsApp untuk dipindai pelanggan. Kasir juga bisa mengirim undangan WhatsApp ke nomor pelanggan, dengan persetujuannya.' },
-        { id: 'kasir-member', sel: '.k-member', dot: 1, dotIn: 1, title: 'Panel member', text: 'Poin, stempel, belanja 12 bulan, dan voucher aktif terlihat sebelum transaksi.' },
-        { id: 'kasir-penjualan', sel: '.k-act[data-act=sale]', hover: 1, dot: 1, title: 'Tambah penjualan', text: 'Masukkan total belanja. Poin dan stempel dihitung otomatis sesuai tier member.' },
-        { id: 'kasir-voucher', sel: '.k-act[data-act=voucher]', hover: 1, title: 'Pakai voucher', text: 'Pindai QR voucher atau ketik kodenya. Voucher yang sudah dipakai tidak bisa dipakai lagi.' },
-        { id: 'kasir-bayar-poin', sel: '.k-act[data-act=points]', hover: 1, title: 'Bayar pakai poin', text: 'Member membayar sebagian dengan poin. 1 poin = Rp500, dan saldo poin langsung berkurang.' },
-        { id: 'kasir-addon', sel: '.k-path.tag-info', title: 'Kasir Providea: add-on', text: 'Untuk outlet tanpa POS terhubung, kasir memakai kasir Providea di browser. Harga per outlet dibahas di penawaran.' }
+        { id: 'kasir-alur', sel: '.kv-steps', title: 'Alur demo', text: 'Setiap tombol memutar satu kejadian di POS yang sudah dipakai outlet.' },
+        { id: 'kasir-pos', sel: '.k-path', dot: 1, title: 'POS tetap dipakai', text: 'Outlet tetap memakai POS-nya sendiri. Providea Loyalty terhubung ke POS itu, jadi kasir tidak belajar alat baru.' },
+        { id: 'kasir-pos-member', sel: '.pos-member', hover: '[data-act=posFind]', dot: 1, title: 'Pelanggan di POS', text: 'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag grup pelanggan.' },
+        { id: 'kasir-pos-voucher', sel: '[data-act=posVoucher]', hover: 1, title: 'Voucher member', text: 'Voucher dicek saat bayar. Kode yang sudah dipakai ditolak.' },
+        { id: 'kasir-pos-poin', sel: '[data-act=posPts]', hover: 1, title: 'Bayar pakai poin', text: 'Poin jadi potongan harga di POS. Saldo poin langsung berkurang.' },
+        { id: 'kasir-pos-bayar', sel: '[data-act=posPay]', hover: 1, title: 'Pesanan selesai', text: 'Poin dan stempel masuk saat pesanan selesai. Pesanan batal tidak masuk.' }
       ]
     },
     dash: {

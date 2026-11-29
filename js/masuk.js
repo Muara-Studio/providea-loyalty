@@ -21,7 +21,7 @@
   var ROLES = [
     { page: 'dashboard.html', goto: 'dashboard pemilik', href: 'dashboard.html?tur=1', icon: 'layout-dashboard', name: 'Pemilik merek', open: 'Buka dashboard', desc: 'Laporan, member, dan program loyalitas.',
       tries: ['Lihat ringkasan angka contoh', 'Ubah syarat tier dan nilai poin', 'Susun kampanye WhatsApp dan lihat biayanya sebelum kirim'] },
-    { page: 'kasir.html', goto: 'aplikasi kasir', href: 'kasir.html?tur=1', icon: 'device-tablet', name: 'Kasir', open: 'Buka kasir', desc: 'Tablet kasir di Outlet Cempaka.',
+    { page: 'kasir.html', goto: 'POS outlet', href: 'kasir.html?tur=1', icon: 'device-tablet', name: 'Kasir POS', open: 'Buka POS', desc: 'POS outlet yang terhubung, di Outlet Cempaka.',
       tries: ['Cari Rina, lalu tambah penjualan', 'Pakai voucher atau bayar pakai poin', 'Lihat alur yang sama di POS'] },
     { page: 'anggota.html', goto: 'halaman member di HP', href: 'anggota.html?tur=1#/scan', icon: 'device-mobile', name: 'Pelanggan', open: 'Buka HP member', desc: 'Halaman member di HP, tanpa unduh aplikasi.',
       tries: ['Pindai QR dan daftar pakai nomor HP', 'Masukkan kode dari WhatsApp', 'Lihat kartu, poin, dan stempel'] }

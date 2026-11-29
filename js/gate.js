@@ -274,7 +274,7 @@
   if (session() || gateOff()) return;
 
   var PAGE = { member: 'anggota.html', kasir: 'kasir.html', dash: 'dashboard.html' }[VIEW];
-  var VNAME = { member: ['device-mobile', 'Kartu member di HP'], kasir: ['device-tablet', 'Aplikasi kasir'], dash: ['layout-dashboard', 'Dashboard pemilik'] }[VIEW];
+  var VNAME = { member: ['device-mobile', 'Kartu member di HP'], kasir: ['device-tablet', 'Kasir POS'], dash: ['layout-dashboard', 'Dashboard pemilik'] }[VIEW];
   var root = document.createElement('div');
   root.className = 'plg'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'plgT');
   var gf = null;

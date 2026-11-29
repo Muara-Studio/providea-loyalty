@@ -237,3 +237,10 @@ Object.assign(window.EN, {
   'Bekerja dengan iSeller.': 'Works with iSeller.', 'Transaksi dari POS masuk otomatis ke poin member.': 'Sales from the POS turn into member points automatically.', 'Tahap pilot': 'Pilot stage',
   'Bahas model ini dengan kami.': 'Talk this model through with us.', 'Kirim pertanyaan atau catatan ke {mail}. Kami balas lewat email.': 'Send questions or notes to {mail}. We reply by email.'
 });
+
+/* 29 Nov 2026: Kasir Providea removed (deck review: Providea does not sell a POS) */
+Object.assign(window.EN, {
+  'Modul tambahan: analitik, otomasi, lintas merek, dan API.': 'Extra modules: analytics, automation, cross-brand, and API.',
+  'Rp199.000 sampai Rp299.000': 'Rp199.000 to Rp299.000',
+  'Integrasi POS pertama': 'The first POS integration'
+});

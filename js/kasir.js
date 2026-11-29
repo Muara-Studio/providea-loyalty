@@ -1,24 +1,17 @@
-/* Providea Loyalty demo · cashier tablet: the Providea cashier web app, and the same flow inside a connected POS. */
+/* Providea Loyalty demo · the outlet's own POS on a tablet, connected to Providea Loyalty (illustration, not any vendor's UI). */
 (function () {
   'use strict';
   var P = PL, T = P.T, esc = P.esc, ACT = P.ACT;
   P.setView('kasir');
   var app = document.getElementById('app');
 
-  /* 28 Nov 2026 (Thomas): clients keep their own POS as the cashier. The Providea web cashier is an add-on for outlets
-     without a connected POS (price per outlet in the quote). So the POS path opens first; #/kasir opens the add-on. */
-  var mode = location.hash === '#/kasir' ? 'kasir' : 'pos';
-  var sel = null, leftTab = 'checkin', q = '';
+  /* 29 Nov 2026 (deck review): Providea does not sell a POS or a cashier app. The brand keeps its own POS; completed
+     orders reach Providea Loyalty through the integration. This page only shows that POS flow. */
   var cart = [], posMember = null, posVoucher = null, posPoints = 0, posCat = P.BRAND.cats[0][0], posReceipt = P.S.receiptNo + 1;
   var W = window.PLWA, joinMd = null;
-  var STEPS = [['pos', 'Alur di POS (utama)'], ['checkin', 'Check-in muncul'], ['find', 'Cari atau pindai member'], ['join', 'Member baru lewat WhatsApp'], ['sale', 'Tambah penjualan'], ['voucher', 'Pakai voucher'], ['points', 'Bayar pakai poin'], ['void', 'Batalkan penjualan']];
+  var STEPS = [['pos', 'Pesanan di POS'], ['checkin', 'Check-in muncul'], ['find', 'Cari atau pindai member'], ['join', 'Member baru lewat WhatsApp'], ['voucher', 'Pakai voucher'], ['points', 'Bayar pakai poin'], ['pay', 'Pesanan selesai, poin masuk']];
 
   function ts() { return document.getElementById('ts'); }
-  function cur() { return sel ? P.member(sel) : null; }
-  function startOfDay() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
-  function todaySales() { return P.S.log.filter(function (l) { return l.kind === 'sale' && l.at >= startOfDay(); }).sort(function (a, b) { return b.at - a.at; }); }
-  /* the POS order a voucher used at the till belongs to: this member's sale in the last 30 minutes, else the next order */
-  function orderRefFor(mid) { var l = P.S.log.filter(function (x) { return x.kind === 'sale' && x.memberId === mid && !x.void && Date.now() - x.at < 30 * P.MIN; }).sort(function (a, b) { return b.at - a.at; })[0]; return l ? l.receipt : 'C-00' + (P.S.receiptNo + 1); }
   function vIcon(v) { return v.kind === 'pct' ? 'percentage' : v.kind === 'rp' ? 'discount' : 'gift'; }
 
   function render() {
@@ -26,208 +19,17 @@
       return '<button type="button" class="chip" data-act="demo" data-k="' + s[0] + '"><b class="num">' + (i + 1) + '</b>' + T(s[1]) + '</button>';
     }).join('') + '</div>' +
       '<div class="tablet dev-black"><div class="tablet-screen" id="ts"><div class="ts-app" id="tsa"></div></div></div>' +
-      '<p class="t-small muted center" style="max-width:720px;padding:0 16px">' + T('Kasir Kamtono, Outlet Cempaka: POS outlet sebagai jalur utama, kasir Providea sebagai add-on. Merek, orang, dan angka fiktif. Data demo tersimpan di browser ini dan ikut muncul di tampilan HP member dan dashboard.') + '</p></div>';
+      '<p class="t-small muted center" style="max-width:720px;padding:0 16px">' + T('POS {b} di Outlet Cempaka, terhubung ke Providea Loyalty. Tampilan POS ini ilustrasi. Brand, orang, dan angka fiktif. Data demo tersimpan di browser ini dan ikut muncul di HP member dan dashboard.', { b: P.BRAND.name }) + '</p></div>';
     renderTablet();
   }
   function renderTablet() {
     var el = document.getElementById('tsa'); if (!el) return;
-    el.innerHTML = '<div class="k-bar"><span class="logo-mark">' + P.mark(22) + '</span><span class="k-bar-brand">' + P.sjLogo(28) + '<span class="k-bar-title"><span class="row k-bar-row"><span class="t-strong ellip">' + (mode === 'pos' ? T('Kasir POS') : T('Kasir Providea')) + ' · ' + esc(P.BRAND.name) + '</span>' +
-        (mode === 'pos' ? '<span class="tag tag-success tag-sm k-path" title="' + esc(T('POS yang sudah dipakai outlet, terhubung ke Providea Loyalty')) + '">' + T('Utama') + '</span>' : '<span class="tag tag-info tag-sm k-path ellip" title="' + esc(T('Add-on untuk outlet tanpa POS terhubung. Harga per outlet dibahas di penawaran.')) + '">' + T('Add-on untuk outlet tanpa POS terhubung') + '</span>') +
+    el.innerHTML = '<div class="k-bar"><span class="logo-mark">' + P.mark(22) + '</span><span class="k-bar-brand">' + P.sjLogo(28) + '<span class="k-bar-title"><span class="row k-bar-row"><span class="t-strong ellip">' + T('Kasir POS') + ' · ' + esc(P.BRAND.name) + '</span>' +
+        '<span class="tag tag-success tag-sm k-path" title="' + esc(T('POS yang sudah dipakai outlet, terhubung ke Providea Loyalty')) + '">' + T('Terhubung') + '</span>' +
         '</span><span class="t-small sec ellip">' + T('Outlet Cempaka · Ayu Kartika (kasir)') + '</span></span></span>' +
-      '<div class="grow"></div><nav class="tabs-segmented tabs-sm k-mode" aria-label="' + T('Mode kasir') + '"><button type="button" class="tab' + (mode === 'pos' ? ' is-active' : '') + '" data-act="mode" data-v="pos">' + ic('cash-register', 16) + T('Kasir POS (utama)') + '</button><button type="button" class="tab' + (mode === 'kasir' ? ' is-active' : '') + '" data-act="mode" data-v="kasir">' + ic('device-tablet', 16) + T('Kasir Providea (add-on)') + '</button></nav>' +
-      '<span class="k-status">' + T('Online · tersinkron') + '</span></div>' + (mode === 'kasir' ? kasirApp() : posApp());
-    if (mode === 'pos') P.visit('pos');
+      '<div class="grow"></div><span class="k-status">' + T('Online · tersinkron') + '</span></div>' + posApp();
+    P.visit('pos');
   }
-
-  /* ── Cashier web app ── */
-  function kasirApp() {
-    var list;
-    if (q.trim()) {
-      var qq = q.toLowerCase().replace(/[\s-]/g, ''), res = P.S.members.filter(function (m) { return (m.phone && m.phone.indexOf(qq.replace(/^\+?62/, '0')) >= 0) || (m.email && m.email.toLowerCase().indexOf(qq) >= 0) || m.name.toLowerCase().replace(/\s/g, '').indexOf(qq) >= 0 || m.no.replace('-', '').indexOf(qq) >= 0; });
-      list = '<div class="steps-group">' + T('Hasil cari') + ' <span class="num">' + res.length + '</span></div>' + (res.length ? res.map(function (m) { return mRow(m, P.maskPhone(m.phone) || m.email); }).join('') : '<p class="t-small sec" style="padding:8px 10px">' + T('Tidak ada member dengan data itu. Daftarkan sebagai member baru?') + '</p><div style="padding:0 10px"><button type="button" class="btn btn-secondary btn-sm" data-act="join">' + ic('user-plus', 16) + '<span class="btn-label">' + T('Daftarkan member baru') + '</span></button></div>');
-    } else if (leftTab === 'checkin') {
-      var cis = P.S.checkins.slice(0, 12);
-      list = cis.length ? cis.map(function (c) { var m = P.member(c.memberId); return m ? mRow(m, (c.via === 'wa' ? T('Daftar via WhatsApp') : T('QR meja kasir')) + ' · ' + P.ago(c.at), c.isNew) : ''; }).join('') : '<div class="empty"><span class="empty-icon">' + ic('scan', 20) + '</span><p class="empty-text t-small">' + T('Belum ada check-in. Member memindai QR di meja kasir, lalu namanya muncul di sini.') + '</p></div>';
-    } else {
-      var ss = todaySales();
-      list = ss.length ? ss.map(function (l) {
-        var m = P.member(l.memberId); if (!m) return '';
-        return '<div class="k-row' + (sel === m.id ? ' is-active' : '') + '"><button type="button" class="k-row-main" style="text-align:left" data-act="pick" data-id="' + m.id + '"><span class="row between"><span class="t-strong ellip' + (l.void ? ' strike' : '') + '">' + esc(m.name) + '</span><span class="num t-strong' + (l.void ? ' strike' : '') + '">' + P.rp(l.gross || l.amount) + '</span></span><span class="t-small sec">' + P.ftime(l.at) + ' · ' + esc(l.receipt) + ' · ' + (l.void ? '<span class="c-danger">' + T('Dibatalkan') + '</span>' : T('{n} poin', { n: '+' + l.points })) + '</span></button>' +
-          (l.void ? '' : '<button type="button" class="icon-btn icon-btn-sm" data-act="void" data-id="' + l.id + '" aria-label="' + T('Batalkan penjualan') + '" title="' + T('Batalkan penjualan') + '">' + ic('arrow-back-up', 16) + '</button>') + '</div>';
-      }).join('') : '<p class="t-small sec" style="padding:10px">' + T('Belum ada penjualan hari ini.') + '</p>';
-    }
-    return '<div class="k-app"><aside class="k-left"><div class="k-left-top">' +
-      '<div class="input"><span class="input-icon">' + ic('search', 18) + '</span><input id="kq" placeholder="' + T('Nomor HP, email, atau nomor member') + '" value="' + esc(q) + '" aria-label="' + T('Cari member') + '"></div>' +
-      '<div class="row"><button type="button" class="btn btn-secondary btn-sm grow" data-act="scan">' + ic('scan', 16) + '<span class="btn-label">' + T('Pindai QR') + '</span></button><button type="button" class="btn btn-secondary btn-sm grow" data-act="join">' + ic('user-plus', 16) + '<span class="btn-label">' + T('Member baru') + '</span></button></div>' +
-      '<div class="tabs-segmented tabs-sm" style="width:100%"><button type="button" class="tab' + (leftTab === 'checkin' ? ' is-active' : '') + '" data-act="left" data-v="checkin">' + T('Check-in') + ' <span class="tab-count num">' + P.S.checkins.length + '</span></button><button type="button" class="tab' + (leftTab === 'sales' ? ' is-active' : '') + '" data-act="left" data-v="sales">' + T('Penjualan hari ini') + ' <span class="tab-count num">' + todaySales().length + '</span></button></div></div>' +
-      '<div class="k-list">' + list + '</div></aside><section class="k-main">' + memberPanel() + '</section></div>';
-  }
-  function mRow(m, sub, isNew) {
-    return '<button type="button" class="k-row' + (sel === m.id ? ' is-active' : '') + '" data-act="pick" data-id="' + m.id + '">' + P.avatar(m, 36) + '<span class="k-row-main"><span class="row" style="--gap:6px"><span class="t-strong ellip">' + esc(m.name) + '</span>' + P.tierTag(P.tierOf(m), true) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : isNew ? '<span class="tag tag-info tag-sm">' + T('Baru') + '</span>' : '') + '</span><span class="t-small sec ellip">' + sub + '</span></span></button>';
-  }
-  function memberPanel() {
-    var m = cur();
-    if (!m) return '<div class="empty k-empty"><span class="empty-icon">' + ic('users', 22) + '</span><h2 class="t-h3">' + T('Pilih member untuk mulai') + '</h2><p class="empty-text">' + T('Cari dengan nomor HP atau email, pindai QR di HP member, atau buka check-in terbaru di kiri.') + '</p><div class="empty-actions"><button type="button" class="btn btn-primary" data-act="scan">' + ic('scan', 18) + '<span class="btn-label">' + T('Pindai QR member') + '</span></button><button type="button" class="btn btn-secondary" data-act="join">' + ic('user-plus', 18) + '<span class="btn-label">' + T('Daftarkan member baru') + '</span></button></div></div>';
-    var t = P.tierOf(m), nt = P.nextTier(m), R = P.S.rules, vs = P.memberVouchers(m.id);
-    var acts = P.S.log.filter(function (l) { return l.memberId === m.id; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 5);
-    return (m.pending ? '<div class="info-note">' + ic('brand-whatsapp', 16) + '<span>' + T('Undangan WhatsApp terkirim. {n} melengkapi nama dan persetujuan dari HP-nya. Poin tetap bisa ditambahkan sekarang.', { n: esc(m.name.split(' ')[0]) }) + '</span></div>' : '') +
-      '<div class="k-member">' + P.avatar(m, 56) + '<div class="stack grow" style="--gap:4px"><span class="row wrap" style="--gap:8px"><span class="t-h2">' + esc(m.name) + '</span>' + P.tierTag(t) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + (m.override ? '<span class="tag tag-outline tag-sm" title="' + esc(T(m.overrideWhy || '')) + '">' + T('tier manual') + '</span>' : '') + '</span>' +
-      '<span class="t-small sec num">' + (m.phone ? P.maskPhone(m.phone) : esc(m.email)) + ' · ' + T('No. member') + ' ' + esc(m.no) + ' · ' + T('member sejak {d}', { d: P.fmonth(m.joined) }) + '</span></div><button type="button" class="btn btn-ghost btn-sm" data-act="clear">' + ic('x', 16) + '<span class="btn-label">' + T('Ganti member') + '</span></button></div>' +
-      '<div class="k-stats"><div class="k-stat"><span class="t-small sec">' + T('Poin') + '</span><span class="k-stat-val">' + P.num(m.points) + '</span><span class="t-small sec">' + T('senilai {rp}', { rp: P.rp(m.points * R.pointValue) }) + '</span></div>' +
-      '<div class="k-stat"><span class="t-small sec">' + T('Stempel') + '</span><span class="k-stat-val">' + m.stamps + ' / ' + R.stampGoal + '</span><span class="t-small sec">' + T('{n} cup lagi, cup kecil gratis', { n: R.stampGoal - m.stamps }) + '</span></div>' +
-      '<div class="k-stat"><span class="t-small sec">' + T('Belanja 12 bulan') + '</span><span class="k-stat-val">' + P.rp(m.spend) + '</span>' + (nt ? '<div class="pbar' + (P.tierLook(t) === 'gold' ? ' is-gold' : '') + '"><span style="width:' + Math.min(100, m.spend / nt.min * 100).toFixed(1) + '%"></span></div><span class="t-small sec">' + T('{rp} lagi ke {t}', { rp: P.rp(nt.min - m.spend), t: esc(nt.name) }) + '</span>' : '<span class="t-small sec">' + T('Tier tertinggi') + '</span>') + '</div></div>' +
-      '<div class="k-actions"><button type="button" class="k-act is-primary" data-act="sale">' + ic('receipt', 24) + '<span class="t-h3">' + T('Tambah penjualan') + '</span><span class="t-small sec">' + T('Poin dan stempel masuk otomatis') + '</span></button>' +
-      '<button type="button" class="k-act" data-act="voucher">' + ic('ticket', 24) + '<span class="t-h3">' + T('Pakai voucher') + '</span><span class="t-small sec">' + T('Pindai QR atau ketik kode · {n} aktif', { n: vs.length }) + '</span></button>' +
-      '<button type="button" class="k-act" data-act="points">' + ic('coins', 24) + '<span class="t-h3">' + T('Bayar pakai poin') + '</span><span class="t-small sec">' + T('1 poin = {rp}', { rp: P.rp(R.pointValue) }) + '</span></button></div>' +
-      '<div class="dash-2e" style="gap:16px"><div class="npanel"><div class="npanel-head"><span class="npanel-title">' + ic('ticket', 16) + T('Voucher member') + '<span class="npanel-count">' + vs.length + '</span></span></div><div class="npanel-body pad-sm stack" style="--gap:8px">' +
-      (vs.length ? vs.map(function (v) { return '<div class="vrow"><span class="vchip-ic">' + ic(vIcon(v), 20) + '</span><span class="vchip-main"><span class="t-strong ellip">' + esc(T(v.title)) + '</span><span class="t-small sec">' + T('s.d. {d}', { d: P.fdate(v.exp, true) }) + (v.tier ? ' · ' + T('khusus {t}', { t: esc(P.tierById(v.tier).name) }) : '') + '</span></span><button type="button" class="btn btn-secondary btn-sm" data-act="useV" data-id="' + v.id + '">' + T('Pakai') + '</button></div>'; }).join('') : '<p class="t-small sec">' + T('Tidak ada voucher aktif.') + '</p>') + '</div></div>' +
-      '<div class="npanel"><div class="npanel-head"><span class="npanel-title">' + ic('history', 16) + T('Aktivitas terakhir') + '</span></div><div class="npanel-body pad-sm"><div class="timeline">' + acts.map(actItem).join('') + '</div></div></div></div>';
-  }
-  function actItem(l) {
-    var title = '', side = '';
-    if (l.kind === 'sale') { title = (l.void ? T('Penjualan dibatalkan') : T('Penjualan')) + ' ' + P.rp(l.gross || l.amount); side = l.void ? T('{n} poin', { n: '−' + l.points }) : T('{n} poin', { n: '+' + l.points }); }
-    else if (l.kind === 'tier') title = T('Naik ke {t}', { t: esc(P.tn(l.title)) });
-    else if (l.kind === 'redeem') { title = T('Tukar poin: {v}', { v: T(l.title) }); side = T('{n} poin', { n: '−' + Math.abs(l.points) }); }
-    else if (l.kind === 'pay') { title = T('Bayar pakai poin'); side = T('{n} poin', { n: '−' + Math.abs(l.points) }); }
-    else if (l.kind === 'voucher') title = T('Voucher dipakai: {v}', { v: T(l.title) });
-    else if (l.kind === 'join') title = T('Jadi member');
-    else if (l.kind === 'expire') { title = T('Poin kedaluwarsa'); side = T('{n} poin', { n: '−' + Math.abs(l.points) }); }
-    return '<div class="tl-item' + (l.kind === 'tier' ? ' tl-current' : ' tl-signed') + '"><span class="tl-mark"></span><span class="tl-main"><span class="tl-title' + (l.void ? ' strike' : '') + '">' + title + '</span><span class="tl-sub">' + P.fdate(l.at, true) + ' · ' + P.ftime(l.at) + (l.by ? ' · ' + esc(T(l.by)) : '') + '</span></span><span class="tl-side"><span class="tl-date num">' + side + '</span></span></div>';
-  }
-
-  /* keypad amount control */
-  function keypad(id) { var k = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del']; return '<div class="keypad" data-pad="' + id + '">' + k.map(function (x) { return '<button type="button" data-key="' + x + '" aria-label="' + (x === 'del' ? T('Hapus') : x) + '">' + (x === 'del' ? ic('backspace', 20) : x) + '</button>'; }).join('') + '</div>'; }
-  function padKey(val, key) { var s = String(val || ''); if (key === 'del') s = s.slice(0, -1); else s = (s === '0' ? '' : s) + key; var n = parseInt(s || '0', 10); return Math.min(n, 99999999); }
-
-  /* ── Add sale ── */
-  ACT.sale = function () {
-    var m = cur(); if (!m) return;
-    var st = { amount: P.BRAND.sale0.amount, cups: P.BRAND.sale0.cups, receipt: 'C-00' + (P.S.receiptNo + 1) };
-    var md = P.modal({ host: ts(), title: T('Tambah penjualan'), desc: esc(m.name) + ' · ' + esc(P.tierOf(m).name), width: 760 });
-    function draw() {
-      var pts = P.earnFor(st.amount, m), room = Math.max(0, P.S.rules.capDay - P.earnedToday(m)), got = Math.min(pts, room), t = P.tierOf(m), base = Math.floor(st.amount / P.S.rules.earnPer);
-      var stampsAfter = m.stamps + st.cups;
-      md.set('<div class="two-col"><div class="stack" style="--gap:12px"><div class="amount">' + P.rp(st.amount) + '</div>' +
-        '<div class="row wrap">' + P.BRAND.quick.map(function (c, i) { return '<button type="button" class="chip" data-quick="' + c[1] + '" data-add="' + (i === 3 ? 1 : 0) + '">' + T(c[0]) + ' <span class="num muted">' + P.rp(c[1]) + '</span></button>'; }).join('') + '</div>' + keypad('sale') + '</div>' +
-        '<div class="stack" style="--gap:14px"><div class="field"><span class="field-label">' + T('Jumlah cup froyo') + '</span><span class="stepper"><button type="button" data-cups="-1" aria-label="' + T('Kurangi') + '"' + (st.cups <= 0 ? ' disabled' : '') + '>' + ic('minus', 16) + '</button><span class="stepper-value num">' + st.cups + '</span><button type="button" data-cups="1" aria-label="' + T('Tambah') + '">' + ic('plus', 16) + '</button></span><span class="field-hint">' + T('1 cup = 1 stempel') + '</span></div>' +
-        '<label class="field"><span class="field-label">' + T('No. struk') + '</span><span class="input"><input id="srec" value="' + st.receipt + '"></span></label>' +
-        '<div class="preview-box"><div class="row between"><span class="sec">' + T('Poin didapat') + '</span><b class="num">' + T('{n} poin', { n: '+' + got }) + '</b></div><div class="t-small sec num">' + T('{b} poin dasar × {x} ({t})', { b: base, x: P.dec(t.mult), t: esc(t.name) }) + '</div>' +
-        '<div class="row between"><span class="sec">' + T('Stempel') + '</span><b class="num">+' + st.cups + ' (' + Math.min(stampsAfter, P.S.rules.stampGoal) + '/' + P.S.rules.stampGoal + ')</b></div>' +
-        '<div class="row between"><span class="sec">' + T('Belanja 12 bulan') + '</span><b class="num">' + P.rp(m.spend + st.amount) + '</b></div></div>' +
-        (got < pts ? '<div class="demo-note">' + ic('alert-triangle', 14) + '<span>' + T('Batas poin harian member tercapai. Poin yang masuk: {n}.', { n: got }) + '</span></div>' : '') +
-        (st.amount >= 1000000 ? '<div class="demo-note">' + ic('alert-triangle', 14) + '<span>' + T('Penjualan besar. Tercatat di peringatan pemilik.') + '</span></div>' : '') +
-        (stampsAfter >= P.S.rules.stampGoal ? '<div class="result is-ok">' + ic('gift', 18) + '<span class="t-small">' + T('Kartu stempel penuh. Voucher cup kecil gratis dibuat otomatis.') + '</span></div>' : '') + '</div></div>',
-        '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="sgo"' + (st.amount > 0 ? '' : ' disabled') + '>' + ic('check', 18) + '<span class="btn-label">' + T('Simpan penjualan') + '</span></button>');
-      md.el.querySelector('#srec').oninput = function (e) { st.receipt = e.target.value; };
-      md.el.querySelector('#sgo').onclick = function () {
-        var r = P.recordSale(m, st.amount, st.cups, { receipt: st.receipt, channel: 'kasir' }); P.save();
-        md.set(successHtml(m, r), '<button type="button" class="btn btn-primary" data-close>' + T('Selesai') + '</button>');
-        renderTablet();
-      };
-    }
-    md.el.addEventListener('click', function (e) {
-      var k = e.target.closest('[data-key]'), qk = e.target.closest('[data-quick]'), c = e.target.closest('[data-cups]');
-      if (k) { st.amount = padKey(st.typed || k.dataset.key === 'del' ? st.amount : 0, k.dataset.key); st.typed = true; draw(); }  /* the first key replaces the prefilled amount */
-      else if (qk) { st.amount = qk.dataset.add === '1' ? st.amount + +qk.dataset.quick : +qk.dataset.quick; st.typed = true; draw(); }
-      else if (c) { st.cups = Math.max(0, st.cups + +c.dataset.cups); draw(); }
-    });
-    draw();
-  };
-  function successHtml(m, r) {
-    return '<div class="stack center" style="--gap:12px;padding:8px 0"><span class="success-burst">' + ic('circle-check', 36) + '</span><h3 class="t-h2">' + T('{n} poin', { n: '+' + r.points }) + (r.stamps ? ' · ' + T('{n} stempel', { n: '+' + r.stamps }) : '') + '</h3>' +
-      '<p class="sec">' + T('Saldo {n} poin. {name} dapat pesan WhatsApp berisi poin baru.', { n: P.num(m.points), name: esc(m.name.split(' ')[0]) }) + '</p>' +
-      (r.tierUp ? '<div class="result is-ok" style="text-align:left">' + ic('crown', 20) + '<div class="stack" style="--gap:2px"><span class="t-strong">' + T('Naik ke {t}', { t: esc(r.tierUp.name) }) + '</span><span class="t-small">' + T('Kartu Wallet dan halaman member ikut berubah sekarang.') + '</span></div></div>' : '') +
-      (r.reward ? '<div class="result is-ok" style="text-align:left">' + ic('gift', 20) + '<div class="stack" style="--gap:2px"><span class="t-strong">' + T('Kartu stempel penuh') + '</span><span class="t-small">' + T('Voucher cup kecil gratis sudah masuk ke halaman member.') + '</span></div></div>' : '') +
-      (r.capped ? '<div class="demo-note">' + ic('alert-triangle', 14) + '<span>' + T('Batas poin harian tercapai.') + '</span></div>' : '') + '</div>';
-  }
-
-  /* ── Voucher: scan or code ── */
-  ACT.voucher = function (el, e, preset) {
-    var m = cur(), tab = preset ? 'code' : 'scan', codeVal = preset || '', result = null;
-    var md = P.modal({ host: ts(), title: T('Pakai voucher'), desc: m ? esc(m.name) : '', width: 560 });
-    function check(c) {
-      c = (c || '').trim().toUpperCase(); codeVal = c;
-      var key = P.vcodeIn(c), v = P.S.vouchers.filter(function (x) { return x.code === key; })[0];
-      if (!v) result = { bad: T('Kode tidak ditemukan. Cek lagi huruf dan angkanya.') };
-      else if (v.used) result = { bad: T('Voucher sudah dipakai {d} pukul {t} di {o}, oleh {by}.', { d: P.fdate(v.used.at), t: P.ftime(v.used.at), o: esc(P.ol(v.used.outlet)), by: esc(v.used.by) }), v: v };
-      else if (v.exp < Date.now()) result = { bad: T('Voucher kedaluwarsa sejak {d}.', { d: P.fdate(v.exp) }), v: v };
-      else if (v.tier && P.S.rules.tiers.indexOf(P.tierOf(P.member(v.memberId))) < P.S.rules.tiers.indexOf(P.tierById(v.tier))) result = { bad: T('Voucher ini khusus {t} ke atas.', { t: esc(P.tierById(v.tier).name) }), v: v };
-      else result = { ok: true, v: v };
-      draw();
-    }
-    function draw() {
-      var own = m ? P.memberVouchers(m.id) : [], used = m ? P.S.vouchers.filter(function (v) { return v.memberId === m.id && v.used; }) : [];
-      var res = '';
-      if (result && result.ok) { var vm = P.member(result.v.memberId); res = '<div class="result is-ok">' + ic('circle-check', 20) + '<div class="stack" style="--gap:2px"><span class="t-strong">' + T('Voucher sah: {v}', { v: esc(T(result.v.title)) }) + '</span><span class="t-small">' + esc(vm.name) + ' · ' + T('berlaku s.d. {d}', { d: P.fdate(result.v.exp) }) + ' · ' + T('sekali pakai') + '</span></div></div>'; }
-      else if (result) res = '<div class="result is-bad">' + ic('circle-x', 20) + '<div class="stack" style="--gap:2px"><span class="t-strong">' + T('Voucher tidak bisa dipakai') + '</span><span class="t-small">' + result.bad + '</span></div></div>';
-      md.set('<div class="tabs-segmented tabs-sm" style="margin-bottom:12px"><button type="button" class="tab' + (tab === 'scan' ? ' is-active' : '') + '" data-tab="scan">' + ic('scan', 16) + T('Pindai QR') + '</button><button type="button" class="tab' + (tab === 'code' ? ' is-active' : '') + '" data-tab="code">' + ic('pencil', 16) + T('Ketik kode') + '</button></div>' +
-        (tab === 'scan' ? '<div class="k-cam"><div class="cam-frame"><span class="scanline"></span></div><span style="position:absolute;bottom:12px" class="t-small">' + T('Arahkan kamera ke QR voucher di HP member') + '</span></div><div class="t-small sec mt-12">' + T('Simulasi pindai untuk demo:') + '</div><div class="row wrap mt-8">' +
-          own.concat(used.slice(0, 1)).map(function (v) { return '<button type="button" class="chip" data-code="' + v.code + '">' + ic(v.used ? 'ban' : 'qrcode', 14) + esc(T(v.title)) + (v.used ? ' · ' + T('sudah dipakai') : '') + '</button>'; }).join('') + '</div>'
-          : '<div class="row"><span class="input grow"><input id="vcode" placeholder="' + P.vcode('KMT-XXX-XXX') + '" value="' + esc(codeVal) + '" aria-label="' + T('Kode voucher') + '" autocomplete="off"></span><button type="button" class="btn btn-secondary" id="vchk">' + T('Cek') + '</button></div><p class="field-hint mt-8">' + T('Coba kode KMT-WL8-H2D untuk melihat voucher yang sudah dipakai.') + '</p>') +
-        (res ? '<div class="mt-16">' + res + '</div>' : ''),
-        '<button type="button" class="btn btn-secondary" data-close>' + T('Tutup') + '</button>' + (result && result.ok ? '<button type="button" class="btn btn-primary" id="vgo">' + ic('check', 18) + '<span class="btn-label">' + T('Pakai voucher sekarang') + '</span></button>' : ''));
-      var go = md.el.querySelector('#vgo');
-      if (go) go.onclick = function () {
-        var v = result.v, ref = orderRefFor(v.memberId); v.used = { at: Date.now(), by: 'Ayu', outlet: 'Cempaka', ref: ref };
-        P.S.log.unshift({ id: P.uid('l'), kind: 'voucher', memberId: v.memberId, at: Date.now(), title: v.title, by: 'Ayu', outlet: 'Cempaka', ref: ref, vid: v.id }); P.save();
-        md.set('<div class="stack center" style="--gap:12px;padding:8px 0"><span class="success-burst">' + ic('ticket', 32) + '</span><h3 class="t-h2">' + T('Voucher dipakai') + '</h3><p class="sec">' + T('{v} untuk {name}. Kode ini tidak bisa dipakai lagi.', { v: esc(T(v.title)), name: esc(P.member(v.memberId).name) }) + '</p><p class="t-small sec">' + T('Dicatat di order {r}.', { r: '<span class="num">' + esc(ref) + '</span>' }) + '</p></div>', '<button type="button" class="btn btn-primary" data-close>' + T('Selesai') + '</button>');
-        renderTablet();
-      };
-      var chk = md.el.querySelector('#vchk'); if (chk) { chk.onclick = function () { check(md.el.querySelector('#vcode').value); }; md.el.querySelector('#vcode').onkeydown = function (e) { if (e.key === 'Enter') check(e.target.value); }; }
-    }
-    md.el.addEventListener('click', function (e) { var t = e.target.closest('[data-tab]'), c = e.target.closest('[data-code]'); if (t) { tab = t.dataset.tab; result = null; draw(); } else if (c) check(c.dataset.code); });
-    draw();
-    if (preset) check(preset);
-  };
-  ACT.useV = function (el) { var v = P.S.vouchers.filter(function (x) { return x.id === el.dataset.id; })[0]; if (v) ACT.voucher(null, null, v.code); };
-
-  /* ── Pay with points ── */
-  ACT.points = function () {
-    var m = cur(); if (!m) return;
-    var R = P.S.rules, st = { bill: 42000, use: 0 };
-    var md = P.modal({ host: ts(), title: T('Bayar pakai poin'), desc: esc(m.name) + ' · ' + T('{n} poin', { n: P.num(m.points) }), width: 760 });
-    function max() { return Math.max(0, Math.min(m.points, Math.floor(st.bill / R.pointValue))); }
-    function draw() {
-      st.use = Math.min(st.use, max());
-      var cut = st.use * R.pointValue, rest = st.bill - cut, earn = P.earnFor(rest, m);
-      md.set('<div class="two-col"><div class="stack" style="--gap:12px"><span class="field-label">' + T('Total tagihan') + '</span><div class="amount">' + P.rp(st.bill) + '</div>' + keypad('bill') + '</div>' +
-        '<div class="stack" style="--gap:14px"><div class="field"><span class="field-label">' + T('Poin yang dipakai') + '</span><input type="range" id="prange" min="0" max="' + max() + '" step="1" value="' + st.use + '" aria-label="' + T('Poin yang dipakai') + '"><div class="row between"><span class="t-h3 num">' + T('{n} poin', { n: P.num(st.use) }) + '</span><button type="button" class="btn btn-secondary btn-sm" id="pmax">' + T('Pakai maksimal') + '</button></div><span class="field-hint">' + T('1 poin = {rp}. Maksimal {n} poin untuk tagihan ini.', { rp: P.rp(R.pointValue), n: max() }) + '</span></div>' +
-        '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Tagihan') + '</span><span class="lv-value num">' + P.rp(st.bill) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Potongan poin') + '</span><span class="lv-value num c-success">' + P.rp(-cut) + '</span></div><div class="lv-row is-total"><span class="lv-label">' + T('Sisa bayar') + '</span><span class="lv-value num t-h3">' + P.rp(rest) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Poin baru dari sisa bayar') + '</span><span class="lv-value num">' + T('{n} poin', { n: '+' + earn }) + '</span></div></div>' +
-        '<div class="info-note">' + ic('info-circle', 16) + '<span>' + T('Member menyebut "pakai poin" di kasir. Poin dipotong setelah member setuju. Sisa bayar lewat tunai, QRIS, atau kartu.') + '</span></div></div></div>',
-        '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="pgo"' + (st.use > 0 ? '' : ' disabled') + '>' + ic('coins', 18) + '<span class="btn-label">' + T('Potong {n} poin', { n: P.num(st.use) }) + '</span></button>');
-      md.el.querySelector('#prange').oninput = function (e) { st.use = +e.target.value; draw(); var r = md.el.querySelector('#prange'); r && r.focus(); };
-      md.el.querySelector('#pmax').onclick = function () { st.use = max(); draw(); };
-      md.el.querySelector('#pgo').onclick = function () {
-        var used = st.use, cut2 = used * R.pointValue, rest2 = st.bill - cut2, rec = 'C-00' + (P.S.receiptNo + 1);
-        m.points -= used;
-        P.S.log.unshift({ id: P.uid('l'), kind: 'pay', memberId: m.id, at: Date.now() - 1, points: -used, amount: cut2, by: 'Ayu', outlet: 'Cempaka', ref: rec });
-        var r = P.recordSale(m, Math.max(0, rest2), 1, { channel: 'kasir', paidPoints: used, gross: st.bill, receipt: rec }); if (!r.points) r = null; P.save();
-        md.set('<div class="stack center" style="--gap:12px;padding:8px 0"><span class="success-burst">' + ic('coins', 32) + '</span><h3 class="t-h2">' + T('Potongan {rp}', { rp: P.rp(cut2) }) + '</h3><p class="sec">' + T('{n} poin dipakai. Sisa bayar {rp}.', { n: P.num(used), rp: P.rp(rest2) }) + (r ? ' ' + T('Poin baru {n}. Saldo sekarang {s} poin.', { n: '+' + r.points, s: P.num(m.points) }) : '') + '</p></div>', '<button type="button" class="btn btn-primary" data-close>' + T('Selesai') + '</button>');
-        renderTablet();
-      };
-    }
-    md.el.addEventListener('click', function (e) { var k = e.target.closest('[data-key]'); if (k) { st.bill = padKey(st.billTyped || k.dataset.key === 'del' ? st.bill : 0, k.dataset.key); st.billTyped = true; draw(); } });
-    draw();
-  };
-
-  /* ── Void a sale ── */
-  ACT.void = function (el) {
-    var l = P.S.log.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!l || l.void) return;
-    var m = P.member(l.memberId);
-    var md = P.modal({ host: ts(), title: T('Batalkan penjualan?'), desc: esc(l.receipt) + ' · ' + P.ftime(l.at) + ' · ' + esc(m.name), width: 500,
-      body: '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Nominal') + '</span><span class="lv-value num">' + P.rp(l.gross || l.amount) + '</span></div>' + (l.points ? '<div class="lv-row"><span class="lv-label">' + T('Poin ditarik') + '</span><span class="lv-value num c-danger">' + T('{n} poin', { n: '−' + l.points }) + '</span></div>' : '') +
-        (l.paidPoints ? '<div class="lv-row"><span class="lv-label">' + T('Poin yang dipakai dikembalikan') + '</span><span class="lv-value num c-success">' + T('{n} poin', { n: '+' + l.paidPoints }) + '</span></div>' : '') +
-        '<div class="lv-row"><span class="lv-label">' + T('Stempel ditarik') + '</span><span class="lv-value num c-danger">−' + l.stamps + '</span></div></div>' +
-        '<label class="field mt-16"><span class="field-label">' + T('Alasan') + '</span><span class="select"><select id="vwhy">' + ['Salah input nominal', 'Pelanggan batal', 'Retur produk', 'Refund ke pelanggan', 'Lainnya'].map(function (o) { return '<option value="' + o + '">' + T(o) + '</option>'; }).join('') + '</select><span class="select-chev">' + ic('chevron-down', 16) + '</span></span><span class="field-hint">' + T('Pembatalan tercatat di log audit, dengan nama kasir.') + '</span></label>' +
-        '<div class="info-note mt-12">' + ic('lock', 16) + '<span>' + T('Poin tidak bisa diubah manual. Koreksi hanya lewat pembatalan atau refund penjualan.') + '</span></div>',
-      foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Kembali') + '</button><button type="button" class="btn btn-danger" id="vdo">' + ic('arrow-back-up', 18) + '<span class="btn-label">' + T('Batalkan penjualan') + '</span></button>' });
-    md.el.querySelector('#vdo').onclick = function () {
-      var why = md.el.querySelector('#vwhy').value;
-      l.void = true; l.voidWhy = why; l.voidAt = Date.now(); l.voidBy = 'Ayu Kartika'; m.points = Math.max(0, m.points - l.points + (l.paidPoints || 0)); m.stamps = Math.max(0, m.stamps - l.stamps); m.spend = Math.max(0, m.spend - l.amount); m.visits = Math.max(0, m.visits - 1);
-      P.addAudit('Ayu Kartika', 'Membatalkan penjualan {r} (alasan: {why})', { r: l.receipt, why: why }); P.save();
-      md.close(); sel = m.id; renderTablet(); P.toast(T('Penjualan {r} dibatalkan. Poin ditarik.', { r: l.receipt }));
-    };
-  };
 
   /* ── Scan member QR (simulated camera) ── */
   ACT.scan = function (el, e, forPos) {
@@ -235,7 +37,7 @@
     var opts = ['m-rina', 'm-bagus', 'm-putri', 'm-new'].map(P.member).filter(Boolean);
     md.set('<div class="k-cam"><div class="cam-frame"><span class="scanline"></span></div><span style="position:absolute;bottom:12px" class="t-small">' + T('Arahkan kamera ke QR di HP member') + '</span></div><div class="t-small sec mt-12">' + T('Simulasi pindai untuk demo:') + '</div><div class="row wrap mt-8">' +
       opts.map(function (m) { return '<button type="button" class="chip" data-mid="' + m.id + '">' + ic('qrcode', 14) + esc(m.name) + '</button>'; }).join('') + '</div>');
-    md.el.addEventListener('click', function (ev) { var c = ev.target.closest('[data-mid]'); if (!c) return; md.close(); if (forPos) { posMember = c.dataset.mid; } else { sel = c.dataset.mid; q = ''; } renderTablet(); P.toast(T.text('Member ditemukan: {n}', { n: P.member(c.dataset.mid).name })); });
+    md.el.addEventListener('click', function (ev) { var c = ev.target.closest('[data-mid]'); if (!c) return; md.close(); posMember = c.dataset.mid; posVoucher = null; posPoints = 0; renderTablet(); P.toast(T.text('Member ditemukan: {n}', { n: P.member(c.dataset.mid).name })); });
   };
 
   /* ── Member baru: WhatsApp first. The tablet shows the "Daftar via WhatsApp" QR; or the cashier sends an invite. ── */
@@ -281,7 +83,7 @@
       if (k === 'sim') { W.joinViaWa({ name: 'Nadia Putri', phone: '081312345678' }); draw(); renderTablet(); }
       else if (k === 'send') { if (!valid()) { st.touched = true; draw(); return; } var m = W.invite({ phone: st.phone, name: st.name }); st.sent = { id: m.id, name: m.name, phone: m.phone }; draw(); renderTablet(); P.toast(T('Undangan WhatsApp terkirim ke {p}', { p: P.fmtPhone(m.phone) }), 'brand-whatsapp'); }
       else if (k === 'again') { st = { phone: '', name: '', ok: false, touched: false, sent: null }; draw(); var i = md.el.querySelector('[data-w="phone"]'); if (i) i.focus(); }
-      else if (k === 'open') { var id = b.getAttribute('data-id'); md.close(); mode = 'kasir'; sel = id; q = ''; renderTablet(); }
+      else if (k === 'open') { var id = b.getAttribute('data-id'); md.close(); posMember = id; posVoucher = null; posPoints = 0; renderTablet(); }
       else if (k === 'otp') { md.close(); ACT.joinOtp(); }
     });
     joinMd = { refresh: draw };
@@ -318,7 +120,7 @@
           if (st.tab === 'email' && st.pEm) P.consentSet(nm, 'email', true, 'join');
           P.S.vouchers.unshift(W.welcomeVoucher(id, now));
           P.S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: id, at: now, by: 'Kasir: Ayu', outlet: 'Cempaka' });
-          P.save(); md.close(); sel = id; q = ''; renderTablet(); P.toast(T.text('{n} terdaftar sebagai member Silver', { n: st.name.trim() }));
+          P.save(); md.close(); posMember = id; posVoucher = null; posPoints = 0; renderTablet(); P.toast(T.text('{n} terdaftar sebagai member Silver', { n: st.name.trim() }));
         };
       }
     }
@@ -339,7 +141,7 @@
       '<div class="row"><button type="button" class="btn btn-primary btn-sm grow" data-act="openCi" data-id="' + m.id + '">' + T('Buka member') + '</button><button type="button" class="btn btn-ghost btn-sm" data-act="closeCi">' + T('Nanti') + '</button></div>';
     el.appendChild(d); c.seen = true; P.save();
   }
-  ACT.openCi = function (el) { var p = ts().querySelector('.checkin-pop'); if (p) p.remove(); if (mode === 'pos') { posMember = el.dataset.id; posVoucher = null; posPoints = 0; renderTablet(); return; } mode = 'kasir'; sel = el.dataset.id; leftTab = 'checkin'; q = ''; renderTablet(); };
+  ACT.openCi = function (el) { var p = ts().querySelector('.checkin-pop'); if (p) p.remove(); posMember = el.dataset.id; posVoucher = null; posPoints = 0; renderTablet(); };
   ACT.closeCi = function () { var p = ts().querySelector('.checkin-pop'); if (p) p.remove(); };
   function simulateCheckin(mid) { var c = { id: P.uid('c'), memberId: mid || 'm-rina', at: Date.now(), seen: false }; P.S.checkins.unshift(c); P.save(); renderTablet(); popCheckin(c); }
   function checkUnseen() { var c = P.S.checkins.filter(function (x) { return !x.seen && Date.now() - x.at < 30 * P.MIN; })[0]; if (c) { renderTablet(); popCheckin(c); return true; } return false; }
@@ -451,23 +253,16 @@
   };
 
   /* ── misc actions ── */
-  ACT.mode = function (el) { mode = el.dataset.v; history.replaceState(null, '', mode === 'pos' ? '#/pos' : '#/kasir'); renderTablet(); };
-  ACT.left = function (el) { leftTab = el.dataset.v; renderTablet(); };
-  ACT.pick = function (el) { sel = el.dataset.id; renderTablet(); };
-  ACT.clear = function () { sel = null; renderTablet(); };
   ACT.demo = function (el) {
     var k = el.dataset.k;
-    if (k !== 'pos' && mode !== 'kasir') { mode = 'kasir'; history.replaceState(null, '', '#/kasir'); }
-    if (k === 'checkin') { sel = null; simulateCheckin('m-rina'); return; }
-    if (k === 'find') { renderTablet(); var i = document.getElementById('kq'); q = '0812-8830'; renderTablet(); i = document.getElementById('kq'); if (i) { i.focus(); i.setSelectionRange(q.length, q.length); } return; }
-    if (k === 'join') { renderTablet(); ACT.join(); return; }
-    if (k === 'pos') { mode = 'pos'; history.replaceState(null, '', '#/pos'); if (!cart.length) cart = [{ id: 'p2', qty: 1 }, { id: 't2', qty: 1 }]; posMember = 'm-rina'; renderTablet(); return; }
-    if (k === 'void') { leftTab = 'sales'; q = ''; renderTablet(); var l = todaySales().filter(function (x) { return !x.void; })[0]; if (l) ACT.void({ dataset: { id: l.id } }); return; }
-    sel = sel || 'm-rina'; q = ''; renderTablet();
-    if (k === 'sale') ACT.sale(); else if (k === 'voucher') ACT.voucher(); else if (k === 'points') ACT.points();
+    if (k === 'checkin') { simulateCheckin('m-rina'); return; }
+    if (k === 'join') { ACT.join(); return; }
+    if (k === 'find') { ACT.posFind(); var i = document.getElementById('pq'); if (i) { i.value = '0812-8830'; i.oninput({ target: i }); } return; }
+    if (!cart.length) cart = [{ id: 'p2', qty: 1 }, { id: 't2', qty: 1 }];
+    if (!posMember) posMember = 'm-rina';
+    renderTablet();
+    if (k === 'voucher') ACT.posVoucher(); else if (k === 'points') ACT.posPts(); else if (k === 'pay') ACT.posPay();
   };
-
-  app.addEventListener('input', function (e) { if (e.target.id === 'kq') { q = e.target.value; var pos = e.target.selectionStart; renderTablet(); var i = document.getElementById('kq'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
 
   P.onLang = render;
   P.onBrand = function () {

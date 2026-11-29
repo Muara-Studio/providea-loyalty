@@ -74,7 +74,7 @@
   ];
   var SC = {
     member: { label: 'HP pelanggan', icon: 'device-mobile', text: 'Kartu, poin, stempel, voucher, dan Wallet. Terbuka di browser, tanpa unduh aplikasi.', href: 'anggota.html#/home' },
-    kasir: { label: 'Kasir', icon: 'device-tablet', text: 'Kasir tetap memakai POS merekmu. Untuk outlet tanpa POS terhubung ada Kasir Providea, add-on di tablet.', href: 'kasir.html' },
+    kasir: { label: 'Kasir', icon: 'device-tablet', text: 'Kasir tetap memakai POS brand. Pesanan yang selesai masuk ke kartu member, dan tier tampil sebagai tag pelanggan.', href: 'kasir.html' },
     dash: { label: 'Dashboard', icon: 'layout-dashboard', text: 'Laporan, member, tier, voucher, segmen, dan promo WhatsApp untuk pemilik merek.', href: 'dashboard.html' }
   };
   var PEOPLE = [
@@ -84,8 +84,8 @@
   ];
   var FAQ = [
     ['Apakah pelanggan harus unduh aplikasi?', 'Tidak. Halaman member terbuka di browser HP, dan kartu bisa disimpan di Apple Wallet atau Samsung Wallet. HP lain bisa memasang halaman member ke layar utama.'],
-    ['Apakah bisa dipakai dengan POS yang sudah ada?', 'Bisa, dan itu jalur utamanya. Kasir tetap memakai POS yang sudah ada, dan member, poin, serta voucher terhubung lewat integrasi yang fleksibel. Outlet yang belum punya POS terhubung bisa memakai Kasir Providea, add-on di browser tablet dengan harga per outlet yang dibahas saat penawaran.'],
-    ['Bagaimana bila internet outlet putus?', 'Penjualan tetap tercatat di POS atau di Kasir Providea. Poin dikirim ke kartu member saat internet kembali.'],
+    ['Apakah bisa dipakai dengan POS yang sudah ada?', 'Bisa. Kasir tetap memakai POS yang sudah ada, dan member, poin, serta voucher terhubung lewat integrasi. Providea Loyalty tidak mengganti POS.'],
+    ['Bagaimana bila internet outlet putus?', 'Penjualan tetap tercatat di POS. Poin dikirim ke kartu member saat internet kembali.'],
     ['Berapa biaya kirim promo?', 'Promo WhatsApp memakai tarif WhatsApp untuk Indonesia, sekitar Rp586 per pesan sebelum PPN 11%. Email dan notifikasi Wallet termasuk paket. Biaya selalu tampil sebelum kampanye dikirim.'],
     ['Apakah poin bisa dicairkan jadi uang?', 'Tidak. Poin hanya dipakai sebagai potongan atau hadiah di merek itu sendiri, misalnya 1 poin = Rp500 saat bayar.'],
     ['Apakah data pelanggan aman?', 'Data disimpan di Jakarta. Persetujuan syarat terpisah dari izin promo, member bisa unduh atau hapus datanya, dan setiap ekspor tercatat di log audit.']
@@ -273,7 +273,7 @@
       '<div class="lp-tile is-big"' + rd(0) + '><div class="lp-tex"><img src="img/hero.webp" alt="" loading="lazy" decoding="async"></div><div class="stack" style="--gap:12px">' + ic('palette', 30, 'big') + '<span class="lp-tile-t">' + T('Kartu member dengan wajah merekmu') + '</span><span class="lp-tile-x">' + T('Logo, warna, dan nama merekmu tampil di HP pelanggan. Pelanggan cukup memakai nomor HP, tanpa unduh aplikasi.') + '</span></div>' +
         '<div class="pz-cards" aria-hidden="true">' + cards.map(function (c, i) { return '<img class="pz-card is-' + c[0] + '" style="--i:' + i + '" src="' + c[1] + L + '.webp" alt="" loading="lazy" decoding="async">'; }).join('') + '</div>' +
         '<span class="pz-cap">' + T('Contoh: kartu Kamtono, Mendaya Ramen, dan Bobs') + '</span></div>' +
-      '<div class="lp-tile is-wide"' + rd(1) + '>' + ic('plug-connected', 30, 'big') + '<span class="lp-tile-t">' + T('Terhubung dengan POS yang sudah dipakai') + '</span><span class="lp-tile-x">' + T('Penjualan masuk otomatis lewat integrasi yang fleksibel. Outlet tanpa POS terhubung bisa memakai Kasir Providea sebagai add-on.') + '</span>' +
+      '<div class="lp-tile is-wide"' + rd(1) + '>' + ic('plug-connected', 30, 'big') + '<span class="lp-tile-t">' + T('Terhubung dengan POS yang sudah dipakai') + '</span><span class="lp-tile-x">' + T('Pesanan yang selesai masuk otomatis lewat integrasi. Kasir tidak belajar alat baru.') + '</span>' +
         '<span class="lp-chips"><span class="is-on">' + ic('building-store', 14) + T('Satu data untuk semua outlet') + '</span></span></div>' +
       '<div class="lp-tile"' + rd(2) + '>' + ic('adjustments-horizontal', 30, 'big') + '<span class="lp-tile-t">' + T('Program sesuai jenis usaha') + '</span><span class="lp-tile-x">' + T('Stempel untuk kopi dan froyo, poin untuk restoran, tier untuk pelanggan rutin.') + '</span></div>' +
       '<div class="lp-tile"' + rd(3) + '>' + ic('brand-whatsapp', 30, 'big') + '<span class="lp-tile-t">' + T('Promo lewat saluran yang dibaca') + '</span><span class="lp-tile-x">' + T('WhatsApp, email, atau notifikasi Wallet. Biaya tiap kampanye terlihat sebelum kirim.') + '</span></div></div>' +
@@ -285,7 +285,7 @@
   function shot() {
     var src = 'img/sc-' + scTab + '-' + P.lang() + '.webp';
     if (scTab === 'dash') return '<div class="lsc-frame"><div class="lsc-chrome"><i></i>loyalty.providea.id/kamtono</div><img class="lsc-img" src="' + src + '" alt="' + T('Dashboard pemilik Providea Loyalty, contoh') + '" loading="lazy" decoding="async"></div>';
-    return '<div class="lsc-device is-' + scTab + '"><img class="lsc-img" src="' + src + '" alt="' + (scTab === 'member' ? T('Halaman member di HP, contoh') : T('Aplikasi kasir di tablet, contoh')) + '" loading="lazy" decoding="async"></div>';
+    return '<div class="lsc-device is-' + scTab + '"><img class="lsc-img" src="' + src + '" alt="' + (scTab === 'member' ? T('Halaman member di HP, contoh') : T('POS di tablet, contoh')) + '" loading="lazy" decoding="async"></div>';
   }
   function showcase() {
     return '<section class="lp-wrap" aria-labelledby="sc-t">' + head('sc-t', 'Lihat layarnya, lalu coba sendiri.', 'Tiga layar memakai data yang sama. Semuanya bisa diklik dengan akun demo.') +

@@ -388,7 +388,7 @@
   W.pos = {
     name: 'Koneksi POS', icon: 'webhook', span: 2,
     desc: 'Status koneksi dengan POS yang sudah dipakai dan transaksi yang masuk.',
-    avail: function (b) { return b === 'bobs' ? true : T('{b} memakai aplikasi kasir Providea Loyalty, jadi tidak perlu koneksi POS.', { b: B[b].name }); },
+    avail: function (b) { return b === 'bobs' ? true : T('Contoh koneksi POS ada di brand Bobs. Ganti brand untuk melihatnya.'); },
     cfg: function () { return { n: 4, issues: 0 }; },
     menu: function () { return [{ h: 'Kejadian terakhir' }, { k: 'n', v: 4, t: '4 kejadian' }, { k: 'n', v: 8, t: '8 kejadian' }, { sep: 1 }, { tog: 'issues', t: 'Hanya yang perlu dicek' }]; },
     head: function () { return {}; },

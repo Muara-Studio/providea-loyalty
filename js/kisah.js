@@ -29,7 +29,7 @@
         ['brand-whatsapp', 'Pelanggan yang berhenti datang tidak terlihat', 'Member yang 30 hari tidak datang menerima satu pesan WhatsApp dengan voucher.']],
       photo: 'img/kamtono/cafe-counter-', photoAlt: 'Ilustrasi meja kasir Kamtono: tablet kasir dan HP member',
       hpAlt: 'Halaman member Kamtono di HP: kartu Gold Rina dengan 186 poin',
-      tabAlt: 'Aplikasi kasir Kamtono di tablet: member Rina dengan poin, stempel, dan belanja 12 bulan',
+      tabAlt: 'POS Kamtono di tablet: pesanan dengan member Rina, poin dan stempel yang didapat',
       rules: [['10', 'cup', 'per kartu stempel'], ['30', 'hari', 'sebelum pengingat WhatsApp dikirim']],
       lead: 'Kamtono adalah bar frozen yogurt fiktif yang baru membuka outlet pertamanya di Cempaka. Satu kasir melayani semua pesanan.',
       before: 'Outlet baru, satu kasir, dan belum ada data pelanggan.',
@@ -66,7 +66,7 @@
         ['clock', 'Jam 14.00 sampai 17.00 selalu sepi', 'Member yang 45 hari tidak datang menerima voucher jam sepi lewat WhatsApp.']],
       photo: 'img/brands/mendaya/shop-', photoAlt: 'Ilustrasi meja kasir Mendaya Ramen: tablet kasir dengan pop-up check-in dan HP member',
       hpAlt: 'Halaman member Mendaya Ramen di HP: kartu Gold Rina dengan 186 poin',
-      tabAlt: 'Aplikasi kasir Mendaya Ramen di tablet: pop-up check-in Rina dari QR meja',
+      tabAlt: 'POS Mendaya Ramen di tablet: pop-up check-in Rina dari QR meja',
       rules: [['6', 'outlet', 'satu kartu member'], ['45', 'hari', 'sebelum voucher jam sepi dikirim']],
       lead: 'Mendaya Ramen adalah jaringan ramen fiktif dengan 6 outlet di Jakarta dan Tangerang. Hampir semua pelanggan makan di tempat.',
       before: 'Pelanggan setia ada, tetapi tersebar di 6 outlet.',
@@ -170,7 +170,7 @@
     return '<section class="ks-wrap" aria-label="' + T('Gambar dan layar') + '"><div class="ks-bento">' +
       '<figure class="ks-b is-photo"><img src="' + C.photo + L() + '.webp" width="2400" height="1350" alt="' + T(C.photoAlt) + '" loading="lazy" decoding="async"><figcaption>' + ic('info-circle', 13) + T('Ilustrasi. Layar diambil dari demo ini.') + '</figcaption></figure>' +
       '<figure class="ks-b is-hp">' + device('hp', C.hpAlt) + '<figcaption>' + T('HP member') + '</figcaption></figure>' +
-      '<figure class="ks-b is-tab">' + device('tab', C.tabAlt) + '<figcaption>' + T(k === 'bobs' ? 'POS yang sudah dipakai' : 'Aplikasi kasir') + '</figcaption></figure>' +
+      '<figure class="ks-b is-tab">' + device('tab', C.tabAlt) + '<figcaption>' + T('POS yang sudah dipakai') + '</figcaption></figure>' +
       C.rules.map(function (r, i) { return '<figure class="ks-b is-rule is-r' + i + '"><small>' + T('Aturan program') + '</small><span class="ks-rule"><b class="num">' + r[0] + '</b><span>' + T(r[1]) + '</span></span><figcaption>' + T(r[2]) + '</figcaption></figure>'; }).join('') +
       '</div></section>';
   }

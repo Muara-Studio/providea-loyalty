@@ -300,7 +300,7 @@
 
   /* ══ 3. plans database (table and gallery views) ══ */
   var PCARD = {
-    gratis: { fit: 'Untuk outlet pertama yang mau mulai.', feats: ['Halaman member dengan QR', 'Poin atau stempel', 'Badge Providea di halaman member', 'Kasir Providea tersedia sebagai add-on'] },
+    gratis: { fit: 'Untuk outlet pertama yang mau mulai.', feats: ['Halaman member dengan QR', 'Poin atau stempel', 'Badge Providea di halaman member'] },
     launch: { fit: 'Paket berbayar pertama, dengan integrasi POS.', feats: ['Integrasi POS', 'Poin dan stempel', 'Level member dan voucher', 'Riwayat poin, stempel, voucher, dan transaksi', 'Dashboard dasar', 'Notifikasi transaksi'] },
     growth: { fit: 'Untuk merek yang mulai menjalankan kampanye.', feats: ['Semua isi Launch', 'Segmen sendiri', 'Kampanye email dan WhatsApp', 'Pesan ulang tahun', 'Laporan retensi dan outlet', 'Ekspor laporan'] },
     scale: { fit: 'Untuk company dengan beberapa merek.', badge: 'Multi-merek', feats: ['Semua isi Growth', 'Multi-merek dan dashboard company', 'RFM dan CLV', 'Otomasi journey', 'API', 'Peran lanjutan', 'Dukungan prioritas'] },
@@ -406,7 +406,7 @@
         var tag = s === 'inc' ? '<span class="tag tag-success tag-sm">' + T('Termasuk') + '</span>' : s === 'need2' ? '<span class="pt-ad-why">' + T('Perlu 2 merek atau lebih') + '</span>' : s === 'no' ? '<span class="pt-ad-why">' + T('Tidak tersedia di {p}', { p: pname(p) }) + '</span>' : '';
         return '<label class="pt-ad' + (dis ? ' is-off' : '') + '"><span class="check"><input type="checkbox" data-in="addon" value="' + a.k + '"' + (on || s === 'inc' ? ' checked' : '') + (dis ? ' disabled' : '') + '><span class="check-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg></span></span>' +
           '<span class="pt-ad-t"><b>' + esc(a.name) + '</b>' + tag + '</span><span class="pt-ad-p num">' + rp(a.m) + (a.usage ? ' + ' + T('pemakaian') : '') + '</span></label>';
-      }).join('') + '<p class="pt-hint pt-ad-note">' + ic('device-tablet', 14) + '<span>' + T('Kasir Providea: untuk outlet tanpa POS terhubung, harga per outlet dibahas saat penawaran.') + '</span></p></fieldset>' +
+      }).join('') + '</fieldset>' +
       '<div class="pt-fields">' +
       stepper('waMkt', p.campaigns ? T('Sekitar {p} per pesan: tarif Meta {m} + 10%.', { p: rp(WA.mkt * (1 + WA.fee)), m: rpd(WA.mkt) }) : T('Kampanye WhatsApp mulai Growth.'), !p.campaigns) +
       stepper('waUtil', T('Sekitar {p} per pesan: tarif Meta {m} + 10%.', { p: rp(WA.util * (1 + WA.fee)), m: rpd(WA.util) })) +
@@ -481,8 +481,7 @@
   function secAddon() {
     var all = ptag(T('Semua paket'), false), paid = ptag(T('Semua paket berbayar'), false);
     var groups = [
-      { g: T('Semua add-on'), rows: ADDONS.map(function (a) { return [esc(a.name), rp(a.m) + ' ' + T('/ bulan') + (a.usage ? ' + ' + T('pemakaian') : ''), T(ADD_X[a.k]), addonPlans(a)]; }).concat([
-        ['Kasir Providea', T('Per outlet, lewat penawaran'), T('Kasir Providea: untuk outlet tanpa POS terhubung, harga per outlet dibahas saat penawaran.'), all]]) },
+      { g: T('Semua add-on'), rows: ADDONS.map(function (a) { return [esc(a.name), rp(a.m) + ' ' + T('/ bulan') + (a.usage ? ' + ' + T('pemakaian') : ''), T(ADD_X[a.k]), addonPlans(a)]; }) },
       { g: T('Pemakaian WhatsApp: tarif Meta + 10%'), rows: [
         [T('Pesan marketing'), T('sekitar {p} per pesan', { p: rp(WA.mkt * 1.1) }), T('Tarif Meta {m} + 10%. Untuk kampanye dan promo.', { m: rpd(WA.mkt) }), ptag('Growth') + ptag('Scale') + ptag('Enterprise')],
         [T('Pesan notifikasi dan autentikasi'), T('sekitar {p} per pesan', { p: rp(WA.util * 1.1) }), T('Tarif Meta {m} + 10%. Untuk struk, poin masuk, dan kode masuk.', { m: rpd(WA.util) }), all]] },
@@ -511,7 +510,7 @@
     ['heart-handshake', 'Merek', 'Berulang', 'Merek di atas kuota paket.', 'Rp199.000 per merek'],
     ['building-store', 'Outlet', 'Berulang', 'Outlet di atas kuota. Makin besar paket, makin murah per outlet.', 'Rp149.000 sampai Rp199.000'],
     ['users-group', 'Bundel user dan member', 'Berulang', 'Untuk tim dan basis member yang tumbuh.', 'Rp99.000 per 5 user, Rp149.000 per 10.000 member'],
-    ['puzzle', 'Add-on', 'Berulang', 'Modul tambahan: analitik, otomasi, lintas merek, API, dan Kasir Providea untuk outlet tanpa POS terhubung.', 'Rp199.000 sampai Rp299.000; Kasir Providea lewat penawaran'],
+    ['puzzle', 'Add-on', 'Berulang', 'Modul tambahan: analitik, otomasi, lintas merek, dan API.', 'Rp199.000 sampai Rp299.000'],
     ['brand-whatsapp', 'Pemakaian WhatsApp', 'Pemakaian', 'Tarif Meta ditambah 10% biaya layanan.', 'Sekitar Rp392 sampai Rp645 per pesan'],
     ['rocket', 'Setup, migrasi, integrasi khusus', 'Sekali bayar', 'Onboarding, pindah data member, dan konektor khusus.', 'Setup Rp500.000 sampai Rp3.000.000'],
     ['headset', 'Dukungan khusus', 'Kontrak', 'Tim dukungan dan SLA untuk klien besar.', 'Sesuai kontrak']
@@ -667,10 +666,9 @@
       ['loyalty.tiers', 'Level member', ['', 1, 1, 1, 1]],
       ['loyalty.vouchers', 'Voucher', ['', 1, 1, 1, 1]],
       ['loyalty.cross_brand', 'Loyalty lintas merek', ['', '', '', 'a', 1]]] },
-    { g: 'Integrasi dan kasir', rows: [
+    { g: 'Integrasi POS', rows: [
       ['pos.connector', 'Integrasi POS', ['', 1, 1, 1, 1]],
-      ['api.access', 'API dan webhook', ['', 'a', 'a', 1, 1]],
-      ['pos.providea_cashier', 'Kasir Providea, untuk outlet tanpa POS terhubung', ['a', 'a', 'a', 'a', 'a']]] },
+      ['api.access', 'API dan webhook', ['', 'a', 'a', 1, 1]]] },
     { g: 'Pesan dan kampanye', rows: [
       ['notify.transaction', 'Notifikasi transaksi', [1, 1, 1, 1, 1]],
       ['segments.custom', 'Segmen sendiri', ['', '', 1, 1, 1]],
@@ -793,7 +791,7 @@
 
   /* ══ 9. roadmap board ══ */
   var ROAD = [
-    { k: 'Pilot', when: '20 hari kerja, Desember 2026', dot: 'success', items: ['Fondasi tenant, merek, dan outlet', 'Peran (RBAC) dan entitlement', 'Member tanpa aplikasi, poin, dan stempel', 'Konektor POS pertama', 'Kasir Providea untuk outlet tanpa POS terhubung', 'Invoice manual'] },
+    { k: 'Pilot', when: '20 hari kerja, Desember 2026', dot: 'success', items: ['Fondasi tenant, merek, dan outlet', 'Peran (RBAC) dan entitlement', 'Member tanpa aplikasi, poin, dan stempel', 'Integrasi POS pertama', 'Invoice manual'] },
     { k: 'Fase 2', when: 'Setelah pilot terbukti', dot: 'info', items: ['Mesin billing', 'Onboarding self-serve', 'Segmen dan kampanye', 'Dashboard rujukan iSeller'] },
     { k: 'Fase 3', when: 'Setelah fase 2', dot: 'neutral', items: ['Otomasi', 'Loyalty lintas merek', 'RFM dan CLV', 'API'] },
     { k: 'Fase 4', when: 'Setelah fase 3', dot: 'neutral', items: ['POS lain', 'White label', 'Franchise', 'Dashboard partner'] }
