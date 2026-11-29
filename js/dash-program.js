@@ -948,11 +948,21 @@
     (old || []).forEach(function (o) { if (!list.some(function (l) { return l.name === o.name; })) list.push({ id: o.id || P.uid('o'), name: o.name, addr: o.addr && o.addr !== 'Alamat contoh' ? o.addr : '', apt: '', phone: '', country: 'Indonesia', prov: 'DKI Jakarta', city: '', zip: '', lat: null, lng: null, tax: 10, receipt: 'member', main: false, active: o.live !== false, contact: { name: '', email: '', web: '', social: '' }, opened: o.opened || t, pos: POS_OPT.indexOf(o.pos) >= 0 ? o.pos : POS_OPT[0], tablets: o.live ? 1 : 0 }); });
     return list;
   }
-  var ROLES5 = [['owner', 'Pemilik', 'brand'], ['manager', 'Manajer', 'info'], ['cashier', 'Kasir', ''], ['marketing', 'Marketing', 'outline'], ['viewer', 'Viewer', 'outline']];
-  var PERM5 = [['Lihat ringkasan dan laporan', 1, 1, 0, 1, 1], ['Cari member dan tambah penjualan', 1, 1, 1, 0, 0], ['Pakai voucher dan bayar pakai poin', 1, 1, 1, 0, 0], ['Batalkan penjualan dengan alasan', 1, 1, 1, 0, 0], ['Ubah tier manual dengan alasan', 1, 1, 0, 0, 0],
-    ['Kelola voucher', 1, 1, 0, 1, 0], ['Buat segmen dan kirim campaign', 1, 0, 0, 1, 0], ['Ubah aturan tier dan poin', 1, 0, 0, 0, 0], ['Ekspor data member', 1, 0, 0, 0, 0], ['Kelola outlet dan staf', 1, 0, 0, 0, 0]];
+  /* 29 Nov 2026 (iSeller "User Role"): roles live per brand. Pemilik is fixed; the four default roles can get other
+     permissions; owners can add their own roles. Permissions are dashboard actions only: sales happen in the brand's POS. */
+  var PERMS = [['view', 'Lihat ringkasan dan laporan'], ['member', 'Lihat dan tambah member'], ['memberEdit', 'Ubah data dan izin member'], ['tierOv', 'Ubah tier manual dengan alasan'],
+    ['voucher', 'Kelola voucher'], ['campaign', 'Buat segmen dan kirim campaign'], ['rules', 'Ubah aturan tier dan poin'], ['export', 'Ekspor data member'], ['staff', 'Kelola outlet, staf, dan peran']];
+  function rSeed() {
+    function R(id, name, kind, perms) { return { id: id, name: name, kind: kind, base: 1, perms: perms }; }
+    return [R('owner', 'Pemilik', 'brand', PERMS.map(function (x) { return x[0]; })), R('manager', 'Manajer', 'info', ['view', 'member', 'memberEdit', 'tierOv', 'voucher']),
+      R('cashier', 'Kasir', '', ['member']), R('marketing', 'Marketing', 'outline', ['view', 'voucher', 'campaign']), R('viewer', 'Viewer', 'outline', ['view'])];
+  }
+  function roles() { return perBrand('roles', rSeed); }
   var PIN_ROLES = { owner: 1, manager: 1, cashier: 1 };
-  function roleOf(k) { return ROLES5.filter(function (r) { return r[0] === k; })[0] || ROLES5[2]; }
+  function roleRec(k) { var l = roles(); return by(l, k) || by(l, 'cashier') || l[0]; }
+  function roleName(r) { return r.base ? T.text(r.name) : r.name; }
+  /* [id, label, tag kind]: the label is already in the active language; escape it where it is shown */
+  function roleOf(k) { var r = roleRec(k); return [r.id, roleName(r), r.kind || 'outline']; }
   function sSeed(b) {
     var t = Date.now(), O = function (i) { return 'o-' + b + '-' + i; };
     function S(id, name, role, outs, last, pinD, o) { var s = { id: id, name: name, email: slug(name).replace('-', '.') + '@example.com', phone: '0813' + String(77000000 + name.length * 1231 + id.length * 97).slice(0, 8), role: role, outlets: outs, pinAt: pinD ? t - pinD * DAY : 0, active: true, last: last ? t - last : 0 }; for (var k in o) s[k] = o[k]; return s; }
@@ -986,7 +996,7 @@
     var sRows = st.map(function (s0) {
       var s = sView(s0), r0 = roleOf(s.role);
       return '<tr class="is-clickable' + (s.active ? '' : ' is-off') + '" data-act="psEdit" data-id="' + s.id + '"><td><span class="m-cell"><span class="avatar avatar-neutral" style="width:32px;height:32px;font-size:12px">' + (s.id === 's-owner' && photo ? '<img src="' + photo + '" alt="">' : esc(P.initials(s.name))) + '</span><span class="m-cell-text"><span class="t-strong ellip">' + esc(s.name) + '</span><span class="t-small sec ellip">' + esc(s.email) + '</span>' + (s.active ? '' : '<span class="pg-only-m">' + tag('outline', T('Nonaktif')) + '</span>') + '</span></span></td>' +
-        '<td>' + tag(r0[2], T(r0[1])) + '</td><td class="hide-m"><span class="ellip pg-w-out" title="' + esc(sOutlets(s)) + '">' + esc(sOutlets(s)) + '</span></td>' +
+        '<td>' + tag(r0[2], esc(r0[1])) + '</td><td class="hide-m"><span class="ellip pg-w-out" title="' + esc(sOutlets(s)) + '">' + esc(sOutlets(s)) + '</span></td>' +
         '<td class="hide-m">' + (PIN_ROLES[s.role] ? (s.pinAt ? '<span class="pg-pin num" aria-label="' + esc(T.text('PIN diatur')) + '">••••</span>' : '<span class="muted">' + T('Belum diatur') + '</span>') : '') + '</td>' +
         '<td class="hide-m nowrap">' + (s.last ? P.ago(s.last) : '<span class="muted">' + T('Undangan terkirim') + '</span>') + '</td><td class="hide-m">' + (s.active ? tag('success', T('Aktif')) : tag('outline', T('Nonaktif'))) + '</td></tr>';
     }).join('');
@@ -995,15 +1005,60 @@
       '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('building-store', 16) + T('Semua outlet') + '<span class="npanel-count num">' + list.length + '</span></span><span class="npanel-action t-small sec pg-hide-m">' + T('{a} aktif · satu kartu member untuk semua outlet', { a: live }) + '</span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-outs"><thead><tr><th>' + T('Outlet') + '</th><th class="hide-m">' + T('Kota') + '</th><th class="hide-m">' + T('Telepon') + '</th><th class="al-right hide-m">' + T('Pajak') + '</th><th class="al-right hide-m">' + T('Staf') + '</th><th>' + T('Status') + '</th><th class="al-right"><span class="sr-only">' + T('Buka') + '</span></th></tr></thead><tbody>' + oRows + '</tbody></table></div>' +
       (many ? '<div class="pg-more">' + btn(oAll ? T('Tampilkan 6 outlet') : T('Tampilkan semua {n} outlet', { n: list.length }), oAll ? 'chevron-up' : 'chevron-down', 'data-act="oAll"', 'ghost') + '</div>' : '') + '</div></div>' +
       '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('users', 16) + T('Staf') + '<span class="npanel-count num">' + st.length + '</span></span><span class="npanel-action t-small sec pg-hide-m">' + T('PIN kasir dipakai untuk ganti pengguna di aplikasi kasir') + '</span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-staff"><thead><tr><th>' + T('Nama') + '</th><th>' + T('Peran') + '</th><th class="hide-m">' + T('Outlet') + '</th><th class="hide-m">' + T('PIN kasir') + '</th><th class="hide-m">' + T('Terakhir masuk') + '</th><th class="hide-m">' + T('Status') + '</th></tr></thead><tbody>' + sRows + '</tbody></table></div></div></div>' +
-      '<div class="dash-2 mt-16">' + npanel(T('Hak akses per peran'), 'shield-lock', permMobile() + '<div class="dtable-wrap pg-hide-m"><table class="dtable perm pg-perm"><thead><tr><th>' + T('Bisa') + '</th>' + ROLES5.map(function (r0) { return '<th>' + T(r0[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' + PERM5.map(function (p) { return '<tr><td>' + T(p[0]) + '</td>' + [1, 2, 3, 4, 5].map(function (k) { return '<td>' + (p[k] ? yes : no) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>') +
+      '<div class="dash-2 mt-16">' + rolesPanel(st) +
         npanel(T('Log audit'), 'list-details', '<div class="timeline">' + P.S.audit.slice(0, 8).map(function (a) { return '<div class="tl-item tl-signed"><span class="tl-mark"></span><span class="tl-main"><span class="tl-title" style="font-weight:400">' + esc(T.text(a.what, av(a.v))) + '</span><span class="tl-sub">' + esc(a.who) + ' · ' + P.ago(a.at) + '</span></span></div>'; }).join('') + '</div>') + '</div>';
   };
   Object.assign(window.ICONS, { 'chevron-up': '<path d="M6 15l6 -6l6 6"/>' });
-  var permRole = 'cashier';
-  function permMobile() {
-    var k = ROLES5.map(function (r) { return r[0]; }).indexOf(permRole) + 1;
-    return '<div class="pg-only-m pg-perm-m">' + fld(T('Peran'), selH('id="permRole"', ROLES5.map(function (r) { return [r[0], T(r[1])]; }), permRole)) +
-      '<ul>' + PERM5.map(function (p) { return '<li class="' + (p[k] ? 'is-yes' : 'is-no') + '">' + ic(p[k] ? 'check' : 'minus', 16) + '<span>' + T(p[0]) + '</span></li>'; }).join('') + '</ul></div>';
+  function rolesPanel(st) {
+    var list = roles(), n = PERMS.length;
+    var rows = list.map(function (r) {
+      var cnt = st.filter(function (x) { return x.role === r.id; }).length, pc = r.id === 'owner' ? n : r.perms.length;
+      return '<tr class="is-clickable" data-act="roleEdit" data-id="' + r.id + '"><td>' + tag(r.kind || 'outline', esc(roleName(r))) + '</td><td class="num nowrap">' + T('{a} dari {b}', { a: pc, b: n }) + '</td>' +
+        '<td class="al-right num">' + P.num(cnt) + '</td><td class="hide-m sec">' + (r.id === 'owner' ? T('Tetap') : r.base ? T('Bawaan') : T('Buatan sendiri')) + '</td><td class="al-right pg-chev">' + ic('chevron-right', 16) + '</td></tr>';
+    }).join('');
+    return '<div class="npanel"><header class="npanel-head"><span class="npanel-title">' + ic('shield-lock', 16) + T('Peran') + '<span class="npanel-count num">' + list.length + '</span></span><span class="npanel-action">' + btn(T('Tambah peran'), 'plus', 'data-act="roleAdd"', 'ghost') + '</span></header><div class="npanel-body pad-none">' +
+      '<div class="dtable-wrap"><table class="dtable pg-roles"><thead><tr><th>' + T('Peran') + '</th><th>' + T('Hak akses') + '</th><th class="al-right">' + T('Staf') + '</th><th class="hide-m">' + T('Jenis') + '</th><th><span class="sr-only">' + T('Buka') + '</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="t-small sec pg-groups-note">' + T('Klik peran untuk melihat atau mengubah hak aksesnya. Penjualan tetap di POS brand.') + '</p></div></div>';
+  }
+  ACT.roleAdd = function () { roleModal(null); };
+  ACT.roleEdit = function (el) { var r = by(roles(), el.dataset.id); if (r) roleModal(r); };
+  function roleModal(r0) {
+    var isNew = !r0, lock = !!(r0 && r0.id === 'owner'), base = !!(r0 && r0.base), list = roles(), used = r0 ? staff().filter(function (x) { return x.role === r0.id; }).length : 0;
+    var rs = r0 ? clone(r0) : { id: P.uid('r-'), name: '', kind: 'outline', base: 0, perms: ['view'] };
+    if (lock) rs.perms = PERMS.map(function (x) { return x[0]; });
+    var body = '<div class="stack" style="--gap:14px">' +
+      (base ? '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Nama peran') + '</span><span class="lv-value t-strong">' + esc(roleName(rs)) + '</span></div></div>'
+        : fld(T('Nama peran'), inH('data-rf="name" maxlength="30" autocomplete="off" placeholder="' + esc(T.text('Contoh: Kepala outlet')) + '"', rs.name), { req: 1, err: 'rnE' })) +
+      '<div class="field"><span class="field-label">' + T('Hak akses') + '</span><div class="pg-checklist pg-perms">' + PERMS.map(function (x) { return chk('data-rp="' + x[0] + '"', rs.perms.indexOf(x[0]) >= 0, T(x[1]), lock); }).join('') + '</div><span class="field-error" id="rpE" hidden></span>' +
+      (lock ? '<span class="field-hint">' + T('Pemilik selalu punya semua hak akses.') + '</span>' : '') + '</div>' +
+      (r0 ? '<p class="t-small sec">' + T('{n} staf memakai peran ini.', { n: used }) + '</p>' : '') + '</div>';
+    var del = !isNew && !base ? '<button type="button" class="btn btn-ghost" id="rdel">' + ic('trash', 16) + '<span class="btn-label">' + T('Hapus peran') + '</span></button><span class="grow"></span>' : '';
+    var foot = del + '<button type="button" class="btn btn-secondary" data-close>' + T(lock ? 'Tutup' : 'Batal') + '</button>' + (lock ? '' : '<button type="button" class="btn btn-primary" id="rgo">' + T(isNew ? 'Tambah peran' : 'Simpan') + '</button>');
+    var md = P.modal({ title: isNew ? T('Tambah peran') : T('Peran {r}', { r: roleName(rs) }), desc: lock ? T('Peran tetap. Tidak bisa diubah.') : T('Atur apa yang bisa dilakukan staf dengan peran ini di dashboard.'), width: 560, body: body, foot: foot });
+    md.el.addEventListener('input', function (e) { if (e.target.dataset.rf === 'name') { rs.name = e.target.value; showErr(md, 'rnE', ''); } });
+    md.el.addEventListener('change', function (e) { var k = e.target.dataset.rp; if (!k || lock) return; var i = rs.perms.indexOf(k); if (e.target.checked && i < 0) rs.perms.push(k); if (!e.target.checked && i >= 0) rs.perms.splice(i, 1); showErr(md, 'rpE', ''); });
+    var go = md.el.querySelector('#rgo'), dl = md.el.querySelector('#rdel');
+    if (go) go.onclick = function () {
+      var nm = String(rs.name || '').trim(), ok = true;
+      if (!base) {
+        var clash = list.some(function (x) { return x.id !== rs.id && roleName(x).toLowerCase() === nm.toLowerCase(); });
+        showErr(md, 'rnE', !nm ? T('Beri nama peran.') : clash ? T('Nama ini sudah dipakai peran lain.') : ''); if (!nm || clash) ok = false;
+      }
+      showErr(md, 'rpE', rs.perms.length ? '' : T('Pilih minimal satu hak akses.')); if (!rs.perms.length) ok = false;
+      if (!ok) return;
+      rs.perms = PERMS.map(function (x) { return x[0]; }).filter(function (k) { return rs.perms.indexOf(k) >= 0; });
+      if (!base) rs.name = nm;
+      if (isNew) list.push(rs); else list[list.indexOf(r0)] = rs;
+      audit(isNew ? 'Membuat peran {r}' : 'Mengubah hak akses peran {r}', { r: roleName(rs) }); P.save(); md.close(); rerender();
+      P.toast(isNew ? T('Peran ditambahkan') : T('Peran disimpan'));
+    };
+    if (dl) dl.onclick = function () {
+      if (used) { P.toast(T('Pindahkan dulu {n} staf ke peran lain.', { n: used }), 'alert-triangle'); return; }
+      md.close();
+      confirmBox({ title: T('Hapus peran {r}?', { r: roleName(r0) }), desc: T('Peran yang dihapus tidak bisa dikembalikan.'), go: T('Hapus peran'), icon: 'trash', ok: function () {
+        list.splice(list.indexOf(r0), 1); audit('Menghapus peran {r}', { r: roleName(r0) }); P.save(); rerender(); P.toast(T('Peran dihapus'));
+      } });
+    };
   }
   ACT.oAll = function () { oAll = !oAll; rerender(); };
   ACT.poOpen = function (el) { location.hash = '#/outlet/' + el.dataset.id; };
@@ -1048,7 +1103,6 @@
   }
   function setLatLng(lat, lng) { var o = oD.o; o.lat = Math.round(lat * 10000) / 10000; o.lng = Math.round(lng * 10000) / 10000; var a = app.querySelector('[data-o="lat"]'), b = app.querySelector('[data-o="lng"]'); if (a) a.value = o.lat; if (b) b.value = o.lng; placePin(); }
   AFTER.outlet = function (r) {
-    var pr = document.getElementById('permRole'); if (pr) pr.onchange = function () { permRole = pr.value; rerender(); };
     if (!r.id || !oD) return;
     var root = app.querySelector('.of-layout'); if (!root) return;
     function put(el) { var k = el.dataset.o, v = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; if (k.indexOf('contact.') === 0) oD.o.contact[k.slice(8)] = v; else oD.o[k] = v; if (k === 'lat' || k === 'lng') placePin(); }
@@ -1104,8 +1158,8 @@
   ACT.invite = function () { staffModal(null); };
   ACT.psEdit = function (el) { var s = by(staff(), el.dataset.id); if (s) staffModal(s); };
   function roleSummary(role) {
-    var k = ROLES5.map(function (r) { return r[0]; }).indexOf(role) + 1, can = PERM5.filter(function (p) { return p[k]; });
-    return '<div class="pg-role-sum"><span class="t-small sec">' + T('Peran ini bisa:') + '</span><ul>' + can.map(function (p) { return '<li>' + ic('check', 14) + '<span>' + T(p[0]) + '</span></li>'; }).join('') + '</ul>' + (role === 'viewer' ? '<span class="t-small sec">' + T('Hanya melihat. Tidak bisa mengubah apa pun.') + '</span>' : '') + '</div>';
+    var r = roleRec(role), can = PERMS.filter(function (x) { return r.id === 'owner' || r.perms.indexOf(x[0]) >= 0; });
+    return '<div class="pg-role-sum"><span class="t-small sec">' + T('Peran ini bisa:') + '</span><ul>' + can.map(function (x) { return '<li>' + ic('check', 14) + '<span>' + T(x[1]) + '</span></li>'; }).join('') + '</ul>' + (can.length === 1 && can[0][0] === 'view' ? '<span class="t-small sec">' + T('Hanya melihat. Tidak bisa mengubah apa pun.') + '</span>' : '') + '</div>';
   }
   function staffModal(s0) {
     var isNew = !s0, outs = outlets(), isOwner = s0 && s0.id === 's-owner';
@@ -1115,7 +1169,7 @@
       var pinRole = !!PIN_ROLES[ss.role];
       return '<div class="stack" style="--gap:14px"><div class="grid cols-2" style="--gap:12px">' + fld(T('Nama'), inH('data-sf="name" maxlength="40" autocomplete="off"', ss.name), { req: 1, err: 'snE', cls: 'of-full' }) +
         fld(T('Email'), inH('data-sf="email" type="email" maxlength="60" autocomplete="off"', ss.email), { req: 1, err: 'seE', hint: isNew ? T('Link masuk dikirim ke email ini.') : '' }) + fld(T('Telepon'), inH('data-sf="phone" inputmode="tel" maxlength="16" autocomplete="off"', ss.phone)) + '</div>' +
-        fld(T('Peran'), selH('data-sf="role"' + (isOwner ? ' disabled' : ''), ROLES5.filter(function (r) { return isOwner || r[0] !== 'owner'; }).map(function (r) { return [r[0], T(r[1])]; }), ss.role), { hint: isOwner ? T('Peran pemilik hanya bisa dipindah oleh admin Providea.') : '' }) + roleSummary(ss.role) +
+        fld(T('Peran'), selH('data-sf="role"' + (isOwner ? ' disabled' : ''), roles().filter(function (r) { return isOwner || r.id !== 'owner'; }).map(function (r) { return [r.id, roleName(r)]; }), ss.role), { hint: isOwner ? T('Peran pemilik hanya bisa dipindah oleh admin Providea.') : '' }) + roleSummary(ss.role) +
         '<div class="field"><span class="field-label">' + T('Outlet') + '</span>' + (ss.role === 'owner' ? '<span class="t-small sec">' + T('Pemilik selalu punya akses ke semua outlet.') + '</span>' :
           chk('data-sf="oAll"', ss.oAll, T('Semua outlet, termasuk outlet baru')) + (ss.oAll ? '' : '<div class="pg-checklist">' + outs.map(function (o) { return chk('data-so="' + o.id + '"', ss.outlets.indexOf(o.id) >= 0, esc(o.name) + (o.active ? '' : ' <span class="t-small muted">· ' + T('nonaktif') + '</span>'), !o.active && ss.outlets.indexOf(o.id) < 0); }).join('') + '</div>')) + '<span class="field-error" id="soE" hidden></span></div>' +
         (pinRole ? '<div class="field"><span class="field-label">' + T('PIN kasir') + '</span>' + (isNew ? inH('data-sf="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="new-password" placeholder="' + esc(T.text('4 angka')) + '" aria-label="' + esc(T.text('PIN kasir')) + '"', '', '', '', 'pg-w160') + '<span class="field-hint">' + T('Untuk ganti pengguna di aplikasi kasir. Kosongkan bila staf mengatur PIN sendiri saat pertama masuk.') + '</span><span class="field-error" id="spE" hidden></span>'
@@ -1123,7 +1177,7 @@
         (isNew ? '' : '<div class="pg-trow-box">' + trow(T('Aktif'), isOwner ? T('Akun pemilik tidak bisa dinonaktifkan.') : T('Staf nonaktif tidak bisa masuk. Riwayatnya tetap tersimpan.'), tgl(ss.active, 'data-act="ssTgl"' + (isOwner ? ' disabled' : ''), T('Aktif'))) + '</div>') + '</div>';
     }
     var foot = '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="ssGo">' + (isNew ? ic('mail', 18) + '<span class="btn-label">' + T('Kirim undangan') + '</span>' : T('Simpan')) + '</button>';
-    var md = P.modal({ title: isNew ? T('Tambah staf') : T('Ubah staf {n}', { n: ss.name }), desc: isNew ? T('Staf menerima link masuk lewat email. Tanpa kata sandi.') : esc(T.text(roleOf(ss.role)[1])) + (ss.last ? ' · ' + T('terakhir masuk {a}', { a: P.ago(ss.last) }) : ''), width: 560, body: body(), foot: foot });
+    var md = P.modal({ title: isNew ? T('Tambah staf') : T('Ubah staf {n}', { n: ss.name }), desc: isNew ? T('Staf menerima link masuk lewat email. Tanpa kata sandi.') : esc(roleOf(ss.role)[1]) + (ss.last ? ' · ' + T('terakhir masuk {a}', { a: P.ago(ss.last) }) : ''), width: 560, body: body(), foot: foot });
     function redraw() { var sc = md.body.scrollTop; md.set(body(), foot); md.body.scrollTop = sc; wire(); }
     md.el.addEventListener('input', function (e) { var k = e.target.dataset.sf; if (k && e.target.type !== 'checkbox' && e.target.tagName !== 'SELECT') { ss[k] = k === 'pin' ? e.target.value.replace(/\D/g, '').slice(0, 4) : e.target.value; if (k === 'pin') e.target.value = ss.pin; } });
     md.el.addEventListener('change', function (e) {

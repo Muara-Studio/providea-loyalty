@@ -202,3 +202,19 @@ Object.assign(window.EN, {
   'Pengingat poin hangus': 'Points expiry reminder', 'Dikirim 14 hari sebelumnya, lewat saluran yang diizinkan member.': 'Sent 14 days before, through a channel the member allowed.',
   'Email dan WhatsApp': 'Email and WhatsApp'
 });
+
+/* 29 Nov 2026: custom staff roles */
+Object.assign(window.EN, {
+  'Lihat ringkasan dan laporan': 'See the summary and reports', 'Lihat dan tambah member': 'See and add members', 'Ubah data dan izin member': 'Edit member data and consent',
+  'Ubah tier manual dengan alasan': 'Change a tier by hand, with a reason', 'Kelola voucher': 'Manage vouchers', 'Buat segmen dan kirim campaign': 'Build segments and send campaigns',
+  'Ubah aturan tier dan poin': 'Change tier and points rules', 'Ekspor data member': 'Export member data', 'Kelola outlet, staf, dan peran': 'Manage outlets, staff and roles',
+  '{a} dari {b}': '{a} of {b}', 'Tetap': 'Fixed', 'Bawaan': 'Default', 'Buatan sendiri': 'Custom', 'Peran': 'Role', 'Hak akses': 'Permissions', 'Staf': 'Staff', 'Jenis': 'Type', 'Buka': 'Open',
+  'Tambah peran': 'Add role', 'Klik peran untuk melihat atau mengubah hak aksesnya. Penjualan tetap di POS brand.': 'Click a role to see or change its permissions. Sales stay in the brand’s POS.',
+  'Nama peran': 'Role name', 'Contoh: Kepala outlet': 'Example: Outlet lead', 'Pemilik selalu punya semua hak akses.': 'The owner always has every permission.',
+  '{n} staf memakai peran ini.': '{n} staff use this role.', 'Hapus peran': 'Delete role', 'Tutup': 'Close', 'Peran {r}': 'Role {r}', 'Peran tetap. Tidak bisa diubah.': 'A fixed role. It cannot be changed.',
+  'Atur apa yang bisa dilakukan staf dengan peran ini di dashboard.': 'Set what staff with this role can do in the dashboard.', 'Beri nama peran.': 'Name the role.',
+  'Nama ini sudah dipakai peran lain.': 'Another role already uses this name.', 'Pilih minimal satu hak akses.': 'Choose at least one permission.',
+  'Membuat peran {r}': 'Created role {r}', 'Mengubah hak akses peran {r}': 'Changed the permissions of role {r}', 'Peran ditambahkan': 'Role added', 'Peran disimpan': 'Role saved',
+  'Pindahkan dulu {n} staf ke peran lain.': 'Move the {n} staff to another role first.', 'Hapus peran {r}?': 'Delete role {r}?', 'Peran yang dihapus tidak bisa dikembalikan.': 'A deleted role cannot be restored.',
+  'Menghapus peran {r}': 'Deleted role {r}', 'Peran dihapus': 'Role deleted'
+});

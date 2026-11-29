@@ -203,3 +203,5 @@
 }
   /* customer groups panel (29 Nov 2026) */
   .pg-groups-note { padding: 12px 16px; margin: 0; border-top: 1px solid var(--border-default); }
+  /* role permissions: one column so no label is cut (29 Nov 2026) */
+  .pg-checklist.pg-perms { grid-template-columns: minmax(0, 1fr); max-height: none; }
