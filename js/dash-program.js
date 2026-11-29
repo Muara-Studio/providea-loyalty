@@ -716,16 +716,16 @@
   var tD = null; /* { b, R, del: [{k, to}], base } */
   function prepTiers(R) {
     var def = P.BRAND.ben || {};
-    R.basis = R.basis === 'points' ? 'points' : 'spend';
+    R.basis = R.basis === 'spend' ? 'spend' : 'points';
     R.tiers.forEach(function (t, i) {
-      t._k = t.id; if (!t.period) t.period = i ? (R.period || 'rolling') : 'none';
+      t._k = t.id; if (!t.period) t.period = i ? (R.period || 'none') : 'none';
       if (!Array.isArray(t.ben)) t.ben = (def[t.id] || []).slice();
       if (!t.keep) t.keep = { on: false, min: 0 }; if (t.grace == null) t.grace = i ? 30 : 0;
       if (t.pts == null) t.pts = Math.round(t.min / (R.earnPer || 10000));
     });
     return R;
   }
-  function tierClean(R) { var d = clone(R); delete d.preview; d.tiers.forEach(function (t) { delete t._k; }); d.period = (d.tiers[1] || d.tiers[0]).period || 'rolling'; if (d.period === 'none') d.period = 'rolling'; return d; }
+  function tierClean(R) { var d = clone(R); delete d.preview; d.tiers.forEach(function (t) { delete t._k; }); d.period = (d.tiers[1] || d.tiers[0]).period || 'none'; return d; }
   function tierDraft() { if (!tD || tD.b !== bk()) { var R = prepTiers(clone(P.S.rules)); tD = { b: bk(), R: R, del: [], base: JSON.stringify(tierClean(R)) }; } return tD.R; }
   function thr(R, t) { return R.basis === 'points' ? +t.pts || 0 : +t.min || 0; }
   function tierSort(R) {

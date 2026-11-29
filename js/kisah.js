@@ -25,7 +25,7 @@
       solved: [
         ['users', 'Belum ada data pelanggan', 'Nomor HP jadi ID member. Pelanggan daftar di kasir dalam 30 detik.'],
         ['rubber-stamp', 'Pelanggan baru tidak punya alasan untuk kembali', 'Kartu stempel 10 cup. Stempel ke-10 menjadi cup kecil gratis.'],
-        ['crown', 'Pelanggan tetap dilayani sama dengan pelanggan baru', 'Tier Gold dan Platinum naik otomatis dari belanja 12 bulan, dengan poin 1,25× dan 1,5×.'],
+        ['crown', 'Pelanggan tetap dilayani sama dengan pelanggan baru', 'Tier Gold dan Platinum naik otomatis saat poin tier mencapai target, dengan poin 1,25× dan 1,5×.'],
         ['brand-whatsapp', 'Pelanggan yang berhenti datang tidak terlihat', 'Member yang 30 hari tidak datang menerima satu pesan WhatsApp dengan voucher.']],
       photo: 'img/kamtono/cafe-counter-', photoAlt: 'Ilustrasi meja kasir Kamtono: tablet kasir dan HP member',
       hpAlt: 'Halaman member Kamtono di HP: kartu Gold Rina dengan 186 poin',
@@ -41,7 +41,7 @@
       mods: [
         ['Minggu 1', 'QR di meja kasir', 'Kasir mengajak daftar saat pelanggan bayar. Kode masuk lewat WhatsApp, dan kartu member langsung terbuka di browser HP.', 'card'],
         ['Bulan 1', 'Kartu stempel 10 cup', 'Setiap cup menambah satu stempel. Member baru mendapat voucher sambutan: gratis topping.', 'stamps'],
-        ['Bulan 2', 'Tier Gold dan Platinum', 'Gold mulai belanja Rp1.500.000 dan Platinum mulai Rp4.000.000 dalam 12 bulan. Pelanggan tetap mendapat poin 1,25× dan 1,5×.', 'tiers'],
+        ['Bulan 2', 'Tier Gold dan Platinum', 'Gold mulai 150 poin tier dan Platinum mulai 400 poin tier. Pelanggan tetap mendapat poin 1,25× dan 1,5×.', 'tiers'],
         ['Bulan 3 dan 4', 'Pengingat WhatsApp', 'Member yang 30 hari tidak datang menerima satu pesan dengan voucher. Biaya kirim terlihat sebelum pesan dikirim.', 'wa']],
       wa: 'Halo Rina, sudah 30 hari kamu tidak mampir. Ada voucher gratis topping untuk kunjungan berikutnya, berlaku 14 hari.',
       voucher: ['Gratis topping', 'KMT-GT7-Q4M'],
@@ -192,7 +192,7 @@
   function tiers() {
     return '<div class="ks-tiers">' + [['silver', 0, '1×'], ['gold', 1500000, '1,25×'], ['platinum', 4000000, '1,5×']].map(function (t) {
       return '<div class="ks-tr' + (t[0] === 'gold' ? ' is-me' : '') + '">' + P.tierTag(P.tierById(t[0]), true) + '<span class="num">' + (t[1] ? T('mulai {r}', { r: P.rp(t[1]) }) : T('Saat daftar')) + '</span><b class="num">' + t[2] + '</b></div>'; }).join('') +
-      '<div class="ks-bar" aria-hidden="true"><i style="width:43.6%"></i></div><small class="num">' + T('Rina: {r} lagi ke Platinum', { r: P.rp(2258000) }) + '</small></div>';
+      '<div class="ks-bar" aria-hidden="true"><i style="width:43.6%"></i></div><small class="num">' + T('Rina: {n} poin lagi ke Platinum', { n: P.num(226) }) + '</small></div>';
   }
   function wa() {
     return '<div class="ks-wa"><span class="ks-wa-h">' + brandIcon(24) + '<b>' + esc(C.name) + '</b>' + ic('brand-whatsapp', 16) + '</span><p>' + T(C.wa) + '</p>' +

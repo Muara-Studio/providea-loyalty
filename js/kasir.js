@@ -69,12 +69,12 @@
             '<label class="check" style="align-items:flex-start"><input type="checkbox" data-w="ok"' + (st.ok ? ' checked' : '') + ' required aria-required="true"><span class="check-box" style="margin-top:1px">' + ic('check', 14) + '</span><span class="check-label t-small">' + T('Pelanggan setuju dihubungi lewat WhatsApp') + ' <span class="field-req">*</span></span></label>' +
             '<span class="t-small muted">' + T('Izin promo dipilih pelanggan sendiri saat melengkapi pendaftaran di HP-nya.') + '</span>' +
             '<button type="button" class="btn btn-primary btn-block" data-w="send"' + (valid() ? '' : ' disabled') + '>' + ic('brand-whatsapp', 18) + '<span class="btn-label">' + T('Kirim undangan WhatsApp') + '</span></button>' +
-            '<span class="wa-cost-note" data-w="why">' + ic('info-circle', 14) + '<span>' + (valid() ? T('Pesan template utility, sekitar Rp357 sebelum PPN.') : T('Isi nomor dan centang persetujuan untuk mengirim.')) + '</span></span>') +
+            '<span class="wa-cost-note" data-w="why">' + ic('info-circle', 14) + '<span>' + (valid() ? T('Pesan memakai template WhatsApp utility.') : T('Isi nomor dan centang persetujuan untuk mengirim.')) + '</span></span>') +
         '</div></section>';
       md.set('<div class="wa-join">' + left + right + '</div>',
         '<button type="button" class="btn btn-ghost wa-foot-left" data-w="otp">' + ic('message-2', 18) + '<span class="btn-label">' + T('Daftar pakai kode OTP') + '</span></button><button type="button" class="btn btn-secondary" data-close>' + T('Tutup') + '</button>');
     }
-    function sync() { var b = md.el.querySelector('[data-w="send"]'), why = md.el.querySelector('[data-w="why"] span'); if (b) b.disabled = !valid(); if (why) why.textContent = valid() ? T('Pesan template utility, sekitar Rp357 sebelum PPN.') : T('Isi nomor dan centang persetujuan untuk mengirim.'); }
+    function sync() { var b = md.el.querySelector('[data-w="send"]'), why = md.el.querySelector('[data-w="why"] span'); if (b) b.disabled = !valid(); if (why) why.textContent = valid() ? T('Pesan memakai template WhatsApp utility.') : T('Isi nomor dan centang persetujuan untuk mengirim.'); }
     md.el.addEventListener('input', function (e) { var k = e.target.getAttribute('data-w'); if (k === 'phone' || k === 'name') { st[k] = e.target.value; sync(); } });
     md.el.addEventListener('change', function (e) { var k = e.target.getAttribute('data-w'); if (k === 'ok') { st.ok = e.target.checked; sync(); } else if (k === 'phone' && !W.phoneOk(st.phone)) { st.touched = true; draw(); } });
     md.el.addEventListener('click', function (e) {

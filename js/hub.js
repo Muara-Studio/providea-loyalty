@@ -86,7 +86,7 @@
     ['Apakah pelanggan harus unduh aplikasi?', 'Tidak. Halaman member terbuka di browser HP, dan kartu bisa disimpan di Apple Wallet atau Samsung Wallet. HP lain bisa memasang halaman member ke layar utama.'],
     ['Apakah bisa dipakai dengan POS yang sudah ada?', 'Bisa. Kasir tetap memakai POS yang sudah ada, dan member, poin, serta voucher terhubung lewat integrasi. Providea Loyalty tidak mengganti POS.'],
     ['Bagaimana bila internet outlet putus?', 'Penjualan tetap tercatat di POS. Poin dikirim ke kartu member saat internet kembali.'],
-    ['Berapa biaya kirim promo?', 'Promo WhatsApp memakai tarif WhatsApp untuk Indonesia, sekitar Rp586 per pesan sebelum PPN 11%. Email dan notifikasi Wallet termasuk paket. Biaya selalu tampil sebelum kampanye dikirim.'],
+    ['Berapa biaya kirim promo?', 'Email promo termasuk paket. Promo WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran. Perkiraan biaya selalu tampil sebelum kampanye dikirim.'],
     ['Apakah poin bisa dicairkan jadi uang?', 'Tidak. Poin hanya dipakai sebagai potongan atau hadiah di merek itu sendiri, misalnya 1 poin = Rp500 saat bayar.'],
     ['Apakah data pelanggan aman?', 'Data disimpan di Jakarta. Persetujuan syarat terpisah dari izin promo, member bisa unduh atau hapus datanya, dan setiap ekspor tercatat di log audit.']
   ];
@@ -255,7 +255,7 @@
       '<span class="mx-chips"><span class="tag tag-outline num">' + T('1 poin / Rp10.000') + '</span><span class="tag tag-outline num">' + T('1 poin = Rp500') + '</span></span>';
     if (k === 'tier') return '<div class="mx-tiers">' + [['silver', 0, '1×'], ['gold', 1500000, '1,25×'], ['platinum', 4000000, '1,5×']].map(function (t) {
       return '<div class="mx-tr' + (t[0] === 'gold' ? ' is-me' : '') + '">' + tag(t[0]) + '<span class="num">' + (t[1] ? P.rp(t[1]) : T('Mulai')) + '</span><b class="num">' + t[2] + '</b></div>'; }).join('') + '</div>' +
-      '<div class="mx-bar" aria-hidden="true"><i style="width:43.6%"></i></div><small class="mx-small num">' + T('Rina: {r} lagi ke Platinum', { r: P.rp(2258000) }) + '</small>';
+      '<div class="mx-bar" aria-hidden="true"><i style="width:43.6%"></i></div><small class="mx-small num">' + T('Rina: {n} poin lagi ke Platinum', { n: P.num(226) }) + '</small>';
     return '<div class="mx-vc is-used"><span><b>' + T('Gratis topping') + '</b><small class="num">KMT-WL8-H2D</small></span><span class="tag tag-sm">' + T('Sudah dipakai') + '</span></div>' +
       '<div class="mx-vc"><span><b>' + T('Gratis topping') + '</b><small>' + T('Hadiah naik Gold') + '</small><small class="num">KMT-GT7-Q4M</small></span><span class="mx-qr">' + ic('qrcode', 34) + '</span></div>';
   }

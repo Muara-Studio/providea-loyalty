@@ -252,7 +252,7 @@
   function rules0(b) {
     var x = BR[b || db()];
     return {
-      type: 'both', earnPer: 10000, pointValue: 500, payMode: 'voucher', capSale: 50, capDay: 100, expiry: 12, period: 'rolling',
+      type: 'both', earnPer: 10000, pointValue: 500, payMode: 'voucher', capSale: 50, capDay: 100, expiry: 12, basis: 'points', period: 'none',
       stampGoal: x.goal, stampReward: 'Cup kecil gratis', bday: 25000,
       tiers: x.tiers.map(function (t) { return { id: t.id, name: t.name, min: t.min, mult: t.mult }; })
     };
@@ -421,7 +421,9 @@
         if (!s.R) { s.R = rulesAll(); if (s.rules) s.R.kamtono = s.rules; }
         delete s.rules;
         BRAND_IDS.forEach(function (b) { if (!s.R[b]) s.R[b] = rules0(b); });
-        if (s.rv !== 2) { BRAND_IDS.forEach(function (b) { s.R[b].tiers.forEach(function (t, i) { if (LEGACY_TIER[t.name] === i && BR[b].tiers[i]) t.name = BR[b].tiers[i].name; }); }); s.rv = 2; }
+        if ((s.rv || 0) < 2) { BRAND_IDS.forEach(function (b) { s.R[b].tiers.forEach(function (t, i) { if (LEGACY_TIER[t.name] === i && BR[b].tiers[i]) t.name = BR[b].tiers[i].name; }); }); s.rv = 2; }
+        /* 29 Nov 2026 (deck review): tiers rise on a points target, with no time window */
+        if (s.rv < 3) { BRAND_IDS.forEach(function (b) { var R = s.R[b]; R.basis = 'points'; R.period = 'none'; R.tiers.forEach(function (t) { t.period = 'none'; if (t.pts == null) t.pts = Math.round((t.min || 0) / (R.earnPer || 10000)); }); }); s.rv = 3; }
         /* saves from before v7 have members without source, consent log or order links: take the v7 sample members,
            sales, vouchers and inbox, and keep everything else (rules, campaigns, outlets, staff, other modules' data) */
         if (s.dv !== DV) { var f = seed(); ['members', 'log', 'vouchers', 'inbox', 'checkins', 'audit', 'me', 'receiptNo'].forEach(function (k) { s[k] = f[k]; }); delete s.wa; s.dv = DV; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e2) {} }
@@ -470,6 +472,9 @@
   function ol(name) { return name === 'Cempaka' ? B().outlet : name; }
   function vcode(c) { return String(c || '').replace(/^KMT-/, B().prefix + '-'); }
   function vcodeIn(c) { return String(c || '').trim().toUpperCase().replace(/^(MDY|BOB)-/, 'KMT-'); }
+  /* tier points: 1 per earnPer of all spend, before tier multipliers. Redeeming points never lowers them. */
+  function tierPts(m) { return Math.floor((m.spend || 0) / (S.rules.earnPer || 10000)); }
+  function tierTarget(t) { return t.pts != null ? +t.pts : Math.round((t.min || 0) / (S.rules.earnPer || 10000)); }
   function nextTier(m) { var t = tierOf(m), i = S.rules.tiers.indexOf(t); return S.rules.tiers[i + 1] || null; }
   function earnFor(amount, m) { return Math.min(S.rules.capSale, Math.floor(Math.floor(amount / S.rules.earnPer) * tierOf(m).mult)); }
   function earnedToday(m) { var d = new Date(); d.setHours(0, 0, 0, 0); return S.log.filter(function (l) { return l.memberId === m.id && l.kind === 'sale' && !l.void && l.at >= d.getTime(); }).reduce(function (a, l) { return a + l.points; }, 0); }
@@ -874,7 +879,7 @@
     get BRAND() { return B(); }, get CATALOG() { return catalog(); }, get MENU() { return B().menu; }, rules0: rules0,
     brand: function () { return BRAND_K; }, setBrand: setBrand, brandInfo: function (k) { return BR[k || db()]; }, BRANDS: BRAND_IDS,
     tierLook: tierLook, tierMean: tierMean, tn: tn, benefits: benefits, ol: ol, vcode: vcode, vcodeIn: vcodeIn, prodThumb: prodThumb,
-    save: save, reset: reset, member: member, tierOf: tierOf, tierById: tierById, nextTier: nextTier, earnFor: earnFor, earnedToday: earnedToday,
+    save: save, reset: reset, member: member, tierOf: tierOf, tierById: tierById, nextTier: nextTier, tierPts: tierPts, tierTarget: tierTarget, earnFor: earnFor, earnedToday: earnedToday,
     segOf: segOf, isTop: isTop, memberVouchers: memberVouchers, addAudit: addAudit, recordSale: recordSale, nextReceipt: nextReceipt,
     guid: guid, SOURCES: SOURCES, TAGS0: TAGS0, olx: olx, srcLabel: srcLabel, srcLine: srcLine, ctag: ctag, clast: clast, consentOff: consentOff, consentRequest: consentRequest, consentSet: consentSet,
     walletAdd: walletAdd, migFile: migFile, migPts: migPts, cidNext: cidNext, campName: campName, orders: orders, ledger: ledger, stampHist: stampHist, voucherHist: voucherHist,

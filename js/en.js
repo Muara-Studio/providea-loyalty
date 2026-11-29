@@ -771,3 +771,42 @@ Object.assign(window.EN, {
   'POS Kamtono di tablet: pesanan dengan member Rina, poin dan stempel yang didapat': 'Kamtono POS on a tablet: an order with member Rina, and the points and stamps earned',
   'POS Mendaya Ramen di tablet: pop-up check-in Rina dari QR meja': 'Mendaya Ramen POS on a tablet: Rina’s check-in pop-up from the table QR'
 });
+
+/* 29 Nov 2026: tiers rise on a points target (no time window), and no WhatsApp per-message rates in the demo (deck review) */
+Object.assign(window.EN, {
+  'Naik tier otomatis begitu poin tier mencapai target': 'Moves up a tier as soon as tier points reach the target',
+  'Pesanan yang batal tidak menambah poin': 'Cancelled orders add no points',
+  '{n} poin lagi untuk naik ke {t}.': '{n} more points to reach {t}.',
+  'Kamu di tier tertinggi.': 'You are in the top tier.',
+  'Poin tier: {n}': 'Tier points: {n}',
+  'Poin tier': 'Tier points',
+  'Total belanja': 'Total spend',
+  'Target {n} poin tier': 'Target {n} tier points',
+  'Poin tier dihitung dari semua belanja, 1 poin per {rp}. Tier naik langsung saat target tercapai. Poin yang ditukar tidak menurunkan tier.': 'Tier points count all spending, 1 point per {rp}. The tier goes up as soon as the target is reached. Redeemed points never lower the tier.',
+  '{n} poin lagi ke {t}': '{n} more points to {t}',
+  'Tier Gold dan Platinum naik otomatis saat poin tier mencapai target, dengan poin 1,25× dan 1,5×.': 'Gold and Platinum tiers come automatically when tier points reach the target, with 1.25× and 1.5× points.',
+  'Gold mulai 150 poin tier dan Platinum mulai 400 poin tier. Pelanggan tetap mendapat poin 1,25× dan 1,5×.': 'Gold starts at 150 tier points and Platinum at 400. Regular customers earn 1.25× and 1.5× points.',
+  'Rina: {n} poin lagi ke Platinum': 'Rina: {n} more points to Platinum',
+  'Setiap tier punya target poin dan pengali poin. Klik Ubah untuk menggantinya.': 'Each tier has a points target and a points multiplier. Click Edit to change them.',
+  'Email promo termasuk paket. Promo WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran. Perkiraan biaya selalu tampil sebelum kampanye dikirim.': 'Promo emails are included in the plan. WhatsApp promos are paid by use, and the cost is agreed in the quote. The estimated cost always shows before a campaign is sent.',
+  'Sesuai pemakaian': 'Pay as you use',
+  'Promo dan notifikasi lewat WhatsApp resmi. Perkiraan biaya tampil sebelum kampanye dikirim.': 'Promos and notifications through official WhatsApp. The estimated cost shows before a campaign is sent.',
+  'termasuk paket': 'included in the plan',
+  'sesuai pemakaian': 'pay as you use',
+  'Di Pro, Grup, dan Enterprise.': 'On Pro, Group and Enterprise.',
+  'Harga belum termasuk PPN 11%. Pesan WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran.': 'Prices exclude 11% VAT. WhatsApp messages are paid by use, and the cost is agreed in the quote.',
+  'Pesan kode memakai template WhatsApp authentication': 'The code message uses a WhatsApp authentication template',
+  'Pesan memakai template WhatsApp utility': 'The message uses a WhatsApp utility template',
+  'Pesan memakai template WhatsApp utility.': 'The message uses a WhatsApp utility template.',
+  'Template utility, berbayar': 'Utility template, paid',
+  'Email promo termasuk paket. Pesan WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran.': 'Promo emails are included in the plan. WhatsApp messages are paid by use, and the cost is agreed in the quote.',
+  'Perkiraan, sebelum PPN. Biaya WhatsApp dibahas saat penawaran.': 'Estimate, before VAT. WhatsApp costs are agreed in the quote.',
+  'Berbayar': 'Paid',
+  'Pesan berbayar ditagih sesuai pemakaian. Tarifnya dibahas saat penawaran.': 'Paid messages are billed by use. The rates are agreed in the quote.',
+  'Pesan berbayar ditagih sesuai pemakaian.': 'Paid messages are billed by use.',
+  'Jenis pesan': 'Message types',
+  'Nomor pengirim Providea Loyalty, template pesan, batas kirim harian, dan jenis pesan.': 'The Providea Loyalty sender number, message templates, the daily send limit and message types.',
+  'Pilih WhatsApp, email, atau notifikasi Wallet. Email promo termasuk paket.': 'Choose WhatsApp, email or a Wallet notification. Promo emails are included in the plan.',
+  'Pesan utility, authentication, dan marketing ditagih sesuai pemakaian. Balasan untuk pesan dari member gratis.': 'Utility, authentication and marketing messages are billed by use. Replies to messages from members are free.',
+  'Biaya WhatsApp di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp cost excludes VAT. Sales are counted as vouchers used × average spend of {t}.'
+});

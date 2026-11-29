@@ -44,9 +44,9 @@
 
   /* ── add-ons ── */
   var ADDONS = [
-    { ic: 'brand-whatsapp', t: 'Pesan WhatsApp', fig: '+10%', unit: 'di atas tarif WhatsApp',
-      x: 'Tarif resmi WhatsApp (Meta) ditambah 10% biaya layanan. Dibayar sesuai pemakaian, dan biaya tampil sebelum kampanye dikirim.',
-      rows: [['Pesan promo', 'sekitar {p} per pesan', 645], ['Notifikasi', 'sekitar {p} per pesan', 392]], foot: 'Contoh tarif untuk Indonesia, sebelum PPN. Di Pro, Grup, dan Enterprise.' },
+    { ic: 'brand-whatsapp', t: 'Pesan WhatsApp', fig: 'Sesuai pemakaian', figT: true, unit: 'dibahas saat penawaran',
+      x: 'Promo dan notifikasi lewat WhatsApp resmi. Perkiraan biaya tampil sebelum kampanye dikirim.',
+      rows: [['Email promo', 'termasuk paket'], ['Pesan WhatsApp', 'sesuai pemakaian']], foot: 'Di Pro, Grup, dan Enterprise.' },
     { ic: 'building-store', t: 'Outlet tambahan', fig: 250000, unit: 'per outlet / bulan',
       x: 'Tambah outlet kapan saja. Outlet baru langsung memakai kartu, aturan poin, dan laporan yang sama.',
       rows: [['Pro', '{p} per outlet', 250000], ['Grup', '{p} per outlet', 200000]], foot: 'Lebih dari 20 outlet memakai Enterprise.' },
@@ -83,7 +83,7 @@
     { g: 'Promo dan pesan', ic: 'speakerphone', rows: [
       ['Email promo per bulan', '500', '10.000', '50.000', 'Sesuai kontrak'],
       ['Kampanye WhatsApp, biaya terlihat sebelum kirim', 0, 1, 1, 1],
-      ['Biaya pesan WhatsApp', 0, 'Tarif WhatsApp + 10%', 'Tarif WhatsApp + 10%', 'Sesuai kontrak'],
+      ['Biaya pesan WhatsApp', 0, 'Sesuai pemakaian', 'Sesuai pemakaian', 'Sesuai kontrak'],
       ['Notifikasi ke kartu Wallet', 0, 1, 1, 1],
       ['Segmen pelanggan', 0, '5 segmen', '5 segmen per outlet', 'Sesuai kebutuhan']] },
     { g: 'Laporan', ic: 'chart-bar', rows: [
@@ -215,7 +215,7 @@
           return '<tr><th scope="row">' + T(r[0]) + '</th>' + COLS.map(function (k, i) { return cell(r[i + 1], k); }).join('') + '</tr>';
         }).join('') + '</tbody>';
       }).join('') + '</table>' +
-      '<p class="hg-cmp-note">' + ic('info-circle', 16) + '<span>' + T('Harga belum termasuk PPN 11%. Contoh tarif WhatsApp: pesan promo sekitar {a} dan notifikasi sekitar {b} per pesan, sebelum PPN.', { a: P.rp(645), b: P.rp(392) }) + '</span></p></section>';
+      '<p class="hg-cmp-note">' + ic('info-circle', 16) + '<span>' + T('Harga belum termasuk PPN 11%. Pesan WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran.') + '</span></p></section>';
   }
   function faqHtml() {
     return '<section class="lp-wrap hg-faq" id="tagihan" aria-labelledby="hg-faq-t"><div class="hg-faq-side"><h2 id="hg-faq-t" class="lp-h2">' + T('Soal tagihan') + '</h2>' +

@@ -23,14 +23,14 @@
     scan: ['QR Daftar via WhatsApp', 'Pelanggan memindai QR di standee meja kasir dengan kamera HP. WhatsApp terbuka dengan pesan pendaftaran yang sudah terisi.', ['Tanpa unduh aplikasi dan tanpa isi formulir', 'Pesan masuk ke nomor resmi Providea Loyalty lewat WhatsApp Cloud API', 'QR kecil di bawahnya untuk check-in member lama']],
     wa: ['Kirim satu pesan', 'Pelanggan cukup menekan kirim. Nomornya langsung terverifikasi karena pesan datang dari nomor itu. Balasan berisi tautan kartu member.', ['Nomor terverifikasi otomatis, tanpa OTP', 'Balasan untuk pesan dari pelanggan tidak kena biaya WhatsApp', 'Member baru langsung muncul di tablet kasir']],
     join: ['Halaman daftar merek', 'Untuk pelanggan yang datang dari Instagram atau tautan. Tombol utama membuka WhatsApp. Nomor HP atau email tetap bisa dipakai.', ['Persetujuan syarat terpisah dari izin promo', 'Izin promo dipilih per saluran: WhatsApp dan email', 'Sumber daftar tercatat: Website', 'Data disimpan di Jakarta, sesuai UU PDP']],
-    otp: ['Daftar pakai kode', 'Cara kedua: kode 6 angka dikirim lewat WhatsApp. Member yang daftar pakai email mendapat kode lewat email.', ['Pesan kode memakai tarif WhatsApp authentication, sekitar Rp357 sebelum PPN', 'Ketuk notifikasi untuk mengisi kode']],
-    undangan: ['Undangan dari kasir', 'Kasir mengetik nomor pelanggan dan mencentang persetujuan. Pelanggan menerima pesan WhatsApp untuk melengkapi pendaftaran.', ['Pesan template utility, sekitar Rp357 sebelum PPN', 'Poin bisa masuk sejak pembelian pertama', 'Pelanggan mengisi nama dan persetujuan sendiri']],
+    otp: ['Daftar pakai kode', 'Cara kedua: kode 6 angka dikirim lewat WhatsApp. Member yang daftar pakai email mendapat kode lewat email.', ['Pesan kode memakai template WhatsApp authentication', 'Ketuk notifikasi untuk mengisi kode']],
+    undangan: ['Undangan dari kasir', 'Kasir mengetik nomor pelanggan dan mencentang persetujuan. Pelanggan menerima pesan WhatsApp untuk melengkapi pendaftaran.', ['Pesan memakai template WhatsApp utility', 'Poin bisa masuk sejak pembelian pertama', 'Pelanggan mengisi nama dan persetujuan sendiri']],
     masuk: ['Masuk tanpa SMS', 'Member yang ganti HP atau keluar bisa masuk lagi. Cara utama: kirim kode lewat WhatsApp, halaman langsung masuk.', ['Pesan dari member tidak kena biaya', 'Cara kedua: kode OTP lewat WhatsApp, berlaku 10 menit', 'Cara ketiga: kode lewat email']],
     welcome: ['Langsung jadi member', 'Member baru mulai di Silver dan langsung dapat voucher sambutan. Kasir bisa menambah poin pada pembelian pertama.', ['Pesan sambutan terkirim lewat WhatsApp', 'Member baru muncul di dashboard pemilik']],
     checkin: ['Check-in di kasir', 'Member lama memindai QR check-in di standee yang sama. Tablet kasir langsung menampilkan "Rina · Gold".', ['Kasir tidak perlu mengetik nomor HP', 'Voucher yang bisa dipakai ikut tampil di kasir']],
-    home: ['Kartu member', 'Satu halaman berisi QR member, poin, stempel, tier, dan voucher.', ['@mult', 'Naik tier otomatis begitu belanja 12 bulan melewati batas', 'QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai']],
+    home: ['Kartu member', 'Satu halaman berisi QR member, poin, stempel, tier, dan voucher.', ['@mult', 'Naik tier otomatis begitu poin tier mencapai target', 'QR berganti tiap 30 detik, jadi tangkapan layar tidak bisa dipakai']],
     voucher: ['Voucher sekali pakai', 'Setiap voucher punya QR dan kode sendiri. Setelah dipakai di kasir, voucher tidak bisa dipakai lagi.', ['Tukar poin jadi voucher di katalog', 'Bayar pakai poin di kasir: 1 poin = Rp500', 'Voucher bisa dikunci untuk tier tertentu']],
-    riwayat: ['Semua tercatat', 'Penjualan, poin, stempel, voucher, naik tier, dan pembatalan tercatat dengan waktu dan outlet.', ['Penjualan yang dibatalkan kasir mengurangi poin lagi']],
+    riwayat: ['Semua tercatat', 'Penjualan, poin, stempel, voucher, naik tier, dan pembatalan tercatat dengan waktu dan outlet.', ['Pesanan yang batal tidak menambah poin']],
     wallet: ['Kartu di dompet HP', 'Kartu masuk ke Apple Wallet atau Samsung Wallet. Poin di kartu berubah sendiri setelah belanja.', ['Google Wallet belum resmi di Indonesia', 'HP lain memasang halaman member ke layar utama', 'Dashboard pemilik mencatat kapan kartu ditambahkan']],
     promo: ['Kotak promo', 'Promo datang lewat WhatsApp, email, atau notifikasi kartu Wallet, sesuai izin member.', ['Member bisa berhenti menerima promo kapan saja', 'Pemilik melihat biaya sebelum mengirim']],
     akun: ['Data milik member', 'Member bisa mengubah izin promo, mengunduh data, atau menghapus akun.', ['Izin promo per saluran milik member', 'Permintaan izin dari merek muncul di sini dan di kotak promo', 'Sesuai UU PDP', 'Hapus akun juga menghapus poin dan voucher']]
@@ -249,9 +249,8 @@
 
   SCR.home = function () {
     var m = me(), t = P.tierOf(m), nt = P.nextTier(m), vs = P.memberVouchers(m.id), R = P.S.rules;
-    var pct = nt ? Math.min(100, m.spend / nt.min * 100) : 100;
+    var pct = nt ? Math.min(100, P.tierPts(m) / Math.max(1, P.tierTarget(nt)) * 100) : 100;
     var stamps = ''; for (var i = 0; i < R.stampGoal; i++) stamps += '<span class="stamp' + (i < m.stamps ? ' is-on' : '') + (i === R.stampGoal - 1 && i >= m.stamps ? ' is-gift' : '') + '">' + (i < m.stamps ? P.cup(24) : (i === R.stampGoal - 1 ? ic('gift', 18) : i + 1)) + '</span>';
-    var periodEnd = P.fdate(m.joined + 365 * P.DAY);
     return brandHead() + '<div class="ps-pad" style="padding-top:4px">' +
       '<div><div class="t-small sec">' + T('Halo,') + '</div><div class="t-h2">' + esc(first(m.name)) + '</div></div>' + creqCard(m) +
       '<button type="button" class="mcard" data-act="showQr" aria-label="' + T('Tunjukkan QR member') + '"><div class="mcard-top"><span class="mcard-brand">' + P.wordmark(38, 'dark') + '</span>' + P.tierTag(t) + '</div>' +
@@ -260,8 +259,8 @@
       '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="showQr">' + ic('qrcode', 18) + '<span class="btn-label">' + T('Tunjukkan QR ke kasir') + '</span></button>' +
       '<div class="pcard"><div class="pcard-head"><span class="row">' + P.tierTag(t) + '<span class="t-small sec">' + T('poin {x}×', { x: P.dec(t.mult) }) + '</span></span><button type="button" class="link t-small" data-act="tiers">' + T('Lihat semua tier') + '</button></div>' +
       '<div class="pbar' + (P.tierLook(t) === 'gold' ? ' is-gold' : '') + '"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
-      '<div class="t-small sec">' + (nt ? T('Belanja {rp} lagi sebelum {d} untuk naik ke {t}.', { rp: '<b class="c-primary num">' + P.rp(nt.min - m.spend) + '</b>', d: periodEnd, t: esc(nt.name) }) : T('Kamu di tier tertinggi. Tier dicek lagi tiap 12 bulan.')) + '</div>' +
-      '<div class="t-small muted num">' + T('Belanja 12 bulan: {rp}', { rp: P.rp(m.spend) }) + '</div></div>' +
+      '<div class="t-small sec">' + (nt ? T('{n} poin lagi untuk naik ke {t}.', { n: '<b class="c-primary num">' + P.num(Math.max(0, P.tierTarget(nt) - P.tierPts(m))) + '</b>', t: esc(nt.name) }) : T('Kamu di tier tertinggi.')) + '</div>' +
+      '<div class="t-small muted num">' + T('Poin tier: {n}', { n: P.num(P.tierPts(m)) }) + '</div></div>' +
       '<div class="pcard"><div class="pcard-head"><span class="pcard-title">' + T('Kartu stempel') + '</span><span class="tag tag-brand num">' + m.stamps + ' / ' + R.stampGoal + '</span></div><div class="stamps">' + stamps + '</div>' +
       '<div class="t-small sec">' + T('{n} cup lagi, dapat cup kecil gratis.', { n: R.stampGoal - m.stamps }) + '</div></div>' +
       '<div class="pcard"><div class="pcard-head"><span class="pcard-title">' + T('Voucher kamu') + '</span><button type="button" class="link t-small" data-act="go" data-r="voucher">' + T('Lihat semua') + '</button></div>' +
@@ -305,7 +304,7 @@
       var mo = P.fmonth(l.at); if (mo !== lastM) { out += '<div class="month-label">' + mo + '</div>'; lastM = mo; }
       out += histRow(l);
     });
-    return head(T('Riwayat')) + '<div class="ps-pad" style="padding-top:4px"><div class="pcard"><div class="row between"><span class="t-small sec">' + T('Belanja 12 bulan') + '</span><span class="t-strong num">' + P.rp(m.spend) + '</span></div><div class="row between"><span class="t-small sec">' + T('Kunjungan') + '</span><span class="t-strong num">' + P.num(m.visits) + '</span></div></div><div>' + (out || '<p class="sec">' + T('Belum ada riwayat.') + '</p>') + '</div></div>';
+    return head(T('Riwayat')) + '<div class="ps-pad" style="padding-top:4px"><div class="pcard"><div class="row between"><span class="t-small sec">' + T('Total belanja') + '</span><span class="t-strong num">' + P.rp(m.spend) + '</span></div><div class="row between"><span class="t-small sec">' + T('Kunjungan') + '</span><span class="t-strong num">' + P.num(m.visits) + '</span></div></div><div>' + (out || '<p class="sec">' + T('Belum ada riwayat.') + '</p>') + '</div></div>';
   };
   function histRow(l) {
     var when = P.fdate(l.at, true) + ' · ' + P.ftime(l.at);
@@ -580,9 +579,9 @@
   ACT.tiers = function () {
     var m = me(), cur = P.tierOf(m);
     sheet(T('Tier member'), P.S.rules.tiers.map(function (t) {
-      return '<div class="pcard"' + (t === cur ? ' style="border-color:var(--sj)"' : '') + '><div class="pcard-head">' + P.tierTag(t) + (t === cur ? '<span class="tag tag-brand">' + T('Tier kamu') + '</span>' : '') + '</div><span class="t-small sec">' + (t.min ? T('Belanja {rp} dalam 12 bulan', { rp: P.rp(t.min) }) : T('Mulai dari pembelian pertama')) + '</span>' + (P.tierMean(t) ? '<span class="tier-mean">' + esc(P.tierMean(t)) + '</span>' : '') +
+      return '<div class="pcard"' + (t === cur ? ' style="border-color:var(--sj)"' : '') + '><div class="pcard-head">' + P.tierTag(t) + (t === cur ? '<span class="tag tag-brand">' + T('Tier kamu') + '</span>' : '') + '</div><span class="t-small sec">' + (t.min ? T('Target {n} poin tier', { n: P.num(P.tierTarget(t)) }) : T('Mulai dari pembelian pertama')) + '</span>' + (P.tierMean(t) ? '<span class="tier-mean">' + esc(P.tierMean(t)) + '</span>' : '') +
         '<ul class="note-list">' + P.benefits(t).map(function (b) { return '<li>' + ic('check', 16) + '<span>' + esc(b) + '</span></li>'; }).join('') + '</ul></div>';
-    }).join('') + '<p class="t-small muted">' + T('Naik tier langsung saat batas tercapai. Turun tier hanya saat tinjauan 12 bulan.') + '</p>');
+    }).join('') + '<p class="t-small muted">' + T('Poin tier dihitung dari semua belanja, 1 poin per {rp}. Tier naik langsung saat target tercapai. Poin yang ditukar tidak menurunkan tier.', { rp: P.rp(P.S.rules.earnPer) }) + '</p>');
   };
   ACT.voucher = function (el) {
     var v = P.S.vouchers.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!v) return;

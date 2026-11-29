@@ -433,7 +433,7 @@
             '<span class="al-r num" data-l="' + esc(T('Terkirim')) + '">' + num(k.sent) + '</span><span class="al-r num" data-l="' + esc(T('Dibaca')) + '">' + (k.read ? num(k.read) : '–') + '</span><span class="al-r num" data-l="' + esc(T('Dipakai')) + '"><span><b>' + num(k.used) + '</b> <span class="muted">' + pct(k.used, k.sent) + '%</span></span></span>' +
             '<span class="al-r num" data-l="' + esc(T('Biaya')) + '">' + (k.cost ? rp(k.cost) : T('Gratis')) + '</span><span class="al-r num" data-l="' + esc(T('Penjualan dari voucher')) + '">' + rp(sales) + '</span></div>';
         }).join('') : '<p class="bd-empty">' + T('Belum ada kampanye di saluran ini.') + '</p>') + '</div>' +
-        '<p class="bd-foot-note">' + T('Biaya WhatsApp {r} per pesan, di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.', { r: 'Rp586,33', t: rp(TICKET[b]) }) + '</p>';
+        '<p class="bd-foot-note">' + T('Biaya WhatsApp di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.', { t: rp(TICKET[b]) }) + '</p>';
     }
   };
 
