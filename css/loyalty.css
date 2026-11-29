@@ -1502,3 +1502,10 @@
   .pos-help .ic { flex-shrink: 0; margin-top: 1px; }
   @media (max-width: 767px) { .k-path { max-width: 140px; } }
 }
+/* member profile: membership card (29 Nov 2026), five fields, source gets the widest column */
+@layer screens {
+  .mdata.mdata-mem .mh-item.is-src dd { max-width: none; overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { .mdata.mdata-mem { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr); } }
+  @media (min-width: 768px) and (max-width: 1199px) { .mdata.mdata-mem .mh-item.is-src { grid-column: span 2; } }
+  @media (max-width: 767px) { .mdata.mdata-mem .mh-item.is-src { grid-column: 1 / -1; order: 5; } }
+}

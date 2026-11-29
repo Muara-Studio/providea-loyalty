@@ -810,3 +810,6 @@ Object.assign(window.EN, {
   'Pesan utility, authentication, dan marketing ditagih sesuai pemakaian. Balasan untuk pesan dari member gratis.': 'Utility, authentication and marketing messages are billed by use. Replies to messages from members are free.',
   'Biaya WhatsApp di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp cost excludes VAT. Sales are counted as vouchers used × average spend of {t}.'
 });
+
+/* 29 Nov 2026: member profile membership card */
+Object.assign(window.EN, { 'Keanggotaan': 'Membership' });

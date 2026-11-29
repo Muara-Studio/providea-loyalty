@@ -178,13 +178,15 @@
     function gi(label, val, cls) { return '<div class="mh-item' + (cls ? ' ' + cls : '') + '"><dt>' + T(label) + '</dt><dd>' + val + '</dd></div>'; }
     var head = '<a class="back-link" href="#/member">' + ic('chevron-left', 16) + T('Member') + '</a>' +
       '<header class="page-head mh"><div class="page-head-text"><h1 class="t-h1 mh-name">' + P.avatar(m, 44) + '<span class="mh-title" title="' + esc(m.name) + '">' + esc(m.name) + '</span>' + P.segTag(P.segOf(m)) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + '</h1>' +
-      '<dl class="mh-grid">' + gi('Telepon', m.phone ? '<span class="num">' + P.fmtPhone(m.phone) + '</span>' : none()) + gi('No. member', '<span class="num">' + esc(m.no) + '</span>') + gi('Bergabung', P.fdate(m.joined)) +
-        gi('Sumber', P.srcLine(m) ? esc(P.srcLine(m)) : none(), 'is-src') + gi('Tier', '<span class="row" style="--gap:6px">' + P.tierTag(t, true) + (m.override ? '<span class="tag tag-outline tag-sm" title="' + esc(T(m.overrideWhy || '')) + '">' + T('tier manual') + '</span>' : '') + '</span>') + '</dl></div>' +
+      '</div>' +
       '<div class="page-head-actions">' + btn(T('Ubah tier'), 'crown', 'data-act="tierOv" data-id="' + m.id + '"') + lbtn(T('Lihat di HP member'), 'device-mobile', 'anggota.html#/home', 'ghost') + '</div></header>';
+    /* 29 Nov 2026 (Thomas): phone, member no., join date, tier and source sit in a card like Data pelanggan */
+    var mem = npanel(T('Keanggotaan'), 'user-check', '<dl class="mdata mdata-mem">' + gi('Telepon', m.phone ? '<span class="num">' + P.fmtPhone(m.phone) + '</span>' : none()) + gi('No. member', '<span class="num">' + esc(m.no) + '</span>') + gi('Bergabung', P.fdate(m.joined)) +
+        gi('Tier', '<span class="row" style="--gap:6px">' + P.tierTag(t, true) + (m.override ? '<span class="tag tag-outline tag-sm" title="' + esc(T(m.overrideWhy || '')) + '">' + T('tier manual') + '</span>' : '') + '</span>') + gi('Sumber', P.srcLine(m) ? esc(P.srcLine(m)) : none(), 'is-src') + '</dl>');
     var pts = stat(P.num(m.points), T('poin'), T('senilai {rp}', { rp: P.rp(m.points * R.pointValue) })) +
       '<p class="pt-ro">' + ic('lock', 14) + '<span>' + T('Poin hanya dari transaksi POS. Koreksi lewat pembatalan atau refund penjualan.') + '</span></p>';
     return head + (m.override ? '<div class="info-note" style="margin-bottom:16px">' + ic('info-circle', 16) + '<span>' + T('Tier diubah manual. Alasan: {why}', { why: esc(T(m.overrideWhy || '')) }) + '</span></div>' : '') +
-      '<div class="dash-3">' + npanel(T('Poin'), 'coins', pts) +
+      mem + '<div class="dash-3 mt-16">' + npanel(T('Poin'), 'coins', pts) +
       npanel(T('Poin tier'), 'receipt', stat(P.num(P.tierPts(m)), T('poin'), nt ? T('{n} poin lagi ke {t}', { n: P.num(Math.max(0, P.tierTarget(nt) - P.tierPts(m))), t: nt.name }) : T('Tier tertinggi')) + (nt ? '<div class="pbar mt-12' + (P.tierLook(t) === 'gold' ? ' is-gold' : '') + '"><span style="width:' + Math.min(100, P.tierPts(m) / Math.max(1, P.tierTarget(nt)) * 100).toFixed(1) + '%"></span></div>' : '')) +
       npanel(T('Kunjungan'), 'map-pin', stat(P.num(m.visits), T('kali'), T('Terakhir {a} · stempel {s}/{g}', { a: P.ago(m.last), s: m.stamps, g: R.stampGoal }))) + '</div>' +
       '<div class="dash-2 mt-16">' + histPanel(m) +
