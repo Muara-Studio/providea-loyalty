@@ -227,6 +227,17 @@
   var nf = new Intl.NumberFormat('id-ID');
   function num(n) { return nf.format(Math.round(n)); }
   function rp(n) { return (n < 0 ? '−' : '') + 'Rp' + nf.format(Math.abs(Math.round(n))); }
+  /* 2 Dec 2026 (Thomas): rupiah inputs group thousands while typing (1.000, 10.000, 1.000.000), Indonesian format in
+     both languages. Mark the input data-rp, type="text" inputmode="numeric"; read it with PL.rpParse(el.value). */
+  function rpFmt(n) { n = Math.round(Math.abs(+n || 0)); return n ? nf.format(n) : ''; }
+  function rpParse(s) { var d = String(s == null ? '' : s).replace(/[^0-9]/g, ''); return d ? +d : 0; }
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.matches || !el.matches('input[data-rp]')) return;
+    var v = el.value, pos = el.selectionStart == null ? v.length : el.selectionStart, digitsLeft = v.slice(0, pos).replace(/[^0-9]/g, '').length;
+    var f = rpFmt(rpParse(v)); if (f === v) return;
+    el.value = f; var i = 0, seen = 0; while (i < f.length && seen < digitsLeft) { if (/[0-9]/.test(f[i])) seen++; i++; }
+    try { el.setSelectionRange(i, i); } catch (x) {}
+  }, true);
   function dec(n) { return String(n).replace('.', ','); }
   var MON = { id: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
   function fdate(t, noYear) { var d = new Date(t); return d.getDate() + ' ' + MON[LANG][d.getMonth()] + (noYear ? '' : ' ' + d.getFullYear()); }
@@ -497,7 +508,9 @@
     opts = opts || {};
     var before = tierOf(m), pts = earnFor(amount, m);
     var room = Math.max(0, S.rules.capDay - earnedToday(m)); var capped = pts > room; pts = Math.min(pts, room);
-    var stamps = S.rules.type === 'points' ? 0 : cups;
+    /* 2 Dec 2026: stamp rules from the Stempel tab: per product (cups) or one per sale over a minimum, capped per sale */
+    var SR = S.rules, stamps = SR.type === 'points' ? 0 : SR.stampBy === 'sale' ? (amount >= (SR.stampMin || 0) ? 1 : 0) : cups;
+    if (SR.stampCap) stamps = Math.min(stamps, SR.stampCap);
     var rec = opts.receipt ? bumpReceipt(opts.receipt) : nextReceipt();
     m.points += pts; m.spend += amount; m.visits += 1; m.last = Date.now();
     var reward = null;
@@ -874,7 +887,7 @@
 
   window.PL = {
     get S() { return S; }, set S(v) { S = v; },
-    T: T, raw: raw, safe: safeVal, num: num, rp: rp, dec: dec, fdate: fdate, fmonth: fmonth, ftime: ftime, ago: ago, daysSince: daysSince, maskPhone: maskPhone, fmtPhone: fmtPhone,
+    T: T, raw: raw, safe: safeVal, num: num, rp: rp, rpFmt: rpFmt, rpParse: rpParse, dec: dec, fdate: fdate, fmonth: fmonth, ftime: ftime, ago: ago, daysSince: daysSince, maskPhone: maskPhone, fmtPhone: fmtPhone,
     esc: esc, initials: initials, uid: uid, code: code, DAY: DAY, HOUR: HOUR, MIN: MIN,
     get BRAND() { return B(); }, get CATALOG() { return catalog(); }, get MENU() { return B().menu; }, rules0: rules0,
     brand: function () { return BRAND_K; }, setBrand: setBrand, brandInfo: function (k) { return BR[k || db()]; }, BRANDS: BRAND_IDS,

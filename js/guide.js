@@ -169,7 +169,7 @@
       steps: [
         { id: 'kasir-alur', sel: '.kv-steps', title: 'Alur demo', text: 'Setiap tombol memutar satu kejadian di POS yang sudah dipakai outlet.' },
         { id: 'kasir-pos', sel: '.k-path', dot: 1, title: 'POS tetap dipakai', text: 'Outlet tetap memakai POS-nya sendiri. Providea Loyalty terhubung ke POS itu, jadi kasir tidak belajar alat baru.' },
-        { id: 'kasir-pos-member', sel: '.pos-member', hover: '[data-act=posFind]', dot: 1, title: 'Pelanggan di POS', text: 'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag grup pelanggan.' },
+        { id: 'kasir-pos-member', sel: '.pos-member', hover: '[data-act=posFind]', dot: 1, title: 'Pelanggan di POS', text: 'Kasir mencari atau menambah pelanggan di POS dengan nomor HP atau email. Tier tampil sebagai tag pelanggan.' },
         { id: 'kasir-pos-voucher', sel: '[data-act=posVoucher]', hover: 1, title: 'Voucher member', text: 'Voucher dicek saat bayar. Kode yang sudah dipakai ditolak.' },
         { id: 'kasir-pos-poin', sel: '[data-act=posPts]', hover: 1, title: 'Bayar pakai poin', text: 'Poin jadi potongan harga di POS. Saldo poin langsung berkurang.' },
         { id: 'kasir-pos-bayar', sel: '[data-act=posPay]', hover: 1, title: 'Pesanan selesai', text: 'Poin dan stempel masuk saat pesanan selesai. Pesanan batal tidak masuk.' }
@@ -177,7 +177,7 @@
     },
     dash: {
       role: 'pemilik brand', name: 'Dashboard pemilik', steps: [
-        { id: 'dash-menu', sel: '.sidebar .sb-nav, .m-dash-bar [data-act=drawer]', title: 'Menu pemilik', text: 'Semua bagian dashboard ada di sini: ringkasan, member, segmen, tier dan poin, voucher, campaign, serta outlet dan staf.' },
+        { id: 'dash-menu', sel: '.sidebar .sb-nav, .m-dash-bar [data-act=drawer]', title: 'Menu pemilik', text: 'Semua bagian dashboard ada di sini: ringkasan, member, segmen, tier dan poin, voucher, campaign, outlet dan staf, laporan, serta broadcast lewat WhatsApp dan email.' },
         { id: 'dash-ringkasan', sel: '[data-w="kpis"]', dot: 1, dotIn: 1, title: 'Ringkasan angka', text: 'Member baru, join rate, member aktif, repeat rate, poin beredar, dan voucher dipakai. Semua angka di demo ini angka contoh.' },
         { id: 'dash-periode', sel: '.page-head .tabs-segmented:has([data-act=period])', hover: '[data-act=period]', title: 'Periode', text: 'Ganti 7, 30, atau 90 hari. Angka di halaman ikut berubah.' },
         { id: 'dash-laporan', sel: '[data-act=report]', hover: 1, title: 'Unduh laporan', text: 'Unduh angka periode ini sebagai file CSV.' },
@@ -186,7 +186,9 @@
         { id: 'dash-voucher', side: 'right', sel: '.sidebar .sb-item[href="#/voucher"]', title: 'Voucher', text: 'Buat voucher dan pilih pemicunya: saat daftar, naik tier, ulang tahun, atau tukar poin.' },
         { id: 'dash-kampanye', side: 'right', sel: '.sidebar .sb-item[href="#/kampanye"]', title: 'Campaign dengan biaya', text: 'Kirim promo ke satu segmen lewat WhatsApp, email, atau Wallet. Perkiraan biaya terlihat sebelum dikirim.' },
         { id: 'dash-outlet', side: 'right', sel: '.sidebar .sb-item[href="#/outlet"]', title: 'Outlet dan staf', text: 'Tambah outlet, undang staf, atur hak akses tiap peran, dan lihat log audit.' },
-        { id: 'dash-whatsapp', side: 'right', sel: '.sidebar .sb-item[href="#/whatsapp"]', title: 'WhatsApp', text: 'Nomor pengirim Providea Loyalty, template pesan, batas kirim harian, dan jenis pesan.' },
+        /* 2 Dec 2026: Laporan, and Broadcast is an accordion parent of WhatsApp and Email (the WhatsApp link is hidden while it is closed) */
+        { id: 'dash-report', side: 'right', sel: '.sidebar .sb-item[href="#/laporan"]', title: 'Laporan', text: 'Unduh laporan member, poin, voucher, campaign, outlet, dan tier sebagai file CSV.' },
+        { id: 'dash-whatsapp', side: 'right', sel: '.sidebar .sb-acc-btn[data-g="broadcast"]', title: 'Broadcast', text: 'Atur pesan ke member lewat WhatsApp dan email: pengirim, template, dan batas kirim.' },
         /* inner pages */
         { id: 'dash-cari-member', sel: '.page .input:has(#mq)', title: 'Cari dan saring member', text: 'Cari nama atau nomor, lalu saring per tier atau segmen. Hasilnya bisa diekspor ke CSV.' },
         { id: 'dash-detail-member', sel: 'tr[data-act=openM]', title: 'Detail member', text: 'Klik satu baris untuk melihat poin, voucher, dan riwayat member itu.' },

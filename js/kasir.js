@@ -211,7 +211,7 @@
     md.el.addEventListener('click', function (e) { var r = e.target.closest('[data-vid]'); if (r) { posVoucher = r.dataset.vid; md.close(); renderTablet(); } if (e.target.closest('#vrm')) { posVoucher = null; md.close(); renderTablet(); } });
   };
   ACT.posPts = function () {
-    var m = P.member(posMember), R = P.S.rules, t0 = posTotals(), maxP = Math.min(m.points, Math.floor((t0.sub - t0.vcut) / R.pointValue)), use = posPoints || Math.min(maxP, 40);
+    var m = P.member(posMember), R = P.S.rules, t0 = posTotals(), maxP = Math.min(m.points, Math.floor((t0.sub - t0.vcut) * (R.payCap == null ? 100 : R.payCap) / 100 / R.pointValue)) /* 2 Dec 2026: pay-with-points cap from Tier dan poin */, use = posPoints || Math.min(maxP, 40);
     var md = P.modal({ host: ts(), title: T('Bayar pakai poin'), desc: esc(m.name) + ' · ' + T('{n} poin', { n: P.num(m.points) }), width: 460 });
     function draw() {
       md.set('<input type="range" id="pp" min="0" max="' + maxP + '" value="' + use + '" style="width:100%" aria-label="' + T('Poin yang dipakai') + '"><div class="row between mt-8"><span class="t-h3 num">' + T('{n} poin', { n: use }) + '</span><span class="num c-success">' + P.rp(-use * R.pointValue) + '</span></div><p class="field-hint mt-8">' + T('1 poin = {rp}. Maksimal {n} poin untuk pesanan ini.', { rp: P.rp(R.pointValue), n: maxP }) + '</p>',

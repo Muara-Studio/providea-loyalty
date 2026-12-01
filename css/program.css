@@ -204,3 +204,59 @@
   .pg-groups-note { padding: 12px 16px; margin: 0; border-top: 1px solid var(--border-default); }
   /* role permissions: one column so no label is cut (29 Nov 2026) */
   .pg-checklist.pg-perms { grid-template-columns: minmax(0, 1fr); max-height: none; }
+
+/* 2 Dec 2026 · Thomas's dashboard review of 30 Nov: Coming Soon, section spacing, points-only tiers, points and stamps tabs,
+   stamp rules, OpenStreetMap outlet picker */
+@layer screens {
+  /* every section heading sits 40px below the content above it */
+  .page .pg-sec-head { margin-top: 40px; }
+  /* a call to action for a feature that is not live yet: visible, clearly off, not clickable */
+  .btn.btn-soon, .btn.btn-soon:disabled { opacity: 1; cursor: not-allowed; color: var(--text-muted); background: var(--bg-subtle); border-color: var(--border-default); box-shadow: none; pointer-events: none; }
+  .btn.btn-soon .ic { color: var(--text-muted); }
+  .seg-card.is-soon { position: relative; }
+  .seg-soon { display: flex; align-items: center; gap: 6px; margin: -20px -20px 0; padding: 8px 20px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--status-info-bg); color: var(--status-info); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
+  /* tier cards: two columns, a point preview in each card */
+  .tier-cards.pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-tools { justify-content: flex-start; }
+  .pt-prev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; background: var(--border-default); }
+  .pt-prev-cell { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--bg-subtle); min-width: 0; }
+  .pt-prev-cell > span { overflow-wrap: anywhere; }
+  .pt-desc { flex: 1 1 auto; }
+  .pt-desc p { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--text-secondary); overflow-wrap: anywhere; }
+  .pt-desc p.muted { color: var(--text-muted); }
+  .pt-div { border: 0; border-top: 1px solid var(--border-default); margin: 16px 0 0; }
+  .pt-sets { align-items: center; }
+  .pt-type { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pt-tabs { margin-top: 4px; }
+  .pt-tabs .tab { display: inline-flex; align-items: center; gap: 6px; }
+  .pt-note { padding: 0 0 14px; }
+  .pt-rp { width: 140px; max-width: 100%; }
+  .pt-calc { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border-default); }
+  /* stamp card preview */
+  .st-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius-lg); border: 1px solid var(--border-default); background: var(--bg-surface); }
+  .st-dots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .st-dot { aspect-ratio: 1; max-width: 44px; width: 100%; justify-self: center; border-radius: 50%; border: 1.5px dashed var(--border-strong, var(--border-default)); display: flex; align-items: center; justify-content: center; color: var(--text-on-brand, #fff); }
+  .st-dot.is-on { border: 0; background: var(--action-primary); }
+  .st-dot.is-new { border: 0; background: var(--status-success, var(--action-primary)); }
+  /* outlet map: OpenStreetMap through MapLibre GL */
+  .osm-wrap { cursor: default; height: 260px; background: var(--bg-subtle); }
+  .osm-map { position: absolute; inset: 0; }
+  .osm-map .maplibregl-canvas { cursor: crosshair; }
+  .osm-pin { color: var(--action-primary); line-height: 0; cursor: grab; filter: none; }
+  .osm-pin svg { fill: var(--bg-surface); }
+  .osm-wrap .maplibregl-ctrl-attrib { font-size: 11px; }
+  .osm-wrap .map-empty { z-index: 2; pointer-events: none; }
+  @media (max-width: 767px) {
+    .tier-cards.pt-grid { grid-template-columns: minmax(0, 1fr); }
+    .osm-wrap { height: 220px; }
+    .pt-sets { align-items: flex-start; }
+  }
+}
+@layer screens {
+  .pt-pay { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--border-default); }
+  .pt-pay .inline-input { flex-wrap: wrap; }
+}
+@layer screens {
+  .osm-credit { position: absolute; right: 0; bottom: 0; z-index: 2; padding: 2px 8px; border-top-left-radius: var(--radius-sm); background: color-mix(in srgb, var(--bg-surface) 88%, transparent); color: var(--text-secondary); font-size: 11px; line-height: 16px; }
+  .osm-credit a { color: inherit; }
+}

@@ -214,3 +214,36 @@ Object.assign(window.EN, {
   'Pindahkan dulu {n} staf ke peran lain.': 'Move the {n} staff to another role first.', 'Hapus peran {r}?': 'Delete role {r}?', 'Peran yang dihapus tidak bisa dikembalikan.': 'A deleted role cannot be restored.',
   'Menghapus peran {r}': 'Deleted role {r}', 'Peran dihapus': 'Role deleted'
 });
+
+/* 2 Dec 2026 · dashboard review of 30 Nov: generated segments, points-only tiers, points and stamps tabs, outlet map */
+Object.assign(window.EN, {
+  'Segera hadir': 'Coming Soon',
+  'Buat segmen sendiri dari data member. Jumlah member dihitung ulang setiap malam.': 'Make your own segments from member data. Member counts are updated every night.',
+  'Generate segmen': 'Generated segments',
+  'Target poin': 'Points target', 'Belanja {rp} dapat': 'Spend {rp} to earn', 'pengali poin {x}': 'points multiplier {x}',
+  'Deskripsi': 'Description', 'Belum ada deskripsi': 'No description yet', 'Bertahan bila dapat {n} poin dalam periode': 'Stays with {n} points in the period',
+  'Cara 1 poin = Rp1: 5% belanja jadi poin.': 'With 1 point = Rp1, 5% of spend becomes points.', '{a} ÷ {b} = {c}': '{a} ÷ {b} = {c}',
+  'Dibulatkan ke bawah: {n} poin': 'Rounded down: {n} points', 'Sisa {rp} tidak jadi poin.': 'The remaining {rp} earns no points.',
+  'Bisa dibayar pakai poin: maksimal {rp} ({p}% belanja).': 'Payable with points: up to {rp} ({p}% of spend).',
+  '{p} gratis': 'Free {p}', 'Satu transaksi minimal {rp} = 1 stempel.': 'One sale of at least {rp} = 1 stamp.', 'Pesanan {q} produk = {n} stempel.': 'An order of {q} products = {n} stamps.',
+  'Dibatasi {n} per transaksi.': 'Capped at {n} per sale.', '{a}/{b} stempel': '{a}/{b} stamps', 'Hadiah kartu penuh': 'Full card reward',
+  'Kartu hangus {n} bulan setelah stempel pertama.': 'The card expires {n} months after the first stamp.',
+  'Poin dihitung per kelipatan, dibulatkan ke bawah. Contoh: aturan {r} = 1 poin, belanja {a} dapat {n} poin. Sisa {s} tidak jadi poin.': 'Points count per whole multiple, rounded down. Example: with {r} = 1 point, a {a} purchase earns {n} points. The remaining {s} earns no points.',
+  'Program ini hanya memakai stempel. Pilih Poin atau Poin dan stempel di Jenis program untuk memakai poin.': 'This program uses stamps only. Choose Points or Points and stamps in Program type to use points.',
+  'Aturan poin': 'Points rules', 'Per kelipatan belanja. Dikali pengali tier.': 'Per whole multiple of spend. Multiplied by the tier multiplier.', '= 1 poin': '= 1 point',
+  'Rupiah per poin': 'Rupiah per point', 'Diberikan di awal bulan ulang tahun member.': 'Given at the start of the member’s birthday month.',
+  'Voucher rupiah': 'Rupiah voucher', 'Poin bonus': 'Bonus points', 'Nilai voucher ulang tahun': 'Birthday voucher value', 'Nilai 1 poin': 'Value of 1 point', '1 poin =': '1 point =',
+  'Maksimal bayar pakai poin': 'Maximum paid with points', 'Bagian dari total belanja.': 'Share of the total spend.', '% belanja': '% of spend', 'Minimal poin dipakai': 'Minimum points to use',
+  'Program ini belum memakai stempel. Pilih Stempel atau Poin dan stempel di Jenis program.': 'This program does not use stamps yet. Choose Stamps or Points and stamps in Program type.',
+  'Aturan stempel': 'Stamp rules', 'Stempel didapat': 'Stamps earned', 'Satu stempel per transaksi yang memenuhi minimal belanja.': 'One stamp for each sale that reaches the minimum spend.',
+  'Satu produk yang dihitung = 1 stempel.': 'One counted product = 1 stamp.', 'Per produk': 'Per product', 'Per transaksi': 'Per sale', 'minimal belanja': 'minimum spend', 'Minimal belanja': 'Minimum spend',
+  'Produk yang dihitung': 'Products that count', 'Semua produk': 'All products', 'Kategori tertentu': 'Some categories', 'Maksimal per transaksi': 'Maximum per sale',
+  'Kosongkan atau 0 bila tanpa batas.': 'Leave empty or 0 for no limit.', 'stempel': 'stamps', 'Voucher masuk ke kartu member saat kartu penuh.': 'The voucher goes to the member card when the card is full.',
+  'Produk gratis': 'Free product', 'Potongan rupiah': 'Rupiah discount', 'Nilai potongan': 'Discount value', 'Masa berlaku kartu': 'Card validity', 'Tanpa batas': 'No limit',
+  'Pratinjau kartu stempel': 'Stamp card preview', 'Produk di pesanan': 'Products in the order', 'Tier naik saat poin member mencapai target.': 'A member moves up a tier when their points reach the target.',
+  'Pengaturan poin dan stempel': 'Points and stamp settings', 'Poin terkumpul, sebelum pengali tier. Aturan sekarang: {rp} = 1 poin.': 'Points collected, before the tier multiplier. Current rule: {rp} = 1 point.',
+  'Contoh: Gratis topping setiap Jumat': 'Example: Free topping every Friday', 'Satu baris per hal. Tampil di kartu member.': 'One line per item. Shown on the member card.',
+  'Tetap di tier ini bila dapat minimal': 'Stay in this tier with at least', 'Poin minimal untuk bertahan': 'Minimum points to stay',
+  'Peta OpenStreetMap. Klik untuk menaruh pin, atau geser pin.': 'OpenStreetMap map. Click to place the pin, or drag the pin.', 'Peta tidak bisa dimuat. Isi lintang dan bujur di bawah.': 'The map could not load. Fill in latitude and longitude below.'
+});
+Object.assign(window.EN, { 'Perbesar': 'Zoom in', 'Perkecil': 'Zoom out', 'Arah utara': 'Reset north', 'Peta': 'Map', 'Pin outlet': 'Outlet pin', '© kontributor {o}': '© {o} contributors' });
