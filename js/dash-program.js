@@ -1128,7 +1128,9 @@
       inp('contact.web', T('Website'), { attrs: 'maxlength="60" autocomplete="off"' }) + inp('contact.social', T('Media sosial'), { attrs: 'maxlength="40" autocomplete="off" placeholder="@"' }) + '</div>';
     /* 2 Dec 2026 (Thomas, review 30 Nov): a real OpenStreetMap map (MapLibre GL + OpenFreeMap tiles, the same stack as Jalana).
        Click the map or drag the pin; latitude and longitude stay editable for keyboard users. */
-    var map = '<div class="map-pick osm-wrap" id="mapPick"><div class="osm-map" id="osmMap" style="position:absolute;inset:0" role="application" aria-label="' + esc(T.text('Peta OpenStreetMap. Klik untuk menaruh pin, atau geser pin.')) + '"></div>' + (pp ? '' : '<span class="map-empty t-small sec" id="mapEmpty">' + T('Klik peta untuk menaruh pin') + '</span>') + '</div>' +
+    /* 5 Dec 2026 (Thomas): paste a Google Maps link or "lat, lng"; the OpenStreetMap pin and the fields follow */
+    var map = inp('gmaps', T('Link Google Maps'), { err: 'ogE', hint: T('Tempel link atau koordinat dari Google Maps. Pin di peta ikut pindah.'), attrs: 'maxlength="2000" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://maps.google.com/..."' }) +
+      '<div class="map-pick osm-wrap mt-12" id="mapPick"><div class="osm-map" id="osmMap" style="position:absolute;inset:0" role="application" aria-label="' + esc(T.text('Peta OpenStreetMap. Klik untuk menaruh pin, atau geser pin.')) + '"></div>' + (pp ? '' : '<span class="map-empty t-small sec" id="mapEmpty">' + T('Klik peta untuk menaruh pin') + '</span>') + '</div>' +
       '<div class="grid cols-2 mt-12" style="--gap:12px">' + fld(T('Lintang'), inH('data-o="lat" type="number" step="0.0001" min="-11" max="6" inputmode="decimal"', o.lat == null ? '' : o.lat)) + fld(T('Bujur'), inH('data-o="lng" type="number" step="0.0001" min="94" max="142" inputmode="decimal"', o.lng == null ? '' : o.lng)) + '</div>' +
       '<div class="row wrap mt-12" style="--gap:8px">' + btn(T('Pakai lokasi saat ini'), 'current-location', 'data-act="oGeo"') + '<span class="t-small sec">' + T('Demo: memakai titik contoh di kota outlet.') + '</span></div>';
     /* 5 Dec 2026 (Thomas): no tax, receipt template, POS or main-outlet settings on the outlet page; active stays */
@@ -1157,6 +1159,18 @@
     oMarker.setLngLat([+o.lng, +o.lat]); if (!oMarker._map) oMarker.addTo(oMap);
     if (fly) oMap.easeTo({ center: [+o.lng, +o.lat], zoom: Math.max(oMap.getZoom(), 14), duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400 });
   }
+  /* Google Maps link or "lat, lng" → {lat, lng}; null empty, false not found, 'far' outside Indonesia, 'short' a goo.gl link.
+     shortcut: short links need a server to follow the redirect; add it with the backend outlet API. */
+  function gmapsPt(s) {
+    s = String(s || '').trim(); if (!s) return null;
+    try { s = decodeURIComponent(s); } catch (e) {}
+    var n = '(-?\\d{1,3}(?:\\.\\d+)?)', c = ',[\\s+]*', m = null;
+    ['!3d' + n + '!4d' + n, '[?&](?:q|query|ll|destination|center)=(?:loc:)?' + n + c + n, '/(?:search|place|dir)/' + n + c + n, '@' + n + c + n, '^' + n + c + n + '$']
+      .some(function (re) { return (m = s.match(new RegExp(re))); });
+    if (!m) return /goo\.gl\/|maps\.app\./i.test(s) ? 'short' : false;
+    var lat = +m[1], lng = +m[2];
+    return lat < -11 || lat > 6 || lng < 94 || lng > 142 ? 'far' : { lat: lat, lng: lng };
+  }
   function setLatLng(lat, lng, fly) { var o = oD.o; o.lat = Math.round(lat * 10000) / 10000; o.lng = Math.round(lng * 10000) / 10000; var a = app.querySelector('[data-o="lat"]'), b = app.querySelector('[data-o="lng"]'); if (a) a.value = o.lat; if (b) b.value = o.lng; placePin(fly); }
   function initMap() {
     var host = document.getElementById('osmMap'); if (!host || !oD) return;
@@ -1179,9 +1193,15 @@
   AFTER.outlet = function (r) {
     if (!r.id || !oD) return;
     var root = app.querySelector('.of-layout'); if (!root) return;
-    function put(el) { var k = el.dataset.o, v = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; if (k.indexOf('contact.') === 0) oD.o.contact[k.slice(8)] = v; else oD.o[k] = v; if (k === 'lat' || k === 'lng') placePin(true); }
-    root.addEventListener('input', function (e) { var el = e.target.closest('[data-o]'); if (el) put(el); });
-    root.addEventListener('change', function (e) { var el = e.target.closest('[data-o]'); if (el) put(el); });
+    function put(el, ev) {
+      var k = el.dataset.o, v = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; if (k.indexOf('contact.') === 0) oD.o.contact[k.slice(8)] = v; else oD.o[k] = v; if (k === 'lat' || k === 'lng') placePin(true);
+      if (k !== 'gmaps') return;
+      var g = gmapsPt(v); if (g && g.lat != null) setLatLng(g.lat, g.lng, true);
+      /* while typing, only a sure verdict shows; "not found" waits for the field to lose focus */
+      showErr(null, 'ogE', g === 'short' ? T('Link pendek belum bisa dibaca. Buka link-nya, lalu salin link panjang dari address bar.') : g === 'far' ? T('Titik ini di luar Indonesia.') : g === false && ev.type === 'change' ? T('Koordinat tidak ditemukan di link ini.') : '');
+    }
+    root.addEventListener('input', function (e) { var el = e.target.closest('[data-o]'); if (el) put(el, e); });
+    root.addEventListener('change', function (e) { var el = e.target.closest('[data-o]'); if (el) put(el, e); });
     initMap();
   };
   ACT.oGeo = function () {
