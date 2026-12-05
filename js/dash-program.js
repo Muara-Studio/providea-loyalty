@@ -1022,7 +1022,9 @@
   function sView(s) { if (s.id !== 's-owner') return s; var p = profile(), o = {}; for (var k in s) o[k] = s[k]; o.name = p.name; o.email = p.email; o.phone = p.phone; return o; }
   function sOutlets(s) { if (s.role === 'owner' || s.outlets === 'all') return T('Semua outlet'); var n = (s.outlets || []).map(oName).filter(Boolean); return n.length > 2 ? T('{a} dan {n} lainnya', { a: n.slice(0, 2).join(', '), n: n.length - 2 }) : n.join(', '); }
   function oStatus(o) { return o.active ? tag('success', '<span class="tag-dot"></span>' + T('Aktif')) : tag('outline', '<span class="tag-dot"></span>' + T('Nonaktif')); }
-  function staffOn(o) { return staff().filter(function (s) { return s.active && (s.role === 'owner' || s.outlets === 'all' || (s.outlets || []).indexOf(o.id) >= 0); }).length; }
+  function sAt(s, o) { return s.role === 'owner' || s.outlets === 'all' || (s.outlets || []).indexOf(o.id) >= 0; }
+  function staffOn(o) { return staff().filter(function (s) { return s.active && sAt(s, o); }).length; }
+  function sCell(s) { return '<td><span class="m-cell"><span class="avatar avatar-neutral" style="width:32px;height:32px;font-size:12px">' + (s.id === 's-owner' && photo ? '<img src="' + photo + '" alt="">' : esc(P.initials(s.name))) + '</span><span class="m-cell-text"><span class="t-strong ellip">' + esc(s.name) + '</span><span class="t-small sec ellip">' + esc(s.email) + '</span>' + (s.active ? '' : '<span class="pg-only-m">' + tag('outline', T('Nonaktif')) + '</span>') + '</span></span></td>'; }
   var oAll = false;
   PAGES.outlet = function (r) {
     if (r.id) return outletForm(r);
@@ -1041,7 +1043,7 @@
     }).join('');
     var sRows = st.map(function (s0) {
       var s = sView(s0), r0 = roleOf(s.role);
-      return '<tr class="is-clickable' + (s.active ? '' : ' is-off') + '" data-act="psEdit" data-id="' + s.id + '"><td><span class="m-cell"><span class="avatar avatar-neutral" style="width:32px;height:32px;font-size:12px">' + (s.id === 's-owner' && photo ? '<img src="' + photo + '" alt="">' : esc(P.initials(s.name))) + '</span><span class="m-cell-text"><span class="t-strong ellip">' + esc(s.name) + '</span><span class="t-small sec ellip">' + esc(s.email) + '</span>' + (s.active ? '' : '<span class="pg-only-m">' + tag('outline', T('Nonaktif')) + '</span>') + '</span></span></td>' +
+      return '<tr class="is-clickable' + (s.active ? '' : ' is-off') + '" data-act="psEdit" data-id="' + s.id + '">' + sCell(s) +
         '<td>' + tag(r0[2], esc(r0[1])) + '</td><td class="hide-m"><span class="ellip pg-w-out" title="' + esc(sOutlets(s)) + '">' + esc(sOutlets(s)) + '</span></td>' +
         '<td class="hide-m nowrap">' + (s.last ? P.ago(s.last) : '<span class="muted">' + T('Undangan terkirim') + '</span>') + '</td><td class="hide-m">' + (s.active ? tag('success', T('Aktif')) : tag('outline', T('Nonaktif'))) + '</td></tr>';
     }).join('');
@@ -1133,12 +1135,21 @@
       '<div class="map-pick osm-wrap mt-12" id="mapPick"><div class="osm-map" id="osmMap" style="position:absolute;inset:0" role="application" aria-label="' + esc(T.text('Peta OpenStreetMap. Klik untuk menaruh pin, atau geser pin.')) + '"></div>' + (pp ? '' : '<span class="map-empty t-small sec" id="mapEmpty">' + T('Klik peta untuk menaruh pin') + '</span>') + '</div>' +
       '<div class="grid cols-2 mt-12" style="--gap:12px">' + fld(T('Lintang'), inH('data-o="lat" type="number" step="0.0001" min="-11" max="6" inputmode="decimal"', o.lat == null ? '' : o.lat)) + fld(T('Bujur'), inH('data-o="lng" type="number" step="0.0001" min="94" max="142" inputmode="decimal"', o.lng == null ? '' : o.lng)) + '</div>' +
       '<div class="row wrap mt-12" style="--gap:8px">' + btn(T('Pakai lokasi saat ini'), 'current-location', 'data-act="oGeo"') + '<span class="t-small sec">' + T('Demo: memakai titik contoh di kota outlet.') + '</span></div>';
+    /* 5 Dec 2026 (Thomas): staff access in its own panel below Contact. A click opens the staff dialog; a new staff member starts with this outlet. */
+    var sw = staff().filter(function (s) { return sAt(s, o); }), sOn = sw.filter(function (s) { return s.active; }).length;
+    var access = '<section class="npanel"><header class="npanel-head"><span class="npanel-title">' + ic('users', 16) + T('Akses staf') + '<span class="npanel-count num">' + sOn + '</span></span>' + (isNew ? '' : '<span class="npanel-action">' + btn(T('Tambah staf'), 'user-plus', 'data-act="invite" data-oid="' + o.id + '"', 'ghost') + '</span>') + '</header>' +
+      '<div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-staff"><thead><tr><th>' + T('Nama') + '</th><th>' + T('Peran') + '</th><th class="hide-m">' + T('Akses') + '</th></tr></thead><tbody>' +
+      sw.map(function (s0) {
+        var s = sView(s0), r0 = roleOf(s.role), all = s.role === 'owner' || s.outlets === 'all', n = all ? 0 : s.outlets.length;
+        return '<tr class="is-clickable' + (s.active ? '' : ' is-off') + '" data-act="psEdit" data-id="' + s.id + '">' + sCell(s) + '<td>' + tag(r0[2], esc(r0[1])) + '</td>' +
+          '<td class="hide-m nowrap">' + (!s.active ? tag('outline', T('Nonaktif')) : '<span class="sec" title="' + esc(sOutlets(s)) + '">' + (all ? T('Semua outlet') : n === 1 ? T('Outlet ini saja') : T('{n} outlet', { n: n })) + '</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div></section>';
     /* 5 Dec 2026 (Thomas): no tax, receipt template, POS or main-outlet settings on the outlet page; active stays */
     var settings = '<div class="stack" style="--gap:14px"><div class="pg-trow-box">' + trow(T('Aktif'), o.active ? T('Kasir bisa memakai outlet ini.') : T('Nonaktif: kasir tidak bisa memakai outlet ini. Data dan riwayat tetap tersimpan.'), tgl(o.active, 'data-act="oActive"', T('Aktif'))) + '</div>' +
       '<div class="info-note">' + ic('info-circle', 16) + '<span>' + T('Outlet tidak bisa dihapus, supaya riwayat transaksi dan poin tetap utuh. Nonaktifkan bila sudah tidak dipakai.') + '</span></div></div>';
     return pageHead(isNew ? T('Outlet baru') : '<span class="row wrap" style="--gap:10px">' + esc(o.name || T('Tanpa nama')) + (o.main ? tag('brand', T('Utama')) : '') + oStatus(o) + '</span>', isNew ? T('Isi informasi umum. Outlet langsung bisa dipakai kasir setelah disimpan.') : T('Dibuka {d}. Alamat contoh.', { d: P.fdate(o.opened) }),
       lbtn(T('Batal'), '', '#/outlet', 'ghost') + btn(T('Simpan outlet'), 'device-floppy', 'data-act="poSave"', 'primary'), ['#/outlet', T('Outlet dan staf')]) +
-      '<div class="dash-2 of-layout"><div class="stack" style="--gap:16px">' + npanel(T('Informasi umum'), 'building-store', general) + npanel(T('Kontak'), 'address-book', contact) + '</div>' +
+      '<div class="dash-2 of-layout"><div class="stack" style="--gap:16px">' + npanel(T('Informasi umum'), 'building-store', general) + npanel(T('Kontak'), 'address-book', contact) + access + '</div>' +
       '<div class="stack" style="--gap:16px">' + npanel(T('Lokasi di peta'), 'map-2', map) + npanel(T('Pengaturan'), 'settings', settings) + '</div></div>';
   }
   var ML_V = '4.7.1', mlP = null, oMap = null, oMarker = null;
@@ -1235,15 +1246,15 @@
   };
 
   /* staff: add (invite) or edit, with a role summary. Staff sign in by email link only (29 Nov 2026: cashier PIN removed). */
-  ACT.invite = function () { staffModal(null); };
+  ACT.invite = function (el) { staffModal(null, el && el.dataset.oid); };
   ACT.psEdit = function (el) { var s = by(staff(), el.dataset.id); if (s) staffModal(s); };
   function roleSummary(role) {
     var r = roleRec(role), can = PERMS.filter(function (x) { return r.id === 'owner' || r.perms.indexOf(x[0]) >= 0; });
     return '<div class="pg-role-sum"><span class="t-small sec">' + T('Peran ini bisa:') + '</span><ul>' + can.map(function (x) { return '<li>' + ic('check', 14) + '<span>' + T(x[1]) + '</span></li>'; }).join('') + '</ul>' + (can.length === 1 && can[0][0] === 'view' ? '<span class="t-small sec">' + T('Hanya melihat. Tidak bisa mengubah apa pun.') + '</span>' : '') + '</div>';
   }
-  function staffModal(s0) {
+  function staffModal(s0, oid) {
     var isNew = !s0, outs = outlets(), isOwner = s0 && s0.id === 's-owner';
-    var ss = s0 ? clone(sView(s0)) : { id: P.uid('s-'), name: '', email: '', phone: '', role: 'cashier', outlets: [(outs.filter(function (o) { return o.main; })[0] || outs[0]).id], active: true, last: 0 };
+    var ss = s0 ? clone(sView(s0)) : { id: P.uid('s-'), name: '', email: '', phone: '', role: 'cashier', outlets: [oid || (outs.filter(function (o) { return o.main; })[0] || outs[0]).id], active: true, last: 0 };
     if (ss.outlets === 'all') { ss.oAll = true; ss.outlets = []; } else ss.oAll = false;
     function body() {
       return '<div class="stack" style="--gap:14px"><div class="grid cols-2" style="--gap:12px">' + fld(T('Nama'), inH('data-sf="name" maxlength="40" autocomplete="off"', ss.name), { req: 1, err: 'snE', cls: 'of-full' }) +
