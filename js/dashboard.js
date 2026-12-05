@@ -175,7 +175,7 @@
      promo consent per channel (the customer's), points read-only (they change only through sales, voids and refunds) ── */
   var hTab = 'order', hAll = false, hFor = '', H_ROWS = 8;
   var LT = { earn: ['Diperoleh', 'success'], use: ['Digunakan', 'info'], exp: ['Kedaluwarsa', 'warning'], 'void': ['Dibatalkan', 'danger'], mig: ['Saldo awal', 'brand'], open: ['Saldo awal', 'brand'] };
-  var HOW = { join: 'Disetujui pelanggan saat daftar · {d}', 'import': 'Diimpor dari data lama · {d}', request: 'Disetujui pelanggan lewat tautan izin · {d}', self: 'Dinyalakan pelanggan di halaman member · {d}', selfOff: 'Dimatikan pelanggan di halaman member · {d}', staff: 'Dimatikan oleh {by} · {d}', stop: 'Pelanggan membalas BERHENTI · {d}', decline: 'Pelanggan menolak permintaan izin · {d}' };
+  var HOW = { join: 'Disetujui pelanggan saat daftar · {d}', 'import': 'Diimpor dari data lama · {d}', request: 'Disetujui pelanggan lewat tautan izin · {d}', self: 'Dinyalakan pelanggan di halaman member · {d}', selfOff: 'Dimatikan pelanggan di halaman member · {d}', staff: 'Dimatikan oleh {by} · {d}', stop: 'Pelanggan membalas BERHENTI · {d}', decline: 'Pelanggan menolak permintaan izin · {d}', change: 'Kontak diganti oleh {by}, perlu izin baru · {d}' };
   function none() { return '<span class="muted">' + T('Belum diisi') + '</span>'; }
   function when(t) { return P.fdate(t, true) + ' · ' + P.ftime(t); }
   function sysTag(m) { return '<span class="tag tag-outline tag-sm tag-sys" title="' + esc(T('Tag sistem, mengikuti izin promo. Tidak bisa diubah.')) + '">' + ic('lock', 12) + T(P.ctag(m)) + '</span>'; }
@@ -196,7 +196,7 @@
     var head = '<a class="back-link" href="#/member">' + ic('chevron-left', 16) + T('Member') + '</a>' +
       '<header class="page-head mh"><div class="page-head-text"><h1 class="t-h1 mh-name"><span class="mh-title" title="' + esc(m.name) + '">' + esc(m.name) + '</span>' + P.segTag(P.segOf(m)) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + '</h1>' +
       '</div>' +
-      '<div class="page-head-actions">' + btn(T('Ubah tier'), 'crown', 'data-act="tierOv" data-id="' + m.id + '"') + '<a class="btn btn-ghost mh-phone" href="anggota.html#/home" title="' + esc(T.text('Lihat di HP member')) + '">' + ic('device-mobile', 18) + '<span class="btn-label"><span class="only-desktop">' + T('Lihat di HP member') + '</span><span class="only-mobile">' + T('Lihat di HP') + '</span></span></a></div></header>';
+      '<div class="page-head-actions">' + btn(T('Ubah data'), 'pencil', 'data-act="mEdit" data-id="' + m.id + '"') + btn(T('Ubah tier'), 'crown', 'data-act="tierOv" data-id="' + m.id + '"') + '<a class="btn btn-ghost mh-phone" href="anggota.html#/home" title="' + esc(T.text('Lihat di HP member')) + '">' + ic('device-mobile', 18) + '<span class="btn-label"><span class="only-desktop">' + T('Lihat di HP member') + '</span><span class="only-mobile">' + T('Lihat di HP') + '</span></span></a></div></header>';
     /* 29 Nov 2026 (Thomas): phone, member no., join date, tier and source sit in a card like Data pelanggan */
     var mem = npanel(T('Keanggotaan'), 'user-check', '<dl class="mdata mdata-mem">' + gi('Telepon', m.phone ? '<span class="num">' + P.fmtPhone(m.phone) + '</span>' : none()) + gi('No. member', '<span class="num">' + esc(m.no) + '</span>') + gi('Bergabung', P.fdate(m.joined)) +
         gi('Tier', '<span class="row" style="--gap:6px">' + P.tierTag(t, true) + (m.override ? '<span class="tag tag-outline tag-sm" title="' + esc(T(m.overrideWhy || '')) + '">' + T('tier manual') + '</span>' : '') + '</span>') + gi('Sumber', P.srcLine(m) ? esc(P.srcLine(m)) : none(), 'is-src') + '</dl>');
@@ -342,7 +342,7 @@
         hint = T('Dikirim lewat {v} · {a}', { v: req.via === 'wa' ? 'WhatsApp' : T('email'), a: P.ago(req.at) });
         ctrl = '<span class="cons-wait"><span class="tag tag-info tag-sm">' + ic('clock', 12) + T('Menunggu persetujuan pelanggan') + '</span><button type="button" class="link t-small" data-act="cReq" data-ch="' + ch + '">' + T('Kirim ulang') + '</button></span>';
       } else {
-        hint = !has ? (ch === 'wa' ? T('Belum ada nomor WhatsApp') : T('Belum ada email')) : last && !last.on ? T(last.how === 'staff' ? HOW.staff : last.how === 'stop' ? HOW.stop : last.how === 'decline' ? HOW.decline : HOW.selfOff, { d: P.fdate(last.at), by: esc(last.by || '') }) : T('Belum pernah diberikan');
+        hint = !has ? (ch === 'wa' ? T('Belum ada nomor WhatsApp') : T('Belum ada email')) : last && !last.on ? T(last.how === 'staff' ? HOW.staff : last.how === 'stop' ? HOW.stop : last.how === 'decline' ? HOW.decline : last.how === 'change' ? HOW.change : HOW.selfOff, { d: P.fdate(last.at), by: esc(last.by || '') }) : T('Belum pernah diberikan');
         ctrl = '<button type="button" class="btn btn-secondary btn-sm" data-act="cReq" data-ch="' + ch + '"' + (has ? '' : ' disabled') + '>' + ic('send', 16) + '<span class="btn-label">' + T('Kirim permintaan izin') + '</span></button>';
       }
       return '<div class="cons-row"><span class="cons-main"><span class="t-strong">' + label + '</span><span class="t-small sec">' + hint + '</span></span>' + ctrl + '</div>';
@@ -428,9 +428,18 @@
 
   /* ── Add one customer. Form structure follows the reference POS customer form named in the 28 Nov review brief
      (help articles 2361213 and 2361215): general information, address, other. Structure only; no vendor name anywhere. ── */
-  ACT.addM = function () {
-    var W = window.PLWA, st = { fname: '', lname: '', email: '', phone: '', gender: '', dob: '', line: '', city: '', prov: '', zip: '', tags: [], reqWa: true, reqEmail: true, cid: '' }, touched = {}, tried = false;
-    var md = P.modal({ title: T('Tambah member'), desc: T('Untuk pelanggan yang tidak daftar lewat QR, WhatsApp, atau kasir. Poin hanya dari transaksi.'), width: 780, cls: 'addm' });
+  /* 5 Dec 2026 (Thomas): the same form edits a member (every field and the tags). Tier and points are not in it. */
+  ACT.addM = function () { memberModal(null); };
+  ACT.mEdit = function (el) {
+    var m = P.member(el.dataset.id); if (!m) return;
+    if (PLAPI.on) { P.toast(T.text('Ubah data member belum tersimpan ke server di pilot ini.'), 'info-circle'); return; }
+    memberModal(m);
+  };
+  function memberModal(m0) {
+    var W = window.PLWA, a0 = (m0 && m0.addr) || {}, st = m0 ? { fname: m0.fname != null ? m0.fname : m0.name.split(' ')[0], lname: m0.fname != null ? m0.lname || '' : m0.name.split(' ').slice(1).join(' '), email: m0.email || '', phone: m0.phone ? String(m0.phone).replace(/^0/, '') : '',
+      gender: m0.gender || '', dob: m0.dob || '', line: a0.line || '', city: a0.city || '', prov: a0.prov || '', zip: a0.zip || '', tags: (m0.tags || []).slice(), reqWa: false, reqEmail: false, cid: m0.cid ? P.vcode(m0.cid) : '' }
+      : { fname: '', lname: '', email: '', phone: '', gender: '', dob: '', line: '', city: '', prov: '', zip: '', tags: [], reqWa: true, reqEmail: true, cid: '' }, touched = {}, tried = false;
+    var md = P.modal({ title: m0 ? T('Ubah data member') : T('Tambah member'), desc: m0 ? T('Lengkapi data dan tag {n}. Tier dan poin tidak diubah di sini.', { n: esc(m0.name) }) : T('Untuk pelanggan yang tidak daftar lewat QR, WhatsApp, atau kasir. Poin hanya dari transaksi.'), width: 780, cls: 'addm' });
     function fld(k, label, ctrl, o) { o = o || {}; return '<' + (o.div ? 'div' : 'label') + ' class="field' + (o.cls ? ' ' + o.cls : '') + '" data-f="' + k + '"><span class="field-label">' + T(label) + (o.req ? ' <span class="field-req">*</span>' : '') + '</span>' + ctrl + (o.hint ? '<span class="field-hint">' + o.hint + '</span>' : '') + '<span class="field-error" hidden></span></' + (o.div ? 'div' : 'label') + '>'; }
     function inp(k, attrs, pre) { return '<span class="input">' + (pre || '') + '<input data-a="' + k + '" ' + (attrs || '') + ' value="' + esc(st[k]) + '"></span>'; }
     function sec(title, icon, body) { return '<section class="npanel addm-sec"><header class="npanel-head"><span class="npanel-title">' + ic(icon, 16) + T(title) + '</span></header><div class="npanel-body pad-md">' + body + '</div></section>'; }
@@ -440,16 +449,16 @@
         fld('fname', 'Nama depan', inp('fname', 'autocomplete="given-name"'), { req: 1 }) + fld('lname', 'Nama belakang', inp('lname', 'autocomplete="family-name"')) +
         fld('email', 'Email', inp('email', 'type="email" inputmode="email" autocomplete="email" placeholder="' + T('nama@example.com') + '"')) +
         fld('phone', 'Nomor HP (WhatsApp)', inp('phone', 'inputmode="tel" autocomplete="tel-national" placeholder="812-3456-7890"', '<span class="input-suffix">+62</span>'), { hint: T('Isi nomor HP atau email, minimal satu.') }) +
-        fld('gender', 'Jenis kelamin', '<span class="select"><select data-a="gender"><option value="">' + T('Pilih') + '</option>' + ['f', 'm', 'x'].map(function (g) { return '<option value="' + g + '">' + T(GENDER[g]) + '</option>'; }).join('') + '</select><span class="select-chev">' + ic('chevron-down', 16) + '</span></span>') +
+        fld('gender', 'Jenis kelamin', '<span class="select"><select data-a="gender"><option value="">' + T('Pilih') + '</option>' + ['f', 'm', 'x'].map(function (g) { return '<option value="' + g + '"' + (st.gender === g ? ' selected' : '') + '>' + T(GENDER[g]) + '</option>'; }).join('') + '</select><span class="select-chev">' + ic('chevron-down', 16) + '</span></span>') +
         fld('dob', 'Tanggal lahir', inp('dob', 'type="date"'), { hint: T('Untuk hadiah ulang tahun.') }) + '</div>') +
       sec('Alamat', 'map-pin', '<div class="grid cols-2" style="--gap:14px">' + fld('line', 'Alamat', inp('line', 'autocomplete="street-address"'), { cls: 'span-2' }) +
         fld('city', 'Kota', inp('city', 'autocomplete="address-level2"')) + fld('prov', 'Provinsi', inp('prov', 'autocomplete="address-level1" placeholder="DKI Jakarta"')) + fld('zip', 'Kode pos', inp('zip', 'inputmode="numeric" maxlength="5" autocomplete="postal-code"')) + '</div>') +
       sec('Lainnya', 'adjustments', '<div class="stack" style="--gap:16px">' +
         fld('tags', 'Tag', '<div class="tagin" data-tagin></div><div class="tagin-sug" data-tagsug></div>', { div: 1, req: 1, hint: T('Minimal satu tag, untuk mengelompokkan member.') }) +
-        '<div class="field" data-f="consent"><span class="field-label">' + T('Izin promo') + '</span><div class="stack" style="--gap:8px" data-cks></div><span class="field-hint">' + T('Izin milik pelanggan. Setelah disimpan, pelanggan menerima tautan dan menyetujuinya sendiri.') + '</span></div>' +
-        '<div class="grid cols-2" style="--gap:14px">' + fld('pts', 'Poin', '<span class="input is-ro"><input value="0" readonly aria-readonly="true" tabindex="-1"><span class="input-suffix">' + T('poin') + '</span></span>', { div: 1, hint: T('Poin hanya dari transaksi.') }) +
+        '<div class="field" data-f="consent"><span class="field-label">' + T('Izin promo') + '</span><div class="stack" style="--gap:8px" data-cks></div><span class="field-hint">' + (m0 ? T('Izin promo diatur pelanggan sendiri. Mengganti nomor HP atau email mematikan izin saluran itu sampai pelanggan setuju lagi.') : T('Izin milik pelanggan. Setelah disimpan, pelanggan menerima tautan dan menyetujuinya sendiri.')) + '</span></div>' +
+        '<div class="grid cols-2" style="--gap:14px">' + fld('pts', 'Poin', '<span class="input is-ro"><input value="' + (m0 ? P.num(m0.points) : '0') + '" readonly aria-readonly="true" tabindex="-1"><span class="input-suffix">' + T('poin') + '</span></span>', { div: 1, hint: T('Poin hanya dari transaksi.') }) +
           fld('cid', 'ID pelanggan (boleh dikosongkan)', '<span class="row" style="--gap:8px;flex-wrap:nowrap">' + inp('cid', 'autocomplete="off" placeholder="' + pfx + '-000123"').replace('class="input"', 'class="input grow"') + '<button type="button" class="btn btn-secondary" data-gen>' + ic('wand', 16) + '<span class="btn-label">' + T('Generate') + '</span></button></span>', { div: 1, hint: T('Setiap member juga punya GUID, terlihat di Detail teknis.') }) + '</div></div>');
-    md.set(body, '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="amGo">' + ic('user-plus', 18) + '<span class="btn-label">' + T('Simpan member') + '</span></button>');
+    md.set(body, '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="amGo">' + ic(m0 ? 'device-floppy' : 'user-plus', 18) + '<span class="btn-label">' + (m0 ? T('Simpan perubahan') : T('Simpan member')) + '</span></button>');
     function phoneD() { return st.phone ? W.digits(st.phone) : ''; }
     function emailOk() { return P.emailOk(st.email); }
     function errs() {
@@ -457,12 +466,13 @@
       if (!st.fname.trim()) e.fname = T('Isi nama depan.');
       if (st.email.trim() && !emailOk()) e.email = T('Format email belum benar. Contoh: nama@example.com.');
       if (st.phone.trim() && !W.phoneOk(st.phone)) e.phone = T('Nomor belum lengkap. Contoh: 812-3456-7890.');
-      else if (ph && P.S.members.some(function (x) { return x.phone === ph; })) e.phone = T('Nomor ini sudah terdaftar atas nama {n}.', { n: P.S.members.filter(function (x) { return x.phone === ph; })[0].name });
+      else if (ph && P.S.members.some(function (x) { return x.phone === ph && x !== m0; })) e.phone = T('Nomor ini sudah terdaftar atas nama {n}.', { n: P.S.members.filter(function (x) { return x.phone === ph && x !== m0; })[0].name });
       if (!st.phone.trim() && !st.email.trim()) e.phone = T('Isi nomor HP atau email.');
       if (st.dob && new Date(st.dob + 'T00:00:00') > today) e.dob = T('Tanggal lahir tidak boleh di masa depan.');
       if (st.zip && !/^\d{5}$/.test(st.zip)) e.zip = T('Kode pos 5 angka.');
       if (!st.tags.length) e.tags = T('Pilih minimal satu tag.');
-      if (st.cid.trim()) { var c = P.vcodeIn(st.cid); if (!/^KMT-\d{6}$/.test(c)) e.cid = T('Format ID: {p}-000123.', { p: pfx }); else if (P.S.members.some(function (x) { return x.cid === c; })) e.cid = T('ID ini sudah dipakai {n}.', { n: P.S.members.filter(function (x) { return x.cid === c; })[0].name }); }
+      /* an unchanged ID is kept as it is; a new one follows the brand prefix */
+      if (st.cid.trim() && !(m0 && P.vcodeIn(st.cid) === m0.cid)) { var c = P.vcodeIn(st.cid); if (!new RegExp('^' + pfx + '-\\d{6}$').test(c)) e.cid = T('Format ID: {p}-000123.', { p: pfx }); else if (P.S.members.some(function (x) { return x.cid === c && x !== m0; })) e.cid = T('ID ini sudah dipakai {n}.', { n: P.S.members.filter(function (x) { return x.cid === c && x !== m0; })[0].name }); }
       return e;
     }
     function show() {
@@ -485,6 +495,7 @@
     }
     function drawChecks() {
       if (PLAPI.on) { md.el.querySelector('[data-f="consent"]').style.display = 'none'; return; } // consent requests are not sent yet
+      if (m0) return; // editing: consent stays with the customer
       var ph = W.phoneOk(st.phone), em = emailOk();
       md.el.querySelector('[data-cks]').innerHTML = ck('reqWa', T('Kirim permintaan izin promo WhatsApp') + (ph ? '' : ' <span class="muted">· ' + T('isi nomor HP dulu') + '</span>'), !ph) + ck('reqEmail', T('Kirim permintaan izin promo email') + (em ? '' : ' <span class="muted">· ' + T('isi email dulu') + '</span>'), !em);
     }
@@ -516,6 +527,7 @@
       if (bad.length) { var f = md.el.querySelector('[data-f="' + bad[0] + '"] input:not([readonly]), [data-f="' + bad[0] + '"] select'); if (f) f.focus(); return; }
       var now = Date.now(), id = 'm-k-' + now.toString(36), ph = phoneD(), em = st.email.trim(), name = (st.fname.trim() + ' ' + st.lname.trim()).trim();
       var addr = st.line.trim() || st.city.trim() || st.prov.trim() || st.zip ? { line: st.line.trim(), city: st.city.trim(), prov: st.prov.trim(), zip: st.zip } : null;
+      if (m0) { saveEdit(m0, { name: name, fname: st.fname.trim(), lname: st.lname.trim(), phone: ph, email: em, gender: st.gender, dob: st.dob, bday: st.dob ? P.fdate(new Date(st.dob + 'T00:00:00').getTime(), true) : m0.bday || '', addr: addr, tags: st.tags.slice(), cid: st.cid.trim() ? P.vcodeIn(st.cid) : '' }); md.close(); return; }
       var m = { id: id, name: name, fname: st.fname.trim(), lname: st.lname.trim(), phone: ph, email: em, spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now, promoWa: false, promoEmail: false,
         bday: st.dob ? P.fdate(new Date(st.dob + 'T00:00:00').getTime(), true) : '', dob: st.dob, gender: st.gender, addr: addr, tags: st.tags.slice(), cid: st.cid.trim() ? P.vcodeIn(st.cid) : '',
         no: '2611-' + String(4000 + Math.floor(Math.random() * 5000)), wallet: '', guid: P.guid(), src: { k: 'manual', at: now, oi: 0, by: 'Sinta Wirawan' }, clog: [], creq: {}, wev: [], migr: null };
@@ -529,7 +541,16 @@
       P.save(); md.close(); location.hash = '#/member/' + id; P.toast(T.text('{n} ditambahkan sebagai member', { n: name }), 'user-plus');
     };
     setTimeout(function () { var f = md.el.querySelector('[data-a="fname"]'); if (f) f.focus(); }, 60);
-  };
+  }
+  /* a new phone number or email has no consent yet: that channel's promo is switched off until the customer agrees again */
+  function saveEdit(m, x) {
+    var now = Date.now(), by = me().name, ch = [];
+    if (x.phone !== m.phone && m.promoWa) { m.promoWa = false; (m.clog = m.clog || []).push({ ch: 'wa', on: false, at: now, how: 'change', by: by }); ch.push('WhatsApp'); }
+    if (x.email !== m.email && m.promoEmail) { m.promoEmail = false; (m.clog = m.clog || []).push({ ch: 'email', on: false, at: now, how: 'change', by: by }); ch.push(T.text('email')); }
+    for (var k in x) m[k] = x[k];
+    P.addAudit(by, 'Mengubah data member {m}', { m: m.name }); P.save(); render();
+    P.toast(ch.length ? T.text('Data disimpan. Izin promo {c} perlu disetujui lagi.', { c: ch.join(', ') }) : T.text('Data member disimpan'), 'circle-check');
+  }
 
   /* Tier, voucher, segment and outlet pages: js/dash-program.js */
 
@@ -647,23 +668,25 @@
   ACT.cvar = function (el) { comp.msg += ' ' + el.dataset.v; render(); };
   ACT.ctest = function () { P.toast(T('Pesan tes terkirim ke WhatsApp pemilik (demo)'), 'brand-whatsapp'); };
   ACT.csend = function () {
-    var c = comp, R = reach(c), ppn = R.waCost * PPN, chs = ['wa', 'email', 'wallet'].filter(function (k) { return c.ch[k]; });
-    var md = P.modal({ title: c.when === 'now' ? T('Kirim campaign sekarang?') : T('Jadwalkan campaign?'), desc: esc(c.name) + ' · ' + esc(segName(c.seg)), width: 560, cls: 'csr',
-      body: '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Penerima') + '</span><span class="lv-value num">' + P.num(R.wa + R.email + R.wallet) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Saluran') + '</span><span class="lv-value">' + chs.map(chCh).join(' ') + '</span></div>' + sndRows(c, sndLabels(c)) + '<div class="lv-row"><span class="lv-label">' + T('Biaya, termasuk PPN') + '</span><span class="lv-value num">' + P.rp(R.waCost + ppn) + '</span></div></div>' + gReview(gPlan(c, R, Date.now())) + '<p class="t-small muted mt-16">' + T('Pesan yang sudah terkirim tidak bisa ditarik kembali.') + '</p>',
-      foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="cgo">' + ic('send', 18) + '<span class="btn-label">' + (c.when === 'now' ? T('Kirim') : T('Jadwalkan')) + '</span></button>' });
+    var c = comp, R = reach(c), ppn = R.waCost * PPN, chs = ['wa', 'email', 'wallet'].filter(function (k) { return c.ch[k]; }), rs = c.resendId ? kById(c.resendId) : null;
+    if (!(R.wa + R.email + R.wallet)) { P.toast(T.text('Belum ada member di segmen ini yang memberi izin di saluran ini.'), 'info-circle'); return; }
+    var md = P.modal({ title: rs ? T('Kirim ulang campaign?') : c.when === 'now' ? T('Kirim campaign sekarang?') : T('Jadwalkan campaign?'), desc: esc(c.name) + ' · ' + esc(segName(c.seg)), width: 560, cls: 'csr',
+      body: '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Penerima') + '</span><span class="lv-value num">' + P.num(R.wa + R.email + R.wallet) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Saluran') + '</span><span class="lv-value">' + chs.map(chCh).join(' ') + '</span></div>' + sndRows(c, sndLabels(c)) + '<div class="lv-row"><span class="lv-label">' + T('Biaya, termasuk PPN') + '</span><span class="lv-value num">' + P.rp(R.waCost + ppn) + '</span></div></div>' + gReview(gPlan(c, R, Date.now())) + (rs ? '<div class="info-note mt-16">' + ic('repeat', 16) + '<span>' + T('Dikirim lagi ke member segmen ini yang memberi izin, termasuk yang sudah menerima. Hasil pengiriman sebelumnya tetap tersimpan.') + '</span></div>' : '') + '<p class="t-small muted mt-16">' + T('Pesan yang sudah terkirim tidak bisa ditarik kembali.') + '</p>',
+      foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="cgo">' + ic('send', 18) + '<span class="btn-label">' + (rs ? T('Kirim ulang') : c.when === 'now' ? T('Kirim') : T('Jadwalkan')) + '</span></button>' });
     md.el.querySelector('#cgo').onclick = function () {
-      var n = R.wa + R.email + R.wallet, snap = cSnap(c), rec = c.draftId ? kById(c.draftId) : null, last = rec ? kSnap(rec) : null;
-      if (!rec || kStatus(rec) !== 'draft') { rec = { id: P.uid('k') }; P.S.campaigns.unshift(rec); }
+      var n = R.wa + R.email + R.wallet, snap = cSnap(c), rec = rs || (c.draftId ? kById(c.draftId) : null), last = rec ? kSnap(rec) : null;
+      if (!rs && (!rec || kStatus(rec) !== 'draft')) { rec = { id: P.uid('k') }; P.S.campaigns.unshift(rec); }
+      if (rs) rs.sends = [kNums(rs)].concat(rs.sends || []); /* the earlier send keeps its results */
       var pl = gPlan(c, R, Date.now()), pids = pl.rows.filter(function (r) { return r.k === 'wa' && !r.sys; }).map(function (r) { return r.id; });
-      kSet(rec, snap, { at: Date.now(), sent: n, read: 0, used: null, cost: Math.round(R.waCost), waPct: c.ch.wa ? c.waPct || 100 : null, status: c.when === 'now' ? 'sent' : 'scheduled', plan: pl });
+      kSet(rec, snap, { at: Date.now(), sent: n, read: 0, used: null, clicked: null, cost: Math.round(R.waCost), waPct: c.ch.wa ? c.waPct || 100 : null, status: c.when === 'now' ? 'sent' : 'scheduled', plan: pl });
       delete rec.pz; gUse(pl); if (c.when === 'now' && pids.length > 1) gDemoFail(P.brand(), pids);
-      kAdd(rec, { k: c.when === 'now' ? 'send' : 'sched', n: n, f: last ? kDiff(last, snap) : [], snap: snap });
-      P.addAudit(me().name, c.when === 'now' ? 'Mengirim campaign {c} ke {n} member' : 'Menjadwalkan campaign {c}', { c: c.name, n: P.num(n) });
+      kAdd(rec, rs ? { k: 'resend', n: n } : { k: c.when === 'now' ? 'send' : 'sched', n: n, f: last ? kDiff(last, snap) : [], snap: snap });
+      P.addAudit(me().name, rs ? 'Mengirim ulang campaign {c} ke {n} member' : c.when === 'now' ? 'Mengirim campaign {c} ke {n} member' : 'Menjadwalkan campaign {c}', { c: c.name, n: P.num(n) });
       var rina = P.member('m-rina');
       /* Rina gets it only on a channel she consented to */
       var rc = rina ? (c.ch.wa && rina.promoWa ? 'wa' : c.ch.email && rina.promoEmail ? 'email' : c.ch.wallet && rina.wallet ? 'wallet' : '') : '';
       if (c.when === 'now' && ['all', 'active', 'gold'].indexOf(c.seg) >= 0 && rc) P.S.inbox.unshift({ id: P.uid('i'), memberId: 'm-rina', ch: rc, title: c.name, body: c.msg.replace(/\{(nama|name)\}/g, 'Rina').replace(/\{(poin|points)\}/g, String(rina.points)).replace(/\{tier\}/g, P.tierOf(rina).name), at: Date.now(), read: false });
-      P.save(); md.close(); comp = null; var h = c.draftId ? '#/kampanye/' + encodeURIComponent(rec.id) : '#/kampanye'; if (location.hash === h) render(); else location.hash = h; P.toast(c.when === 'now' ? T('Campaign terkirim') : T('Campaign terjadwal'), 'send');
+      P.save(); md.close(); comp = null; var h = c.draftId || rs ? '#/kampanye/' + encodeURIComponent(rec.id) : '#/kampanye'; if (location.hash === h) render(); else location.hash = h; P.toast(rs ? T('Campaign dikirim ulang') : c.when === 'now' ? T('Campaign terkirim') : T('Campaign terjadwal'), 'send');
     };
   };
 
@@ -675,7 +698,7 @@
   /* sample messages of the seeded campaigns (the same text as the member inbox) */
   var K_MSG = { k1: 'Kamu punya 186 poin. Tukar 80 poin jadi cup sedang gratis di menu Voucher.', k2: 'Khusus member Gold dan Platinum. Tunjukkan voucher di kasir setiap Selasa sampai akhir bulan.', k3: 'Sudah ada di Outlet Cempaka. Member Gold dapat topping gratis untuk menu baru minggu ini.', k4: 'Halo {nama}, sudah lama tidak mampir ke Kamtono. Ada gratis topping untukmu sampai akhir bulan. Tunjukkan voucher di kasir, ya.' };
   var K_F = { name: 'nama campaign', seg: 'segmen', ch: 'saluran', msg: 'isi pesan', voucher: 'voucher', when: 'waktu kirim', snd: 'pengirim' };
-  var kPrevCh = null, K_NOV = { test: 1, pause: 1, resume: 1, npz: 1, nres: 1 };
+  var kPrevCh = null, K_NOV = { test: 1, pause: 1, resume: 1, npz: 1, nres: 1, resend: 1 };
   function kById(id) { return P.S.campaigns.filter(function (k) { return k.id === id; })[0] || null; }
   function kStatus(k) { return k.status === 'draft' ? 'draft' : k.status === 'scheduled' ? 'scheduled' : 'sent'; }
   function kTag(k) { var s = kStatus(k), pg = s === 'draft' ? null : gProg(k); if (pg && k.pz) return gTag('warning', 'Dijeda'); if (s === 'sent' && pg && !pg.done) return gTag('info', 'Sedang dikirim'); return s === 'draft' ? '<span class="tag tag-warning tag-sm">' + T('Draf') + '</span>' : s === 'scheduled' ? '<span class="tag tag-info tag-sm">' + T('Terjadwal') + '</span>' : '<span class="tag tag-success tag-sm">' + T('Terkirim') + '</span>'; }
@@ -698,6 +721,7 @@
   function kWhat(e) {
     if (e.k === 'test') return T('Kirim uji ke {e}', { e: e.e });
     if (e.k === 'send') return T('Dikirim ke {n} member', { n: P.num(e.n || 0) });
+    if (e.k === 'resend') return T('Dikirim ulang ke {n} member', { n: P.num(e.n || 0) });
     if (e.k === 'sched') return T('Dijadwalkan untuk Jumat 10.00');
     if (e.k === 'create') return T('Draf dibuat');
     if (e.k === 'pause') return T('Campaign dijeda');
@@ -733,28 +757,110 @@
     var chs = ['wa', 'email', 'wallet'].filter(function (x) { return c.ch[x]; }), prev = chs.indexOf(kPrevCh) >= 0 ? kPrevCh : chs[0];
     var vers = kVers(k), saved = vers.filter(function (e) { return e.k !== 'test'; })[0] || vers[0], kid = esc(k.id), nm = seedT(k.name || ''), dis = chs.length ? '' : ' disabled';
     var acts = dr ? btn(T('Kirim uji ke email saya'), 'mail-forward', 'data-act="kTest" data-id="' + kid + '"') + lbtn(T('Ubah draf'), 'pencil', '#/kampanye/baru?d=' + encodeURIComponent(k.id)) +
-      btn(T('Jadwalkan'), 'clock', 'data-act="kSend" data-v="later" data-id="' + kid + '"' + dis) + btn(T('Kirim sekarang'), 'send', 'data-act="kSend" data-v="now" data-id="' + kid + '"' + dis, 'primary') : (function () { var pg = gProg(k); return !pg || pg.done ? '' : k.pz ? btn(T('Lanjutkan'), 'player-play', 'data-act="kResume" data-id="' + kid + '"', 'primary') : btn(T('Jeda'), 'player-pause', 'data-act="kPause" data-id="' + kid + '"'); })();
+      btn(T('Jadwalkan'), 'clock', 'data-act="kSend" data-v="later" data-id="' + kid + '"' + dis) + btn(T('Kirim sekarang'), 'send', 'data-act="kSend" data-v="now" data-id="' + kid + '"' + dis, 'primary') : (function () { var pg = gProg(k); return !pg || pg.done ? (st === 'sent' && chs.length ? btn(T('Kirim ulang'), 'repeat', 'data-act="kResend" data-id="' + kid + '"', 'primary') : '') : k.pz ? btn(T('Lanjutkan'), 'player-play', 'data-act="kResume" data-id="' + kid + '"', 'primary') : btn(T('Jeda'), 'player-pause', 'data-act="kPause" data-id="' + kid + '"'); })();
     var sub = kTag(k) + ' ' + (dr ? T('Versi {v} disimpan {t} oleh {by}.', { v: saved.v, t: P.ago(saved.at), by: saved.by }) : st === 'scheduled' ? T('Dikirim Jumat 10.00.') : T('Terkirim {d}.', { d: P.fdate(k.at) }));
     var cost = dr ? (Object.prototype.hasOwnProperty.call(SEGS, k.seg) && chs.length ? P.rp(reach(c).waCost * (1 + PPN)) : '') : k.cost ? P.rp(k.cost) : T('Gratis');
     var info = '<div class="lv-list">' + lvRow(T('Status'), kTag(k)) + lvRow(T('Segmen'), segName(k.seg) ? esc(segName(k.seg)) : none()) +
       lvRow(T('Saluran'), chs.length ? '<span class="row wrap" style="--gap:4px;justify-content:flex-end">' + chs.map(chCh).join('') + (c.ch.wa && c.waPct && c.waPct < 100 ? '<span class="t-small sec">' + T('WhatsApp uji {p}%', { p: c.waPct }) + '</span>' : '') + '</span>' : none()) +
       sndRows(c, sl) + lvRow(T('Voucher'), c.voucher ? ell(vLabel(c.voucher)) : T('Tanpa voucher')) + lvRow(T('Waktu kirim'), kWhen(c, k)) + lvRow(dr ? T('Perkiraan biaya') : T('Biaya'), cost ? '<span class="num">' + cost + '</span>' : none()) + '</div>';
-    var res = '';
-    if (st === 'sent') {
-      var n = kSent(k) || 0, rd = k.read || 0, used = k.used || 0, clk = k.clicked != null ? k.clicked : rd ? Math.round(rd * 0.4) : Math.round(used * 1.6), wl = chs.length === 1 && chs[0] === 'wallet';
-      var pc = function (x) { return '<span class="num">' + P.num(x) + (n ? ' · ' + Math.round(x / n * 100) + '%' : '') + '</span>'; };
-      res = npanel(T('Hasil'), 'chart-bar', '<div class="lv-list">' + lvRow(T('Terkirim'), '<span class="num">' + P.num(n) + '</span>') + lvRow(T('Dibaca'), wl ? '<span class="muted">' + T('Tidak tercatat untuk Wallet') + '</span>' : pc(rd)) + lvRow(T('Diklik'), pc(clk)) + lvRow(T('Voucher dipakai'), pc(used)) + '</div>' +
-        '<p class="t-small muted mt-12">' + (!rd && !k.used && Date.now() - k.at < P.DAY ? T('Hasil mulai terlihat beberapa jam setelah terkirim.') : T('Angka contoh.')) + '</p>');
-    }
+    var pg0 = dr ? null : gProg(k), busy = pg0 && !pg0.done && !k.pz;
+    var del = busy ? '' : btn(T('Hapus'), 'trash', 'data-act="kDel" data-id="' + kid + '"', 'ghost btn-sm');
     var tabs = chs.length > 1 ? '<div class="tabs-segmented tabs-sm" style="margin-bottom:12px">' + chs.map(function (x) { return '<button type="button" class="tab' + (prev === x ? ' is-active' : '') + '" data-act="kPrev" data-v="' + x + '">' + { wa: 'WhatsApp', email: 'Email', wallet: 'Wallet' }[x] + '</button>'; }).join('') + '</div>' : '';
     var log = '<div class="timeline">' + vers.map(function (e, i) {
       return '<div class="tl-item' + (i === 0 ? ' tl-current' : '') + '"><span class="tl-mark"></span><span class="tl-main"><span class="tl-title">' + (K_NOV[e.k] ? '' : T('Versi {v}', { v: e.v }) + ' · ') + kWhat(e) + '</span><span class="tl-sub">' + esc(e.by || '') + ' · ' + P.fdate(e.at) + ' ' + P.ftime(e.at) + '</span></span>' +
         (e.snap && e.k !== 'test' ? '<button type="button" class="btn btn-ghost btn-sm" data-act="kVer" data-id="' + kid + '" data-v="' + e.v + '" aria-label="' + esc(T.text('Lihat versi {v}', { v: e.v })) + '">' + ic('eye', 16) + '<span class="btn-label">' + T('Lihat') + '</span></button>' : '') + '</div>';
     }).join('') + '</div>';
     return pageHead(esc(nm), sub, acts, ['#/kampanye', T('Campaign')]) +
-      '<div class="dash-2"><div class="stack" style="--gap:16px">' + (dr ? '' : gPanel(k)) + res + npanel(T('Rincian'), 'speakerphone', info) + '</div>' +
+      (st === 'sent' ? kRes(k) : '') + '<div class="dash-2' + (st === 'sent' ? ' mt-16' : '') + '"><div class="stack" style="--gap:16px">' + (dr ? '' : gPanel(k)) + npanel(T('Rincian'), 'speakerphone', info, del) + (st === 'sent' ? kRcp(k) : '') + '</div>' +
       '<div class="stack" style="--gap:16px">' + npanel(T('Pratinjau'), 'eye', chs.length ? tabs + cPreview(c, prev, sl) : '<p class="sec">' + T('Pilih minimal satu saluran.') + '</p>') + npanel(T('Riwayat versi'), 'history', log, '', '', vers.length) + '</div></div>';
   }
+  /* ── Results, recipients, send again, delete (5 Dec 2026, Thomas) ── */
+  Object.assign(window.ICONS, { repeat: '<path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3"/><path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"/>' });
+  var K_RD = { wa: 0.88, email: 0.34, wallet: 0 }, kRcpAll = {};
+  var K_FN = ['Ayu', 'Bima', 'Citra', 'Dimas', 'Eka', 'Fitri', 'Gilang', 'Hana', 'Indra', 'Joko', 'Kartika', 'Lukman', 'Maya', 'Nanda', 'Putri', 'Raka', 'Sari', 'Tegar', 'Utami', 'Vina', 'Wahyu', 'Yuni'],
+    K_LN = ['Pratama', 'Lestari', 'Saputra', 'Wulandari', 'Nugroho', 'Permata', 'Hidayat', 'Anggraini', 'Setiawan', 'Rahmawati', 'Kusuma', 'Siregar'];
+  /* delivered per channel: WhatsApp and email from the send plan, Wallet at once; older campaigns split by reach */
+  function kChN(k, c, n) {
+    var o = { wa: 0, email: 0, wallet: 0 }, pg = gProg(k), on = ['wa', 'email', 'wallet'].filter(function (x) { return c.ch[x]; });
+    if (pg) { pg.rows.forEach(function (x) { o[x.r.k] += x.sent; }); if (c.ch.wallet) o.wallet = Math.max(0, (k.sent || 0) - pg.n); return o; }
+    var R = reach(c), w = on.map(function (x) { return R[x] || 0; }), tw = w.reduce(function (a, b) { return a + b; }, 0), left = n;
+    on.forEach(function (x, i) { var v = i === on.length - 1 ? left : tw ? Math.round(n * w[i] / tw) : 0; o[x] = v; left -= v; });
+    return o;
+  }
+  /* one send's results per channel. Seeded campaigns keep their stored totals; a send made in the demo grows over its first day (sample numbers). */
+  function kNums(k) {
+    var c = kComp(k), n = kSent(k) || 0, by = kChN(k, c, n), chs = ['wa', 'email', 'wallet'].filter(function (x) { return by[x]; });
+    var f = k.used === null ? 1 - Math.exp(-(Date.now() - k.at) / (6 * 36e5)) : null, wr = chs.reduce(function (a, x) { return a + by[x] * K_RD[x]; }, 0);
+    var read = f == null ? k.read || 0 : Math.round(wr * f), clk = k.clicked != null ? k.clicked : f == null ? (read ? Math.round(read * 0.4) : Math.round((k.used || 0) * 1.6)) : Math.round(read * 0.38 + by.wallet * 0.05 * f), used = f == null ? k.used || 0 : Math.round(clk * 0.32);
+    return { at: k.at, n: n, read: read, clk: clk, used: used, cost: k.cost || 0, grow: f != null && f < 0.98,
+      rows: chs.map(function (x) { return { ch: x, n: by[x], read: wr ? Math.round(read * by[x] * K_RD[x] / wr) : 0, clk: n ? Math.round(clk * by[x] / n) : 0, used: n ? Math.round(used * by[x] / n) : 0 }; }) };
+  }
+  function kPc(x, n) { return n ? Math.round(x / n * 100) : 0; }
+  function kRes(k) {
+    var cur = kNums(k), all = [cur].concat(k.sends || []), t = { n: 0, read: 0, clk: 0, used: 0, cost: 0 }, noRd = cur.rows.length > 0 && cur.rows.every(function (r) { return r.ch === 'wallet'; });
+    all.forEach(function (x) { for (var f in t) t[f] += x[f] || 0; });
+    function cell(x, n) { return '<span class="num">' + P.num(x) + '</span><span class="sec num"> · ' + kPc(x, n) + '%</span>'; }
+    var tiles = [['send', 'Terkirim', P.num(t.n), all.length > 1 ? T('{s} kali kirim, terakhir {d}', { s: all.length, d: P.fdate(k.at) }) : T('Dikirim {d}', { d: P.fdate(k.at) }), 100],
+      ['eye', 'Dibaca', noRd ? '' : kPc(t.read, t.n) + '%', noRd ? T('Tidak tercatat untuk Wallet') : T('{n} member', { n: P.num(t.read) }), kPc(t.read, t.n)],
+      ['hand-click', 'Diklik', kPc(t.clk, t.n) + '%', T('{n} member', { n: P.num(t.clk) }), kPc(t.clk, t.n)],
+      ['ticket', 'Voucher dipakai', kPc(t.used, t.n) + '%', T('{n} voucher', { n: P.num(t.used) }), kPc(t.used, t.n)]];
+    var kpis = '<div class="bd-kpis bd-kpis-4">' + tiles.map(function (x) {
+      return '<div class="bd-kpi"><span class="bd-kpi-label">' + ic(x[0], 16) + T(x[1]) + '</span><span class="bd-kpi-value num">' + (x[2] || '<span class="muted">' + T('Tidak tercatat') + '</span>') + '</span><span class="bd-kpi-note">' + x[3] + '</span><div class="pbar"><span style="width:' + x[4] + '%"></span></div></div>';
+    }).join('') + '</div>';
+    var byCh = table(['Saluran', ['Terkirim', 'al-right'], ['Dibaca', 'al-right'], ['Diklik', 'al-right hide-m'], ['Voucher dipakai', 'al-right hide-m']], cur.rows.map(function (r) {
+      return '<tr><td>' + chCh(r.ch) + '</td><td class="al-right num">' + P.num(r.n) + '</td><td class="al-right nowrap">' + (r.ch === 'wallet' ? '<span class="muted">' + T('Tidak tercatat') + '</span>' : cell(r.read, r.n)) + '</td><td class="al-right nowrap hide-m">' + cell(r.clk, r.n) + '</td><td class="al-right nowrap hide-m">' + cell(r.used, r.n) + '</td></tr>';
+    }));
+    var sends = all.length < 2 ? '' : '<div><span class="kres-sub">' + T('Pengiriman') + '</span>' + table(['Tanggal', ['Terkirim', 'al-right'], ['Dibaca', 'al-right hide-m'], ['Diklik', 'al-right hide-m'], ['Voucher dipakai', 'al-right']], all.map(function (x, i) {
+      return '<tr><td class="nowrap">' + P.fdate(x.at) + ' ' + P.ftime(x.at) + ' <span class="t-small sec">' + (i === all.length - 1 ? T('Kiriman pertama') : T('Kirim ulang')) + '</span></td><td class="al-right num">' + P.num(x.n) + '</td><td class="al-right nowrap hide-m">' + (noRd ? '' : cell(x.read, x.n)) + '</td><td class="al-right nowrap hide-m">' + cell(x.clk, x.n) + '</td><td class="al-right nowrap">' + cell(x.used, x.n) + '</td></tr>';
+    })) + '</div>';
+    var cost = lvRow(T('Biaya'), t.cost ? '<span class="num">' + P.rp(t.cost) + '</span>' : T('Gratis')) + (t.cost && t.used ? lvRow(T('Biaya per voucher dipakai'), '<span class="num">' + P.rp(Math.round(t.cost / t.used)) + '</span>') : '');
+    return '<section class="npanel kres"><header class="npanel-head"><span class="npanel-title">' + ic('chart-bar', 16) + T('Hasil') + '</span><span class="npanel-action t-small muted">' + (cur.grow ? T('Bertambah selama 24 jam pertama. Angka contoh.') : T('Angka contoh.')) + '</span></header>' +
+      '<div class="npanel-body pad-none">' + kpis + '<div class="kres-body"><div><span class="kres-sub">' + T('Per saluran') + '</span>' + byCh + '</div>' + sends + '<div class="lv-list">' + cost + '</div></div></div></section>';
+  }
+  /* FNV-1a with a murmur3 finish, so ids that differ in one character still land far apart */
+  function kH(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+  /* who got it: the sample members of the segment, on the first channel they allow, with how far each one went */
+  function kRcp(k) {
+    var c = kComp(k), cur = kNums(k), pg = gProg(k), x = SEGS[k.seg] || {}, seg = String(k.seg || ''), tid = seg.indexOf('tier-') === 0 ? seg.slice(5) : '';
+    var list = P.S.members.filter(function (m) {
+      var t = P.tierOf(m);
+      return seg === 'all' || x.custom ? true : seg === 'top' ? P.isTop(m) : seg === 'gold' ? /gold|platinum/i.test(t.id + ' ' + t.name) : tid ? t.id === tid : P.segOf(m) === seg;
+    }).map(function (m) { var ch = c.ch.wa && m.promoWa ? 'wa' : c.ch.email && m.promoEmail ? 'email' : c.ch.wallet && m.wallet ? 'wallet' : ''; return ch ? { m: m, ch: ch } : null; }).filter(Boolean);
+    var rate = {}; cur.rows.forEach(function (r) { rate[r.ch] = r; });
+    /* the demo has few named members: sample recipients fill the list up to 24, picked the same way every time */
+    var seen = {}; list.forEach(function (o) { seen[o.m.name] = 1; });
+    for (var j = 0, cap = Math.min(cur.n, 24); list.length < cap && cur.rows.length; j++) {
+      var h1 = kH(k.id + ':' + j), h2 = kH(j + ':' + k.id), fi = Math.floor(h1 * K_FN.length), li = Math.floor(h2 * K_LN.length), fn = K_FN[fi], ln = K_LN[li], acc = 0, ch = cur.rows[cur.rows.length - 1].ch;
+      for (var q = 1; seen[fn + ' ' + ln] && q < K_LN.length; q++) ln = K_LN[(li + q) % K_LN.length];
+      seen[fn + ' ' + ln] = 1;
+      cur.rows.some(function (r) { acc += r.n / (cur.n || 1); if (h2 < acc) { ch = r.ch; return true; } return false; });
+      list.push({ m: { id: 'x' + j, name: fn + ' ' + ln, email: (fn + '.' + ln).toLowerCase() + '@example.com', phone: '08' + (11 + Math.floor(h1 * 9)) + ' •••• ' + String(1000 + Math.floor(h2 * 9000)) }, ch: ch, fake: true });
+    }
+    var done = pg && !pg.done ? pg.att / (pg.n || 1) : 1, more = kRcpAll[k.id], shown = more ? list : list.slice(0, 8);
+    var rows = shown.map(function (o, i) {
+      var r = rate[o.ch] || { n: 1, read: 0, clk: 0, used: 0 }, h = kH(k.id + o.m.id), at = k.at + Math.round(h * 40) * 6e4, tg;
+      if (i / list.length >= done) tg = gTag('outline', 'Menunggu');
+      else tg = h < r.used / r.n ? gTag('success', 'Voucher dipakai') : h < r.clk / r.n ? gTag('info', 'Diklik') : h < r.read / r.n ? gTag('info', 'Dibaca') : '<span class="tag tag-sm">' + T('Terkirim') + '</span>';
+      return '<tr' + (o.fake ? '' : ' class="is-clickable" data-act="openM" data-id="' + esc(o.m.id) + '" title="' + esc(T.text('Lihat member')) + '"') + '><td><span class="stack pg-cell" style="--gap:0"><span class="t-strong ellip">' + esc(o.m.name) + '</span><span class="t-small sec ellip num">' + esc(o.ch === 'email' ? o.m.email : o.fake ? o.m.phone : P.fmtPhone(o.m.phone)) + '</span></span></td>' +
+        '<td>' + chCh(o.ch) + '</td><td>' + tg + '</td><td class="hide-m nowrap sec">' + (i / list.length >= done ? '' : P.ftime(at)) + '</td></tr>';
+    });
+    var foot = (list.length > 8 ? '<div class="pg-more">' + btn(more ? T('Tampilkan 8 member') : T('Tampilkan semua {n} member contoh', { n: list.length }), more ? 'chevron-up' : 'chevron-down', 'data-act="kRcpMore" data-id="' + esc(k.id) + '"', 'ghost') + '</div>' : '') +
+      '<p class="t-small muted pg-groups-note">' + T('Contoh dari {n} penerima. Member yang terdaftar di demo bisa dibuka profilnya.', { n: P.num(cur.n) }) + '</p>';
+    return '<section class="npanel"><header class="npanel-head"><span class="npanel-title">' + ic('users', 16) + T('Penerima') + '<span class="npanel-count num">' + P.num(cur.n) + '</span></span></header><div class="npanel-body pad-none">' +
+      table(['Member', 'Saluran', 'Status', ['Waktu', 'hide-m']], rows, T('Tidak ada member contoh di segmen ini.')) + foot + '</div></section>';
+  }
+  ACT.kRcpMore = function (el) { kRcpAll[el.dataset.id] = !kRcpAll[el.dataset.id]; render(); };
+  ACT.kResend = function (el) { var k = kById(el.dataset.id); if (!k || kStatus(k) !== 'sent') return; comp = kComp(k); comp.resendId = k.id; comp.when = 'now'; ACT.csend(); };
+  /* delete: gone at once, the toast at the bottom brings it back */
+  ACT.kDel = function (el) {
+    var k = kById(el.dataset.id); if (!k) return;
+    var i = P.S.campaigns.indexOf(k), nm = seedT(k.name || '');
+    P.S.campaigns.splice(i, 1); P.addAudit(me().name, 'Menghapus campaign {c}', { c: k.name }); P.save(); location.hash = '#/kampanye';
+    P.toast(T.text('{c} dihapus', { c: nm }), 'trash', { label: T.text('Urungkan'), fn: function () {
+      if (kById(k.id)) return;
+      P.S.campaigns.splice(Math.min(i, P.S.campaigns.length), 0, k); P.addAudit(me().name, 'Mengembalikan campaign {c}', { c: k.name }); P.save(); render(); P.toast(T.text('Campaign dikembalikan'), 'arrow-back-up');
+    } });
+  };
   ACT.kOpen = function (el) { location.hash = '#/kampanye/' + encodeURIComponent(el.dataset.id); };
   ACT.kPrev = function (el) { kPrevCh = el.dataset.v; render(); };
   ACT.kSend = function (el) { var k = kById(el.dataset.id); if (!k || kStatus(k) !== 'draft') return; comp = kComp(k); comp.draftId = k.id; comp.when = el.dataset.v === 'later' ? 'later' : 'now'; ACT.csend(); };

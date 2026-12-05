@@ -250,7 +250,8 @@
   SCR.home = function () {
     var m = me(), t = P.tierOf(m), nt = P.nextTier(m), vs = P.memberVouchers(m.id), R = P.S.rules;
     var pct = nt ? Math.min(100, P.tierPts(m) / Math.max(1, P.tierTarget(nt)) * 100) : 100;
-    var stamps = ''; for (var i = 0; i < R.stampGoal; i++) stamps += '<span class="stamp' + (i < m.stamps ? ' is-on' : '') + (i === R.stampGoal - 1 && i >= m.stamps ? ' is-gift' : '') + '">' + (i < m.stamps ? P.cup(24) : (i === R.stampGoal - 1 ? ic('gift', 18) : i + 1)) + '</span>';
+    /* a gift on the last stamp and on every stamp with a reward part way through (rules.stampMs) */
+    var stamps = ''; for (var i = 0; i < R.stampGoal; i++) { var gift = i === R.stampGoal - 1 || (R.stampMs || []).some(function (x) { return +x.at === i + 1; }); stamps += '<span class="stamp' + (i < m.stamps ? ' is-on' : '') + (gift && i >= m.stamps ? ' is-gift' : '') + '">' + (i < m.stamps ? P.cup(24) : (gift ? ic('gift', 18) : i + 1)) + '</span>'; }
     return brandHead() + '<div class="ps-pad" style="padding-top:4px">' +
       '<div><div class="t-small sec">' + T('Halo,') + '</div><div class="t-h2">' + esc(first(m.name)) + '</div></div>' + creqCard(m) +
       '<button type="button" class="mcard" data-act="showQr" aria-label="' + T('Tunjukkan QR member') + '"><div class="mcard-top"><span class="mcard-brand">' + P.wordmark(38, 'dark') + '</span>' + P.tierTag(t) + '</div>' +

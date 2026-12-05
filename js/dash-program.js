@@ -268,7 +268,7 @@
     var groups = s.groups.map(function (g, gi) {
       var conds = g.conds.map(function (cd, i) { return (i ? '<div class="rb-join"><span>' + (g.match === 'or' ? T('atau') : T('dan')) + '</span></div>' : '') + condRow(cd, gi, i); }).join('');
       return (gi ? '<div class="rb-gjoin"><span>' + (s.match === 'or' ? T('atau') : T('dan')) + '</span></div>' : '') +
-        '<div class="rb-group"><div class="rb-ghead"><span class="t-strong">' + T('Grup {n}', { n: gi + 1 }) + '</span>' +
+        '<div class="rb-group"><div class="rb-ghead"><span class="t-strong">' + (many ? T('Kondisi {n}', { n: gi + 1 }) : T('Kondisi')) + '</span>' +
         (g.conds.length > 1 ? segTabs('rbMatch', [['and', T('Semua syarat')], ['or', T('Salah satu')]], g.match, ' data-g="' + gi + '" role="group" aria-label="' + esc(T.text('Cara cocok grup {n}', { n: gi + 1 })) + '"').replace(/data-act="rbMatch"/g, 'data-act="rbMatch" data-g="' + gi + '"') : '') +
         (many ? '<button type="button" class="icon-btn icon-btn-sm" data-act="rbDelGroup" data-g="' + gi + '" aria-label="' + esc(T.text('Hapus grup {n}', { n: gi + 1 })) + '" title="' + esc(T.text('Hapus grup')) + '">' + ic('trash', 16) + '</button>' : '') + '</div>' +
         (conds || '<p class="t-small sec">' + T('Grup ini belum punya syarat.') + '</p>') +
@@ -278,8 +278,8 @@
       fld(T('Nama segmen'), inH('id="rbName" data-rb="name" maxlength="60" autocomplete="off" placeholder="' + esc(T.text('Contoh: Pelanggan setia di Kelapa Gading')) + '"', s.name), { req: 1, err: 'rbNameErr' }) +
       '<div class="rb-mcount" id="rbCountM">' + mCount(c) + '</div>' +
       (many ? '<div class="rb-top"><span class="t-small sec">' + T('Member masuk segmen bila') + '</span>' + segTabs('rbTop', [['and', T('semua grup cocok')], ['or', T('salah satu grup cocok')]], s.match) + '</div>' : '') +
-      '<div class="rb-groups">' + groups + '</div>' +
-      '<div class="row wrap">' + btn(T('Tambah grup'), 'stack-2', 'data-act="rbAddGroup"' + (s.groups.length >= 4 ? ' disabled' : '')) + '<span class="t-small sec">' + T('Syarat dalam satu grup digabung dengan dan atau atau. Grup dipakai untuk aturan seperti (A dan B) atau C.') + '</span></div></div>';
+      /* 5 Dec 2026 (Thomas): one condition block, no grouping. Segments saved with more groups still show and can lose groups. */
+      '<div class="rb-groups">' + groups + '</div></div>';
     return pageHead(segDraft.isNew ? T('Segmen baru') : segName(findSeg(s.id) || s), segDraft.isNew ? T('Pilih syarat. Jumlah member terlihat langsung.') : T('Ubah syarat. Jumlah member terlihat langsung.'),
       lbtn(T('Batal'), '', '#/segmen', 'ghost') + btn(T('Simpan segmen'), 'device-floppy', 'data-act="segSave"', 'primary'), ['#/segmen', T('Segmen')]) +
       '<div class="dash-2 rb-layout">' + npanel(T('Aturan segmen'), 'filter', rules) +
@@ -759,6 +759,8 @@
       var n = String(t.name || '').trim().toLowerCase(); if (!n) e.push(T('Tier ke-{n} belum punya nama.', { n: i + 1 })); else if (names[n]) e.push(T('Nama {t} dipakai dua kali.', { t: t.name })); names[n] = 1;
       if (i && thr(R, t) <= thr(R, R.tiers[i - 1])) e.push(T('Syarat {t} harus lebih tinggi dari {u}.', { t: t.name, u: R.tiers[i - 1].name }));
     });
+    var seen = {};
+    (R.stampMs || []).forEach(function (x) { if (+x.at >= +R.stampGoal) e.push(T('Hadiah stempel ke-{n} harus sebelum kartu penuh ({g} stempel).', { n: x.at, g: R.stampGoal })); else if (seen[x.at]) e.push(T('Ada dua hadiah di stempel ke-{n}.', { n: x.at })); seen[x.at] = 1; });
     return e;
   }
   /* member count per tier: the brand's sample counts at its own thresholds, interpolated for changed or new thresholds */
@@ -812,13 +814,33 @@
       '<p class="t-small sec mt-8 num">' + T('Bisa dibayar pakai poin: maksimal {rp} ({p}% belanja).', { rp: P.rp(payMax), p: R.payCap }) + '</p>';
   }
   function stItems(R) { return (P.MENU || []).filter(function (x) { return R.stampScope !== 'cats' || (R.stampCats || []).indexOf(x.cat) >= 0; }); }
+  /* 5 Dec 2026 (Thomas): rewards part way through the card, e.g. stamp 5 a free topping, stamp 10 (card full) a free drink */
+  function msList(R) { return Array.isArray(R.stampMs) ? R.stampMs : (R.stampMs = []); }
+  function stRw(rw, item, rp) { if (rw === 'rp') return T('Potongan {rp}', { rp: P.rp(rp || 0) }); var it = (P.MENU || []).filter(function (x) { return x.id === item; })[0]; return it ? T('{p} gratis', { p: esc(T.text(it.name)) }) : T('Produk gratis'); }
+  function msRows(R, items) {
+    var l = msList(R), goal = +R.stampGoal || 10, max = Math.min(3, goal - 1);
+    return '<div class="stack" style="--gap:10px">' + l.map(function (x, i) {
+      return '<div class="st-ms"><span class="inline-input"><span class="sec">' + T('Stempel ke-') + '</span><span class="input input-sm pg-w80"><input data-ms="' + i + '" data-mk="at" type="number" min="1" max="' + (goal - 1) + '" inputmode="numeric" value="' + x.at + '" aria-label="' + esc(T.text('Hadiah di stempel ke berapa')) + '"></span></span>' +
+        selH('data-ms="' + i + '" data-mk="rw" aria-label="' + esc(T.text('Jenis hadiah')) + '"', [['item', T.text('Produk gratis')], ['rp', T.text('Potongan rupiah')]], x.rw) +
+        (x.rw === 'rp' ? '<span class="inline-input"><span class="sec">Rp</span><span class="input input-sm pt-rp"><input data-ms="' + i + '" data-mk="rp" data-rp type="text" inputmode="numeric" value="' + P.rpFmt(x.rp || 0) + '" aria-label="' + esc(T.text('Nilai potongan')) + '"></span></span>'
+          : selH('data-ms="' + i + '" data-mk="item" aria-label="' + esc(T.text('Produk gratis')) + '"', items, x.item, 'pg-w220')) +
+        '<button type="button" class="icon-btn icon-btn-sm" data-act="msDel" data-i="' + i + '" aria-label="' + esc(T.text('Hapus hadiah stempel ke-{n}', { n: x.at })) + '">' + ic('trash', 16) + '</button></div>';
+    }).join('') + (l.length < max ? btn(T('Tambah hadiah'), 'plus', 'data-act="msAdd"', 'secondary btn-sm') : '') + '</div>';
+  }
+  ACT.msAdd = function () {
+    var R = tierDraft(), l = msList(R), goal = +R.stampGoal || 10, at = Math.max(1, Math.floor(goal / 2));
+    while (l.some(function (x) { return +x.at === at; }) && at < goal - 1) at++;
+    l.push({ at: at, rw: 'item', item: ((P.MENU || [])[0] || {}).id || '', rp: 5000 }); rerender();
+  };
+  ACT.msDel = function (el) { msList(tierDraft()).splice(+el.dataset.i, 1); rerender(); };
   function stPrevHtml(R) {
-    var goal = Math.max(1, +R.stampGoal || 10), have = Math.min(goal - 1, Math.max(1, Math.round(goal * 0.6))), q = Math.max(1, +R.stPrev || 3);
+    var goal = Math.max(1, +R.stampGoal || 10), have = Math.min(goal - 1, Math.max(1, Math.round(goal * 0.6))), q = Math.max(1, +R.stPrev || 3), ms = msList(R);
     var got = R.stampBy === 'sale' ? 1 : Math.min(q, R.stampCap || q), dots = '';
-    for (var k = 0; k < goal; k++) dots += '<span class="st-dot' + (k < have ? ' is-on' : k < have + got ? ' is-new' : '') + '">' + (k < have + got ? ic('check', 12) : '') + '</span>';
-    var rw = R.stampRw === 'rp' ? T('Potongan {rp}', { rp: P.rp(R.stampRwRp || 0) }) : (function () { var it = (P.MENU || []).filter(function (x) { return x.id === R.stampRwItem; })[0]; return it ? T('{p} gratis', { p: esc(T.text(it.name)) }) : T('Produk gratis'); })();
+    for (var k = 0; k < goal; k++) { var gift = k === goal - 1 || ms.some(function (x) { return +x.at === k + 1; }); dots += '<span class="st-dot' + (k < have ? ' is-on' : k < have + got ? ' is-new' : gift ? ' is-gift' : '') + '">' + (k < have + got ? ic('check', 12) : gift ? ic('gift', 14) : '') + '</span>'; }
+    var rw = stRw(R.stampRw, R.stampRwItem, R.stampRwRp);
     var line = R.stampBy === 'sale' ? T('Satu transaksi minimal {rp} = 1 stempel.', { rp: P.rp(R.stampMin || 0) }) : T('Pesanan {q} produk = {n} stempel.', { q: q, n: got }) + (R.stampCap && q > R.stampCap ? ' ' + T('Dibatasi {n} per transaksi.', { n: R.stampCap }) : '');
-    return '<div class="st-card"><div class="row between"><span class="t-strong">' + esc(P.BRAND.name) + '</span><span class="t-small sec num">' + T('{a}/{b} stempel', { a: Math.min(goal, have + got), b: goal }) + '</span></div><div class="st-dots">' + dots + '</div><div class="row between t-small"><span class="sec">' + T('Hadiah kartu penuh') + '</span><span class="t-strong ellip" title="' + esc(rw.replace(/<[^>]+>/g, '')) + '">' + rw + '</span></div></div>' +
+    return '<div class="st-card"><div class="row between"><span class="t-strong">' + esc(P.BRAND.name) + '</span><span class="t-small sec num">' + T('{a}/{b} stempel', { a: Math.min(goal, have + got), b: goal }) + '</span></div><div class="st-dots">' + dots + '</div>' + ms.slice().sort(function (a, b) { return a.at - b.at; }).map(function (x) { var t = stRw(x.rw, x.item, x.rp); return '<div class="row between t-small"><span class="sec">' + T('Stempel ke-{n}', { n: x.at }) + '</span><span class="t-strong ellip" title="' + esc(t.replace(/<[^>]+>/g, '')) + '">' + t + '</span></div>'; }).join('') +
+      '<div class="row between t-small"><span class="sec">' + T('Hadiah kartu penuh') + '</span><span class="t-strong ellip" title="' + esc(rw.replace(/<[^>]+>/g, '')) + '">' + rw + '</span></div></div>' +
       '<p class="t-small sec mt-12">' + line + '</p>' + (R.stampExp && R.stampExp !== '0' ? '<p class="t-small sec">' + T('Kartu hangus {n} bulan setelah stempel pertama.', { n: R.stampExp }) + '</p>' : '');
   }
   PAGES.tier = function () {
@@ -859,6 +881,7 @@
         row(T('Kartu penuh'), '', num('stampGoal', R.stampGoal, '', T('stempel'))) +
         row(T('Hadiah kartu penuh'), T('Voucher masuk ke kartu member saat kartu penuh.'), '<div class="stack" style="--gap:8px">' + seg('stampRw', R.stampRw, [['item', 'Produk gratis'], ['rp', 'Potongan rupiah']]) +
           (R.stampRw === 'rp' ? rpIn('stampRwRp', R.stampRwRp, 'Nilai potongan') : selH('data-rsel="stampRwItem" aria-label="' + esc(T.text('Produk gratis')) + '"', items, R.stampRwItem, 'pg-w220')) + '</div>') +
+        row(T('Hadiah di tengah kartu'), T('Voucher masuk saat member mencapai stempel itu. Contoh: stempel ke-5 topping gratis.'), msRows(R, items)) +
         row(T('Masa berlaku kartu'), '', seg('stampExp', String(R.stampExp), [['0', 'Tanpa batas'], ['6', '6 bulan'], ['12', '12 bulan']])) + '</div>') +
         npanel(T('Pratinjau kartu stempel'), 'eye', (R.stampBy === 'sale' ? '' : '<span class="inline-input"><span class="sec">' + T('Produk di pesanan') + '</span><span class="input input-sm"><input id="stPrevIn" type="number" min="1" max="20" inputmode="numeric" value="' + Math.max(1, +R.stPrev || 3) + '" aria-label="' + esc(T.text('Produk di pesanan')) + '"></span></span>') + '<div id="stPrev" class="mt-12">' + stPrevHtml(R) + '</div>') + '</div>';
     return pageHead(T('Tier dan poin'), T('Aturan berlaku untuk transaksi berikutnya di semua outlet.'), (dirty ? tag('warning', T('Belum disimpan')) : '') + btn(T('Kembalikan contoh awal'), 'arrow-back-up', 'data-act="rulesReset"', 'ghost') + btn(T('Simpan aturan'), 'device-floppy', 'data-act="rulesSave"' + (errs.length ? ' disabled' : ''), 'primary')) +
@@ -877,6 +900,12 @@
     /* the page re-renders after a change; a second change from the blur of the removed input is ignored */
     app.querySelectorAll('[data-rule]').forEach(function (i) { i.onchange = function () { if (!document.body.contains(i)) return; var k = i.dataset.rule, v = i.hasAttribute('data-rp') ? P.rpParse(i.value) : +i.value || 0; v = Math.max(k === 'earnPer' || k === 'pointValue' || k === 'stampGoal' ? 1 : 0, v); if (k === 'payCap') v = Math.min(100, v); if (k === 'stampGoal') v = Math.min(30, v); if (R[k] === v) return; R[k] = v; if (k === 'earnPer') tierSort(R); setTimeout(rerender, 0); }; });
     app.querySelectorAll('[data-rsel]').forEach(function (i) { i.onchange = function () { R[i.dataset.rsel] = i.value; rerender(); }; });
+    app.querySelectorAll('[data-ms]').forEach(function (i) { i.onchange = function () {
+      if (!document.body.contains(i)) return;
+      var x = msList(R)[+i.dataset.ms], k = i.dataset.mk; if (!x) return;
+      if (k === 'at') x.at = Math.max(1, Math.min((+R.stampGoal || 10) - 1, Math.round(+i.value) || 1)); else if (k === 'rp') x.rp = P.rpParse(i.value); else x[k] = i.value;
+      setTimeout(rerender, 0);
+    }; });
     app.querySelectorAll('[data-stcat]').forEach(function (i) { i.onchange = function () { var c = i.dataset.stcat, l = R.stampCats || (R.stampCats = []), k = l.indexOf(c); if (i.checked && k < 0) l.push(c); if (!i.checked && k >= 0) l.splice(k, 1); }; });
     var pv = document.getElementById('ptPrevIn'); if (pv) pv.addEventListener('input', function () { R.preview = P.rpParse(pv.value); var o = document.getElementById('ptPrev'); if (o) o.innerHTML = ptPrevHtml(R); });
     var sv = document.getElementById('stPrevIn'); if (sv) sv.addEventListener('input', function () { R.stPrev = Math.max(1, Math.min(20, +sv.value || 1)); var o = document.getElementById('stPrev'); if (o) o.innerHTML = stPrevHtml(R); });

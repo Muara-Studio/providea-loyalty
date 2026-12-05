@@ -1502,6 +1502,13 @@
   .csr-plan .npanel-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 16px 12px; }
   .csr-plan .npanel-body { padding: 0 15px; }
   @media (max-width: 767px) { .csr .lv-row { gap: 10px; } }
+
+  /* campaign results (5 Dec 2026): four tiles with a share bar, then per channel, sends and cost */
+  .kres .bd-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--border-default); }
+  .kres .bd-kpi .pbar { height: 4px; margin-top: auto; }
+  .kres-body { display: flex; flex-direction: column; gap: 20px; padding: 16px 20px 20px; }
+  .kres-sub { display: block; margin-bottom: 8px; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 500; color: var(--text-secondary); }
+  @media (max-width: 767px) { .kres .bd-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kres-body { padding: 12px 16px 16px; } }
 }
 @layer screens {
   /* v7 kasir: POS is the main path, the Providea cashier an add-on (28 Nov 2026) */

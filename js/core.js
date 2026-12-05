@@ -530,8 +530,16 @@
     if (SR.stampCap) stamps = Math.min(stamps, SR.stampCap);
     var rec = opts.receipt ? bumpReceipt(opts.receipt) : nextReceipt();
     m.points += pts; m.spend += amount; m.visits += 1; m.last = Date.now();
-    var reward = null;
+    var reward = null, start = m.stamps, ms = [];
     m.stamps += stamps;
+    /* rewards part way through the card (rules.stampMs: [{ at, rw: 'item'|'rp', item, rp }]), counted across a card that fills up */
+    (SR.stampMs || []).forEach(function (x) {
+      for (var p = start + 1; p <= start + stamps; p++) if (((p - 1) % SR.stampGoal) + 1 === +x.at) {
+        var it = x.rw === 'rp' ? null : (B().menu || []).filter(function (y) { return y.id === x.item; })[0];
+        var v = { id: uid('v-'), memberId: m.id, title: x.rw === 'rp' ? 'Potongan ' + rp(x.rp || 0) : (it ? it.name : 'Produk') + ' gratis', src: 'Hadiah stempel ke-' + x.at, code: code('SM' + Math.floor(Math.random() * 9)), at: Date.now() + 1, fromRef: rec, exp: Date.now() + 60 * DAY, kind: x.rw === 'rp' ? 'rp' : 'free', value: x.rw === 'rp' ? x.rp || 0 : B().rewardValue };
+        S.vouchers.unshift(v); ms.push(v);
+      }
+    });
     if (m.stamps >= S.rules.stampGoal) {
       m.stamps -= S.rules.stampGoal;
       reward = { id: uid('v-'), memberId: m.id, title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: code('ST' + Math.floor(Math.random() * 9)), at: Date.now() + 1, fromRef: rec, exp: Date.now() + 60 * DAY, kind: 'free', value: B().rewardValue };
@@ -545,7 +553,7 @@
       S.log.unshift({ id: uid('l'), kind: 'tier', memberId: m.id, at: Date.now() + 1, title: after.id, by: 'Sistem' });
       S.inbox.unshift({ id: uid('i'), memberId: m.id, ch: 'wa', title: 'Selamat, kamu naik ke {t}', body: 'Mulai sekarang poinmu {x}×. Kartu di Wallet ikut berubah.', v: { t: after.id, x: dec(after.mult) }, at: Date.now(), read: false });
     }
-    return { item: item, points: pts, stamps: stamps, tierUp: tierUp ? after : null, reward: reward, capped: capped };
+    return { item: item, points: pts, stamps: stamps, tierUp: tierUp ? after : null, reward: reward, msRewards: ms, capped: capped };
   }
 
   /* ── v7 member data: sign-up source, consent, histories derived from the POS orders ── */
@@ -702,13 +710,16 @@
   }
 
   /* toast */
-  function toast(msg, icon) {
+  /* act: { label, fn } adds a button (Undo); the toast then stays 8 s */
+  function toast(msg, icon, act) {
     var reg = document.querySelector('.toast-region');
     if (!reg) { reg = document.createElement('div'); reg.className = 'toast-region'; reg.setAttribute('role', 'status'); document.body.appendChild(reg); }
-    var el = document.createElement('div'); el.className = 'toast';
-    el.innerHTML = ic(icon || 'circle-check', 18) + '<span class="toast-msg">' + esc(msg) + '</span>';
+    var el = document.createElement('div'), gone = false; el.className = 'toast';
+    el.innerHTML = ic(icon || 'circle-check', 18) + '<span class="toast-msg">' + esc(msg) + '</span>' + (act ? '<button type="button" class="toast-action">' + esc(act.label) + '</button>' : '');
     reg.appendChild(el);
-    setTimeout(function () { el.setAttribute('data-leaving', ''); setTimeout(function () { el.remove(); }, 180); }, 3200);
+    function out() { if (gone) return; gone = true; el.setAttribute('data-leaving', ''); setTimeout(function () { el.remove(); }, 180); }
+    if (act) el.querySelector('.toast-action').onclick = function () { out(); act.fn(); };
+    setTimeout(out, act ? 8000 : 3200);
   }
 
   /* modal / sheet. host: element to mount in (defaults to body) */

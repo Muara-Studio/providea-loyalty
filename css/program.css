@@ -238,6 +238,8 @@
   .st-dot { aspect-ratio: 1; max-width: 44px; width: 100%; justify-self: center; border-radius: 50%; border: 1.5px dashed var(--border-strong, var(--border-default)); display: flex; align-items: center; justify-content: center; color: var(--text-on-brand, #fff); }
   .st-dot.is-on { border: 0; background: var(--action-primary); }
   .st-dot.is-new { border: 0; background: var(--status-success, var(--action-primary)); }
+  .st-dot.is-gift { color: var(--action-primary); }
+  .st-ms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   /* outlet map: OpenStreetMap through MapLibre GL */
   .osm-wrap { cursor: default; height: 260px; background: var(--bg-subtle); }
   .osm-map { position: absolute; inset: 0; }
