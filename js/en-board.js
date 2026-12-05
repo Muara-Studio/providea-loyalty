@@ -4,7 +4,7 @@ Object.assign(window.EN = window.EN || {}, {
   'Periode': 'Period', 'Atur ringkasan': 'Arrange overview', 'Lihat contoh brand': 'See a sample brand',
   'Froyo · 1 outlet': 'Froyo · 1 outlet', 'Boba · 18 outlet': 'Boba · 18 outlets',
   '6 outlet · Jabodetabek': '6 outlets · Greater Jakarta', '18 outlet': '18 outlets',
-  'Mendaya Ramen · 6 outlet di Jakarta dan Tangerang · 6 bulan di Providea Loyalty': 'Mendaya Ramen · 6 outlets in Jakarta and Tangerang · 6 months on Providea Loyalty',
+  'Mendaya Corp · 6 outlet di Jakarta dan Tangerang · 6 bulan di Providea Loyalty': 'Mendaya Corp · 6 outlets in Jakarta and Tangerang · 6 months on Providea Loyalty',
   'Bobs · 18 outlet · 4 bulan di Providea Loyalty': 'Bobs · 18 outlets · 4 months on Providea Loyalty',
   '{b} adalah brand contoh. Semua angka di sini angka contoh, tidak terhubung dengan tampilan kasir dan HP member.': '{b} is a sample brand. All numbers here are samples. They are not linked to the cashier and member phone views.',
   'Contoh {b} ditampilkan': 'Showing the {b} sample',
@@ -67,7 +67,7 @@ Object.assign(window.EN = window.EN || {}, {
   'poin {x}': 'points {x}',
 
   /* best sellers */
-  'Miso Pedas': 'Spicy Miso', 'Klasik Milk Tea': 'Classic Milk Tea',
+  'Klasik Milk Tea': 'Classic Milk Tea',
   '{n} terjual': '{n} sold', 'terjual': 'sold', 'pendapatan': 'revenue', 'Berikutnya': 'Next in line',
   'Dipesan di {p}% transaksi member': 'In {p}% of member sales', 'Dipesan di {p}% kunjungan member': 'Ordered in {p}% of member visits',
   'Paling laku Sabtu, 15.00 sampai 17.00': 'Sells best on Saturday, 15.00 to 17.00', 'Paling laku Jumat, 18.00 sampai 20.00': 'Sells best on Friday, 18.00 to 20.00',
@@ -75,7 +75,7 @@ Object.assign(window.EN = window.EN || {}, {
 
   /* outlets */
   'Kunjungan member': 'Member visits', 'Rata-rata belanja': 'Average spend', '6 dari 18 outlet. Ubah lewat menu widget.': '6 of 18 outlets. Change this in the widget menu.',
-  'member makan di 2 outlet atau lebih': 'of members eat at 2 or more outlets', 'rata-rata belanja member per kunjungan': 'average member spend per visit',
+  'rata-rata belanja member per kunjungan': 'average member spend per visit',
   'outlet, satu kartu member': 'outlets, one member card', 'member membeli di 2 outlet atau lebih': 'of members buy at 2 or more outlets', 'outlet, satu web-app member': 'outlets, one member web app',
 
   /* busy and quiet hours */
@@ -104,12 +104,27 @@ Object.assign(window.EN = window.EN || {}, {
   'biaya WhatsApp, di luar PPN': 'WhatsApp cost, before VAT', 'kunjungan dari voucher WhatsApp': 'visits from WhatsApp vouchers', 'biaya per kunjungan': 'cost per visit',
   'Penjualan dari voucher': 'Sales from vouchers', 'Belum ada campaign di saluran ini.': 'No campaigns in this channel yet.',
   'Biaya WhatsApp {r} per pesan, di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp costs {r} per message, before VAT. Sales are vouchers used × the average spend of {t}.',
-  'Telur ajitama ulang tahun': 'Birthday ajitama egg', 'Menu baru Tantanmen': 'New: Tantanmen',
   'Stempel ganda Senin': 'Double stamps on Monday', 'Matcha Latte Boba baru': 'New Matcha Latte Boba', 'Kangen Bobs': 'We miss you at Bobs', 'Pindahkan kartu kertasmu': 'Move your paper card',
   'Ulang tahun bulan ini': 'Birthday this month', 'Tidak datang 45 hari': 'No visit in 45 days', 'Pemegang kartu kertas': 'Paper card holders',
 
   /* activity */
   '{m} check-in dari QR meja': '{m} checked in from the table QR', '{m} belanja {rp}, dapat {n} poin dan {s} stempel': '{m} spent {rp}, got {n} points and {s} stamps',
   'Kartu stempel {m} penuh: {v}': '{m} filled a stamp card: {v}', '{m} memindahkan kartu kertas ({n} stempel)': '{m} moved a paper card ({n} stamps)',
-  'Voucher jam sepi Rp15.000': 'Quiet-hour voucher Rp15.000', 'Mangkuk gratis': 'Free bowl', 'Gratis 1 boba': '1 free boba'
+  'Voucher jam sepi Rp15.000': 'Quiet-hour voucher Rp15.000', 'Gratis 1 boba': '1 free boba'
+});
+
+/* Mendaya Corp (FMCG and retail), 5 Dec 2026 */
+Object.assign(window.EN = window.EN || {}, {
+  'FMCG dan ritel · 6 outlet': 'FMCG and retail · 6 outlets',
+  'Pembelian ke-8 dapat hadiah': 'The 8th purchase earns a reward',
+  'member belanja di 2 outlet atau lebih': 'of members shop at 2 or more outlets',
+  'Sambal sachet ulang tahun': 'Birthday chili sauce sachets',
+  'Produk baru Mi Goreng Rendang': 'New Mi Goreng Rendang',
+  'Mi Goreng gratis': 'Free Mi Goreng',
+  'Mi Goreng Pedas 5 pak': 'Spicy Mi Goreng, 5 packs',
+  'Mi Kuah Soto 5 pak': 'Soto noodle soup, 5 packs',
+  'Mi Goreng Rendang 5 pak': 'Rendang Mi Goreng, 5 packs',
+  'Paket Mi Hemat 20 pak': 'Value noodle bundle, 20 packs',
+  'Paket Keluarga Hemat': 'Family value bundle',
+  'Sambal Cabai 340 ml': 'Chili sauce, 340 ml',
 });

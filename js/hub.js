@@ -53,13 +53,13 @@
       solved: [['Belum ada data pelanggan', '2.140 member terdaftar dalam 4 bulan'], ['Pelanggan tidak punya alasan kembali', 'Kartu stempel 10 cup dan tier otomatis'], ['Promo dibagikan ke semua orang', 'Pengingat WhatsApp hanya untuk yang mulai jarang datang']],
       story: STORY,
       figs: [['2.140', 2140, 'member', 'dari 0, dalam 4 bulan'], ['38%', 38, 'transaksi', 'memakai kartu member'], ['41%', 41, 'member', 'datang 2 kali atau lebih dalam 30 hari'], ['312', 312, 'voucher', 'dipakai dalam 30 hari']] },
-    { k: 'mendaya', name: 'Mendaya Ramen', ind: 'Ramen · 6 outlet', meta: '6 outlet di Jakarta dan Tangerang · makan di tempat',
-      photo: 'img/brands/mendaya/shop-', alt: 'Ilustrasi meja kasir Mendaya Ramen: tablet kasir dengan pop-up check-in dan HP member',
-      hTitle: 'Tetap ramai di luar jam makan siang.', hText: 'Pelanggan Mendaya biasa datang saat makan malam. Voucher WhatsApp untuk pukul 14.00 sampai 17.00 membuat mereka mampir lebih awal.', hFig: ['+24%', 'transaksi di jam sepi'],
-      solved: [['Data tersebar di 6 outlet', 'Satu kartu dan satu laporan untuk semua outlet'], ['Jam 14.00 sampai 17.00 selalu sepi', 'Voucher jam sepi lewat WhatsApp, transaksi naik 24%'], ['Kasir tidak kenal pelanggan', 'Check-in dari QR meja, nama dan tier muncul di kasir']],
-      story: [['Minggu 1', 'QR di setiap meja', 'Pelanggan check-in saat duduk. Kasir melihat nama dan tier sebelum pesanan dibayar.'],
+    { k: 'mendaya', name: 'Mendaya Corp', ind: 'FMCG dan ritel · 6 outlet', meta: '6 outlet di Jakarta dan Tangerang · Mendaya Store dan toko mitra',
+      photo: 'img/brands/mendaya/shop-', alt: 'Ilustrasi meja kasir Mendaya Corp: tablet kasir dengan pop-up check-in dan HP member',
+      hTitle: 'Toko tetap ramai di sore hari.', hText: 'Pelanggan Mendaya biasa belanja di akhir pekan. Voucher WhatsApp untuk pukul 14.00 sampai 17.00 membuat mereka mampir di hari kerja.', hFig: ['+24%', 'transaksi di jam sepi'],
+      solved: [['Data tersebar di 6 outlet', 'Satu kartu dan satu laporan untuk semua outlet'], ['Jam 14.00 sampai 17.00 selalu sepi', 'Voucher jam sepi lewat WhatsApp, transaksi naik 24%'], ['Kasir tidak kenal pelanggan', 'Check-in dari QR kasir, nama dan tier muncul di kasir']],
+      story: [['Minggu 1', 'QR di setiap kasir', 'Pelanggan check-in saat antre. Kasir melihat nama dan tier sebelum belanja dibayar.'],
         ['Minggu 3', 'Satu kartu untuk 6 outlet', 'Poin dan tier sama di semua outlet. Dashboard membandingkan outlet satu per satu.'],
-        ['Bulan 2', 'Mangkuk ke-8 gratis', 'Kartu stempel per mangkuk, dan telur ajitama gratis di bulan ulang tahun.'],
+        ['Bulan 2', 'Pembelian ke-8 dapat hadiah', 'Kartu stempel per pembelian, dan sambal sachet gratis di bulan ulang tahun.'],
         ['Bulan 3', 'Voucher jam sepi', 'Member yang 45 hari tidak datang menerima voucher untuk Senin sampai Kamis, 14.00 sampai 17.00.']],
       figs: [['9.800', 9800, 'member', 'dalam 6 bulan di 6 outlet'], ['+24%', 24, 'transaksi', 'di jam 14.00 sampai 17.00'], ['31%', 31, 'member', 'makan di 2 outlet atau lebih'], ['Rp118.000', 118000, 'per kunjungan', 'rata-rata belanja member']] },
     { k: 'bobs', name: 'Bobs', ind: 'Boba milk tea · 18 outlet', meta: '18 outlet · sebelumnya kartu stempel kertas',
@@ -93,7 +93,7 @@
 
   /* ── hero slider ── */
   var SLIDES = ['promo', 'kamtono', 'mendaya', 'bobs', 'sale'];
-  var SLIDE_LABEL = { promo: 'Providea Loyalty', kamtono: 'Kamtono', mendaya: 'Mendaya Ramen', bobs: 'Bobs', sale: 'Satu penjualan' };
+  var SLIDE_LABEL = { promo: 'Providea Loyalty', kamtono: 'Kamtono', mendaya: 'Mendaya Corp', bobs: 'Bobs', sale: 'Satu penjualan' };
   var hs = { i: 0, timer: null, paused: false, io: null, visible: true };
   function brandMark(k, s) { return k === 'kamtono' ? P.sjLogo(s) : '<span class="sj-logo is-flat" style="--s:' + s + 'px"><img src="img/brands/' + k + '/icon.webp" alt="" decoding="async"></span>'; }
   function slidePromo(L) {
@@ -272,7 +272,7 @@
     return '<section class="lp-wrap" id="solusi" aria-labelledby="id-t">' + head('id-t', 'Disesuaikan dengan cara bisnismu berjalan.', 'Tampilan, program, dan koneksi kasir diatur sesuai kebutuhan brand kamu. Kamu yang memilih, kami yang memasang.') + '<div class="lp-bento">' +
       '<div class="lp-tile is-big"' + rd(0) + '><div class="lp-tex"><img src="img/hero.webp" alt="" loading="lazy" decoding="async"></div><div class="stack" style="--gap:12px">' + ic('palette', 30, 'big') + '<span class="lp-tile-t">' + T('Kartu member dengan wajah brand kamu') + '</span><span class="lp-tile-x">' + T('Logo, warna, dan nama brand kamu tampil di HP pelanggan. Pelanggan cukup memakai nomor HP, tanpa unduh aplikasi.') + '</span></div>' +
         '<div class="pz-cards" aria-hidden="true">' + cards.map(function (c, i) { return '<img class="pz-card is-' + c[0] + '" style="--i:' + i + '" src="' + c[1] + L + '.webp" alt="" loading="lazy" decoding="async">'; }).join('') + '</div>' +
-        '<span class="pz-cap">' + T('Contoh: kartu Kamtono, Mendaya Ramen, dan Bobs') + '</span></div>' +
+        '<span class="pz-cap">' + T('Contoh: kartu Kamtono, Mendaya Corp, dan Bobs') + '</span></div>' +
       '<div class="lp-tile is-wide"' + rd(1) + '>' + ic('plug-connected', 30, 'big') + '<span class="lp-tile-t">' + T('Terhubung dengan POS yang sudah dipakai') + '</span><span class="lp-tile-x">' + T('Pesanan yang selesai masuk otomatis lewat integrasi. Kasir tidak belajar alat baru.') + '</span>' +
         '<span class="lp-chips"><span class="is-on">' + ic('building-store', 14) + T('Satu data untuk semua outlet') + '</span></span></div>' +
       '<div class="lp-tile"' + rd(2) + '>' + ic('adjustments-horizontal', 30, 'big') + '<span class="lp-tile-t">' + T('Program sesuai jenis usaha') + '</span><span class="lp-tile-x">' + T('Stempel untuk kopi dan froyo, poin untuk restoran, tier untuk pelanggan rutin.') + '</span></div>' +
@@ -310,7 +310,7 @@
   }
   function caseStudy() {
     var c = CASES.filter(function (x) { return x.k === csTab; })[0];
-    return '<section class="lp-wrap" id="kisah" aria-labelledby="case-t">' + head('case-t', 'Tiga bisnis, tiga cara pengunjung datang.', 'Contoh dari tiga brand fiktif: kedai froyo yang baru buka, jaringan ramen, dan kedai boba. Lihat masalahnya, apa yang dipasang, dan hasilnya.') +
+    return '<section class="lp-wrap" id="kisah" aria-labelledby="case-t">' + head('case-t', 'Tiga bisnis, tiga cara pengunjung datang.', 'Contoh dari tiga brand fiktif: kedai froyo yang baru buka, perusahaan FMCG dan ritel, dan kedai boba. Lihat masalahnya, apa yang dipasang, dan hasilnya.') +
       '<div class="cs-tabs" role="tablist" aria-label="' + T('Pilih kisah contoh') + '">' + CASES.map(function (x) { var on = x.k === csTab; return '<button type="button" role="tab" class="cs-tab is-' + x.k + (on ? ' is-active' : '') + '" aria-selected="' + on + '" data-act="cs" data-v="' + x.k + '">' + brandMark(x.k, 32) + '<span><b>' + esc(x.name) + '</b><small>' + T(x.ind) + '</small></span></button>'; }).join('') + '</div>' +
       '<div id="csWrap" data-reveal>' + casePanel(c) + '</div></section>';
   }

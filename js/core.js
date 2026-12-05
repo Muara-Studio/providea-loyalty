@@ -48,57 +48,73 @@
       dict: {}
     },
     mendaya: {
-      id: 'mendaya', name: 'Mendaya Ramen', cat: 'Ramen', outlet: 'Kelapa Gading', domain: 'mendaya.providea.id', prefix: 'MDY', pdir: 'mendaya',
-      icon: 'img/brands/mendaya/icon.webp', meta: 'Ramen · 6 outlet', wmScale: 0.62, goal: 8, rewardValue: 62000, pos: 'pos',
+      id: 'mendaya', name: 'Mendaya Corp', cat: 'FMCG dan ritel', outlet: 'Kelapa Gading', domain: 'mendaya.providea.id', prefix: 'MDY', pdir: 'mendaya',
+      icon: 'img/brands/mendaya/icon.webp', meta: 'FMCG dan ritel · 6 outlet', wmScale: 0.62, goal: 8, rewardValue: 62000, pos: 'pos',
       outlets: ['Kelapa Gading', 'Menteng', 'Kemang Raya', 'Tebet', 'BSD', 'Gading Serpong'],
       tiers: [
-        { id: 'silver', name: 'Kohai', min: 0, mult: 1, look: 'silver', mean: 'Kohai: adik kelas, pelanggan baru' },
-        { id: 'gold', name: 'Senpai', min: 1000000, mult: 1.2, look: 'gold', mean: 'Senpai: kakak kelas, sudah akrab dengan kedai' },
-        { id: 'platinum', name: 'Sensei', min: 3000000, mult: 1.35, look: 'copper', mean: 'Sensei: guru, paham setiap kuah' },
-        { id: 'diamond', name: 'Taisho', min: 6000000, mult: 1.5, look: 'platinum', mean: 'Taisho: sebutan pemilik kedai ramen' }
+        { id: 'silver', name: 'Basic', min: 0, mult: 1, look: 'silver', mean: 'Basic: member baru' },
+        { id: 'gold', name: 'Silver', min: 1000000, mult: 1.2, look: 'gold', mean: 'Silver: sudah sering belanja produk Mendaya' },
+        { id: 'platinum', name: 'Gold', min: 3000000, mult: 1.35, look: 'copper', mean: 'Gold: pelanggan setia' },
+        { id: 'diamond', name: 'Platinum', min: 6000000, mult: 1.5, look: 'platinum', mean: 'Platinum: tier tertinggi' }
       ],
-      ben: { silver: ['Voucher ulang tahun Rp25.000', 'Kabar menu khusus member'], gold: ['Gratis telur ajitama saat naik tier', 'Voucher khusus Gold (Selasa Gold)', 'Voucher ulang tahun lebih besar'], platinum: ['Gyoza gratis, sebulan sekali', 'Coba menu baru lebih dulu'], diamond: ['Ramen gratis, sebulan sekali', 'Undangan acara tasting bersama chef', 'Kursi tanpa antre di jam ramai'] },
-      cats: [['ramen', 'Ramen', 'bowl-chopsticks'], ['samping', 'Nasi dan gyoza', 'bowl-chopsticks'], ['topping', 'Topping', 'sparkles'], ['minum', 'Minuman', 'cup']],
+      ben: { silver: ['Voucher ulang tahun Rp25.000', 'Kabar promo produk khusus member'], gold: ['Gratis sambal sachet saat naik tier', 'Voucher khusus Silver (Selasa Silver)', 'Voucher ulang tahun lebih besar'], platinum: ['Paket Mi Hemat gratis, sebulan sekali', 'Coba produk baru lebih dulu'], diamond: ['Mi Goreng 5 pak gratis, sebulan sekali', 'Undangan acara coba produk baru', 'Kasir prioritas di Mendaya Store saat ramai'] },
+      cats: [['mi', 'Mi instan', 'bowl-chopsticks'], ['paket', 'Paket hemat', 'sparkles'], ['saus', 'Saus dan bumbu', 'sparkles'], ['minum', 'Minuman', 'cup']],
       menu: [
-        { id: 'p1', cat: 'ramen', name: 'Tonkotsu Ramen', price: 68000, cup: 1, img: 'tonkotsu' },
-        { id: 'p2', cat: 'ramen', name: 'Shoyu Ramen', price: 62000, cup: 1, img: 'shoyu' },
-        { id: 'p3', cat: 'ramen', name: 'Miso Pedas', price: 70000, cup: 1, img: 'miso-pedas' },
-        { id: 'p4', cat: 'ramen', name: 'Tantanmen', price: 72000, cup: 1, img: 'tantanmen' },
-        { id: 'p5', cat: 'samping', name: 'Chashu Don', price: 55000, cup: 1, img: 'chashu-don' },
-        { id: 'p6', cat: 'samping', name: 'Gyoza 6 pcs', price: 38000, img: 'gyoza' },
-        { id: 't1', cat: 'topping', name: 'Telur ajitama', price: 8000 },
-        { id: 't2', cat: 'topping', name: 'Chashu tambahan', price: 15000 },
-        { id: 't3', cat: 'topping', name: 'Nori', price: 5000 },
-        { id: 't4', cat: 'topping', name: 'Ekstra mi', price: 12000 },
-        { id: 'd1', cat: 'minum', name: 'Ocha dingin', price: 12000 },
-        { id: 'd2', cat: 'minum', name: 'Calpico', price: 18000 }
+        { id: 'p1', cat: 'mi', name: 'Mi Goreng Pedas 5 pak', price: 17500, cup: 1 },
+        { id: 'p2', cat: 'mi', name: 'Mi Kuah Soto 5 pak', price: 16500, cup: 1 },
+        { id: 'p3', cat: 'mi', name: 'Mi Goreng Rendang 5 pak', price: 19500, cup: 1 },
+        { id: 'p4', cat: 'mi', name: 'Mi Cup Ayam Bawang', price: 8500, cup: 1 },
+        { id: 'p5', cat: 'paket', name: 'Paket Mi Hemat 20 pak', price: 62000, cup: 1 },
+        { id: 'p6', cat: 'paket', name: 'Paket Keluarga Hemat', price: 85000, cup: 1 },
+        { id: 't1', cat: 'saus', name: 'Sambal Cabai 340 ml', price: 14500 },
+        { id: 't2', cat: 'saus', name: 'Saus Tomat 275 ml', price: 12000 },
+        { id: 't3', cat: 'saus', name: 'Kecap Manis 520 ml', price: 19500 },
+        { id: 't4', cat: 'saus', name: 'Bumbu Racik Ayam Goreng', price: 6500 },
+        { id: 'd1', cat: 'minum', name: 'Teh Melati Siap Minum 350 ml', price: 6000 },
+        { id: 'd2', cat: 'minum', name: 'Kopi Susu Siap Minum 250 ml', price: 9500 }
       ],
       catalog: [8000, 20000, 62000],
-      quick: [['Shoyu Ramen', 62000], ['Tonkotsu Ramen', 68000], ['Tantanmen', 72000], ['+ Gyoza', 38000]], sale0: { amount: 106000, cups: 1 },
+      quick: [['Mi Goreng Pedas 5 pak', 17500], ['Mi Kuah Soto 5 pak', 16500], ['Paket Keluarga Hemat', 85000], ['+ Sambal Cabai', 14500]], sale0: { amount: 106000, cups: 1 },
       dash: { total0: 9788, owed0: 141300, seg: { 'new': 1250, active: 4120, risk: 1640, lapsed: 2790, top: 980, gold: 2900 }, avg: { 'new': 165000, active: 452000, risk: 341000, lapsed: 233000, top: 4650000 }, tiers: { gold: 1980, platinum: 720, diamond: 200 } },
       dict: {
-        'Gratis topping': 'Gratis telur ajitama', 'Cup sedang gratis': 'Shoyu Ramen gratis', 'Cup kecil gratis': 'Mangkuk gratis', 'Diskon 20% cup besar': 'Diskon 20% ramen',
-        'Kumpulkan 10 stempel, dapat cup kecil gratis': 'Kumpulkan 8 stempel, dapat 1 mangkuk gratis', 'Gratis topping untuk member baru': 'Gratis telur ajitama untuk member baru',
-        '{n} cup lagi, dapat cup kecil gratis.': '{n} mangkuk lagi, dapat 1 mangkuk gratis.', '{n} cup lagi, cup kecil gratis': '{n} mangkuk lagi, 1 mangkuk gratis',
-        'Kartu stempel penuh. Voucher cup kecil gratis dibuat otomatis.': 'Kartu stempel penuh. Voucher mangkuk gratis dibuat otomatis.',
-        'Voucher cup kecil gratis sudah masuk ke halaman member.': 'Voucher mangkuk gratis sudah masuk ke halaman member.',
-        'Jumlah cup froyo': 'Jumlah mangkuk', '1 cup = 1 stempel': '1 mangkuk = 1 stempel', '1 cup = 1 stempel.': '1 mangkuk = 1 stempel.',
-        'Poin untuk tier, stempel untuk cup.': 'Poin untuk tier, stempel untuk mangkuk.', 'stempel = cup kecil gratis': 'stempel = 1 mangkuk gratis',
-        'Setiap cup menambah satu stempel. Stempel ke-10 menjadi voucher cup kecil gratis.': 'Setiap mangkuk menambah satu stempel. Stempel ke-8 menjadi voucher mangkuk gratis.',
-        'Hadiah sambutan sudah ada di Voucher: gratis topping. Tunjukkan QR ke kasir setiap belanja.': 'Hadiah sambutan sudah ada di Voucher: gratis telur ajitama. Tunjukkan QR ke kasir setiap makan.',
-        'Kamu member Silver. Voucher gratis topping sudah ada di halaman member.': 'Kamu member Silver. Voucher gratis telur ajitama sudah ada di halaman member.',
-        'Halo {nama}, sudah lama tidak mampir ke Kamtono. Ada gratis topping untukmu sampai akhir bulan. Tunjukkan voucher di kasir, ya.': 'Halo {nama}, sudah lama tidak mampir ke Kamtono. Ada gratis telur ajitama untukmu sampai akhir bulan. Tunjukkan voucher di kasir, ya.',
-        'Akhir pekan · gratis topping': 'Akhir pekan · gratis telur ajitama', 'Poinmu cukup untuk cup sedang gratis': 'Poinmu cukup untuk Shoyu Ramen gratis',
-        'Kamu punya 186 poin. Tukar 80 poin jadi cup sedang gratis di menu Voucher.': 'Kamu punya 186 poin. Tukar 80 poin jadi Shoyu Ramen gratis di menu Voucher.',
-        'Selasa Gold: diskon 20% cup besar': 'Selasa Gold: diskon 20% ramen',
-        'Khusus member Gold dan Platinum. Tunjukkan voucher di kasir setiap Selasa sampai akhir bulan.': 'Khusus member Gold ke atas. Tunjukkan voucher di kasir setiap Selasa sampai akhir bulan.',
-        'Menu baru: Froyo Mangga Ketan': 'Menu baru: Tantanmen', 'Sudah ada di Outlet Cempaka. Member Gold dapat topping gratis untuk menu baru minggu ini.': 'Sudah ada di Outlet Cempaka. Member Gold dapat telur ajitama gratis untuk menu baru minggu ini.',
-        'Mulai sekarang poinmu 1,25×. Hadiah naik tier: gratis topping, sudah ada di Voucher.': 'Mulai sekarang poinmu 1,2×. Hadiah naik tier: gratis telur ajitama, sudah ada di Voucher.',
-        'Menu baru Mangga Ketan': 'Menu baru Tantanmen', 'Hadiah sambutan · gratis topping': 'Hadiah sambutan · gratis telur ajitama', 'Hadiah naik Gold · gratis topping': 'Hadiah naik Gold · gratis telur ajitama',
-        'Selasa Gold · diskon 20% cup besar': 'Selasa Gold · diskon 20% ramen', 'Kartu stempel penuh · cup kecil gratis': 'Kartu stempel penuh · mangkuk gratis',
-        'Tukar 15 poin · gratis topping': 'Tukar 15 poin · gratis telur ajitama', 'Tukar 80 poin · cup sedang gratis': 'Tukar 80 poin · Shoyu Ramen gratis', '10 stempel': '8 stempel',
-        'Gold dan Platinum': 'Gold ke atas', 'Froyo · Outlet Cempaka': 'Ramen · Outlet Cempaka',
-        'Bilah ini menunjukkan sisa belanja sampai tier berikutnya. Gold mendapat poin 1,25×, Platinum 1,5×.': 'Bilah ini menunjukkan sisa belanja sampai tier berikutnya. Senpai mendapat poin 1,2×, Sensei 1,35×, Taisho 1,5×.'
+        'Gratis topping': 'Gratis sambal sachet',
+        'Cup sedang gratis': 'Paket Mi Hemat gratis',
+        'Cup kecil gratis': 'Mi Goreng 5 pak gratis',
+        'Diskon 20% cup besar': 'Diskon 20% mi instan',
+        'Kumpulkan 10 stempel, dapat cup kecil gratis': 'Kumpulkan 8 stempel, dapat Mi Goreng 5 pak gratis',
+        'Gratis topping untuk member baru': 'Gratis sambal sachet untuk member baru',
+        '{n} cup lagi, dapat cup kecil gratis.': '{n} produk lagi, dapat Mi Goreng 5 pak gratis.',
+        '{n} cup lagi, cup kecil gratis': '{n} produk lagi, Mi Goreng gratis',
+        'Kartu stempel penuh. Voucher cup kecil gratis dibuat otomatis.': 'Kartu stempel penuh. Voucher Mi Goreng gratis dibuat otomatis.',
+        'Voucher cup kecil gratis sudah masuk ke halaman member.': 'Voucher Mi Goreng gratis sudah masuk ke halaman member.',
+        'Jumlah cup froyo': 'Jumlah produk',
+        '1 cup = 1 stempel': '1 produk = 1 stempel',
+        '1 cup = 1 stempel.': '1 produk = 1 stempel.',
+        'Poin untuk tier, stempel untuk cup.': 'Poin untuk tier, stempel untuk produk.',
+        'stempel = cup kecil gratis': 'stempel = Mi Goreng gratis',
+        'Setiap cup menambah satu stempel. Stempel ke-10 menjadi voucher cup kecil gratis.': 'Setiap produk menambah satu stempel. Stempel ke-8 menjadi voucher Mi Goreng 5 pak gratis.',
+        'Hadiah sambutan sudah ada di Voucher: gratis topping. Tunjukkan QR ke kasir setiap belanja.': 'Hadiah sambutan sudah ada di Voucher: gratis sambal sachet. Tunjukkan QR ke kasir setiap belanja.',
+        'Kamu member Silver. Voucher gratis topping sudah ada di halaman member.': 'Kamu member Basic. Voucher gratis sambal sachet sudah ada di halaman member.',
+        'Halo {nama}, sudah lama tidak mampir ke Kamtono. Ada gratis topping untukmu sampai akhir bulan. Tunjukkan voucher di kasir, ya.': 'Halo {nama}, sudah lama tidak mampir ke Mendaya Store. Ada gratis sambal sachet untukmu sampai akhir bulan. Tunjukkan voucher di kasir, ya.',
+        'Akhir pekan · gratis topping': 'Akhir pekan · gratis sambal sachet',
+        'Poinmu cukup untuk cup sedang gratis': 'Poinmu cukup untuk Paket Mi Hemat gratis',
+        'Kamu punya 186 poin. Tukar 80 poin jadi cup sedang gratis di menu Voucher.': 'Kamu punya 186 poin. Tukar 80 poin jadi Paket Mi Hemat gratis di menu Voucher.',
+        'Selasa Gold: diskon 20% cup besar': 'Selasa Silver: diskon 20% mi instan',
+        'Khusus member Gold dan Platinum. Tunjukkan voucher di kasir setiap Selasa sampai akhir bulan.': 'Khusus member Silver ke atas. Tunjukkan voucher di kasir setiap Selasa sampai akhir bulan.',
+        'Menu baru: Froyo Mangga Ketan': 'Produk baru: Mi Goreng Rendang',
+        'Sudah ada di Outlet Cempaka. Member Gold dapat topping gratis untuk menu baru minggu ini.': 'Sudah ada di Mendaya Store dan toko mitra. Member Silver ke atas dapat sambal sachet gratis untuk produk baru minggu ini.',
+        'Mulai sekarang poinmu 1,25×. Hadiah naik tier: gratis topping, sudah ada di Voucher.': 'Mulai sekarang poinmu 1,2×. Hadiah naik tier: gratis sambal sachet, sudah ada di Voucher.',
+        'Menu baru Mangga Ketan': 'Produk baru Mi Goreng Rendang',
+        'Hadiah sambutan · gratis topping': 'Hadiah sambutan · gratis sambal sachet',
+        'Hadiah naik Gold · gratis topping': 'Hadiah naik Silver · gratis sambal sachet',
+        'Selasa Gold · diskon 20% cup besar': 'Selasa Silver · diskon 20% mi instan',
+        'Kartu stempel penuh · cup kecil gratis': 'Kartu stempel penuh · Mi Goreng gratis',
+        'Tukar 15 poin · gratis topping': 'Tukar 15 poin · gratis sambal sachet',
+        'Tukar 80 poin · cup sedang gratis': 'Tukar 80 poin · Paket Mi Hemat gratis',
+        '10 stempel': '8 stempel',
+        'Gold dan Platinum': 'Silver ke atas',
+        'Froyo · Outlet Cempaka': 'Mi instan · Mendaya Store',
+        'Bilah ini menunjukkan sisa belanja sampai tier berikutnya. Gold mendapat poin 1,25×, Platinum 1,5×.': 'Bilah ini menunjukkan sisa belanja sampai tier berikutnya. Silver mendapat poin 1,2×, Gold 1,35×, Platinum 1,5×.'
       }
     },
     bobs: {
@@ -443,7 +459,7 @@
     } catch (e) {}
     return seed();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { if (window.PLAPI && window.PLAPI.on) return; /* API data never overwrites the browser demo */ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   /* demo reset also forgets what a visitor typed into the ask/access forms and the demo session (28 Nov 2026 audit) */
   function reset() { try { ['pl-visited', 'pl-ask-me', 'pl-asks'].forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(KEY); sessionStorage.removeItem('pl-session'); } catch (e) {} S = seed(); save(); }
   /* demo stamp card on the landing: which views a visitor has opened */
@@ -456,6 +472,7 @@
   function tierById(id) { var ts = S.rules.tiers; return ts.filter(function (t) { return t.id === id; })[0] || (id === 'diamond' ? ts[ts.length - 1] : undefined); }
   function tierOf(m) {
     if (m.override) { var o = tierById(m.override); if (o) return o; }
+    if (m.apiTier) { var a = tierById(m.apiTier); if (a) return a; } /* API mode (js/api.js): the backend computes the tier */
     var t = S.rules.tiers[0];
     S.rules.tiers.forEach(function (x) { if (m.spend >= x.min) t = x; });
     return t;
@@ -484,7 +501,7 @@
   function vcode(c) { return String(c || '').replace(/^KMT-/, B().prefix + '-'); }
   function vcodeIn(c) { return String(c || '').trim().toUpperCase().replace(/^(MDY|BOB)-/, 'KMT-'); }
   /* tier points: 1 per earnPer of all spend, before tier multipliers. Redeeming points never lowers them. */
-  function tierPts(m) { return Math.floor((m.spend || 0) / (S.rules.earnPer || 10000)); }
+  function tierPts(m) { if (m.apiTierPts != null) return m.apiTierPts; /* API mode: the backend's tier measure */ return Math.floor((m.spend || 0) / (S.rules.earnPer || 10000)); }
   function tierTarget(t) { return t.pts != null ? +t.pts : Math.round((t.min || 0) / (S.rules.earnPer || 10000)); }
   function nextTier(m) { var t = tierOf(m), i = S.rules.tiers.indexOf(t); return S.rules.tiers[i + 1] || null; }
   function earnFor(amount, m) { return Math.min(S.rules.capSale, Math.floor(Math.floor(amount / S.rules.earnPer) * tierOf(m).mult)); }
@@ -664,7 +681,7 @@
   function wordmark(h, tone) {
     var b = B(), hh = Math.round((h || 28) * b.wmScale);
     if (b.id === 'mendaya') {
-      var ink = '<img class="sj-wm wm-ink" src="img/brands/mendaya/word-ink.webp" alt="Mendaya Ramen" style="height:' + hh + 'px" decoding="async">', cream = '<img class="sj-wm wm-cream" src="img/brands/mendaya/word-cream.webp" alt="Mendaya Ramen" style="height:' + hh + 'px" decoding="async">';
+      var ink = '<img class="sj-wm wm-ink" src="img/brands/mendaya/word-ink.webp" alt="Mendaya Corp" style="height:' + hh + 'px" decoding="async">', cream = '<img class="sj-wm wm-cream" src="img/brands/mendaya/word-cream.webp" alt="Mendaya Corp" style="height:' + hh + 'px" decoding="async">';
       return tone === 'dark' ? cream : tone === 'light' ? ink : '<span class="sj-wm-auto">' + ink + cream + '</span>';
     }
     return '<img class="sj-wm" src="' + b.wm + '" alt="' + esc(b.name) + '" style="height:' + hh + 'px" decoding="async">';
@@ -751,7 +768,7 @@
     { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'cash-register', 'Integrasi POS', 'POS yang sudah dipakai, terhubung ke kartu member'], ['dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
     { t: 'Cara kerja', href: 'index.html#cara-kerja' },
     { t: 'Manfaat', href: 'index.html#manfaat' },
-    { t: 'Kisah pelanggan', items: [['kisah.html?k=kamtono', 'ice-cream-2', 'Kamtono', 'Froyo · outlet pertama'], ['kisah.html?k=mendaya', 'bowl-chopsticks', 'Mendaya Ramen', 'Ramen · 6 outlet'], ['kisah.html?k=bobs', 'cup', 'Bobs', 'Boba milk tea · 18 outlet']] },
+    { t: 'Kisah pelanggan', items: [['kisah.html?k=kamtono', 'ice-cream-2', 'Kamtono', 'Froyo · outlet pertama'], ['kisah.html?k=mendaya', 'bowl-chopsticks', 'Mendaya Corp', 'FMCG dan ritel · 6 outlet'], ['kisah.html?k=bobs', 'cup', 'Bobs', 'Boba milk tea · 18 outlet']] },
     { t: 'Harga', href: 'harga.html' },
     { t: 'FAQ', href: 'index.html#faq' }
   ];
@@ -788,7 +805,7 @@
     return '<footer class="sfoot"><div class="sfoot-grid"><div class="sfoot-brand"><a class="logo" href="index.html"><span class="logo-mark">' + mark(22) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
       '<p>' + T('Kartu member, poin, dan voucher tanpa aplikasi untuk brand dengan 1 sampai 20 outlet.') + '</p></div>' +
       col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Integrasi POS', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
-      col('Kisah pelanggan', [['Kamtono', 'kisah.html?k=kamtono'], ['Mendaya Ramen', 'kisah.html?k=mendaya'], ['Bobs', 'kisah.html?k=bobs']]) +
+      col('Kisah pelanggan', [['Kamtono', 'kisah.html?k=kamtono'], ['Mendaya Corp', 'kisah.html?k=mendaya'], ['Bobs', 'kisah.html?k=bobs']]) +
       col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com.au', false, 'mail'], ['Coba demo', 'masuk.html#demo']]) +
       '</div><div class="sfoot-bottom"><span>© 2026 Providea</span><span>' + T('Providea Loyalty · demo produk. Brand, orang, dan angka di demo ini fiktif. Gambar kafe adalah ilustrasi.') + '</span></div></footer>';
   }
@@ -885,6 +902,10 @@
     else if (e.key === 'pl-brand') { var nb = readBrand(); if (nb !== BRAND_K) { BRAND_K = nb; applyBrand(); } }
   });
 
+  /* shared by every page script: one definition each */
+  function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim()); }
+  function extraNew() { return S.members.filter(function (m) { return m.id === 'm-new' || m.id.indexOf('m-k-') === 0; }).length; } // members added during this demo
+
   window.PL = {
     get S() { return S; }, set S(v) { S = v; },
     T: T, raw: raw, safe: safeVal, num: num, rp: rp, rpFmt: rpFmt, rpParse: rpParse, dec: dec, fdate: fdate, fmonth: fmonth, ftime: ftime, ago: ago, daysSince: daysSince, maskPhone: maskPhone, fmtPhone: fmtPhone,
@@ -897,7 +918,7 @@
     guid: guid, SOURCES: SOURCES, TAGS0: TAGS0, olx: olx, srcLabel: srcLabel, srcLine: srcLine, ctag: ctag, clast: clast, consentOff: consentOff, consentRequest: consentRequest, consentSet: consentSet,
     walletAdd: walletAdd, migFile: migFile, migPts: migPts, cidNext: cidNext, campName: campName, orders: orders, ledger: ledger, stampHist: stampHist, voucherHist: voucherHist,
     qr: qr, mark: mark, MARK: MARK, tierTag: tierTag, avatar: avatar, segTag: segTag, SEG: SEG, sjLogo: sjLogo, wordmark: wordmark, cup: cup,
-    toast: toast, modal: modal, ACT: ACT, setView: setView, renderBar: renderBar, footer: footer, visit: visit, visited: visited,
+    emailOk: emailOk, extraNew: extraNew, toast: toast, modal: modal, ACT: ACT, setView: setView, renderBar: renderBar, footer: footer, visit: visit, visited: visited,
     lang: function () { return LANG; }, onLang: null, onSync: null, onBrand: null
   };
 })();

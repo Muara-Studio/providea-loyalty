@@ -33,9 +33,7 @@
   var app = document.getElementById('app');
 
   /* ── shared helpers ── */
-  function rerender() { D.render(); }
-  function DN() { return P.BRAND.dash; }
-  function total() { return D.total(); }
+  var rerender = D.render, DN = D.DN, total = D.total, av = D.av;
   function bk() { return P.brand(); }
   function perBrand(k, init) { var s = P.S; if (!s[k] || typeof s[k] !== 'object') s[k] = {}; var b = bk(); if (!s[k][b]) { s[k][b] = init(b); P.save(); } return s[k][b]; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -56,7 +54,7 @@
   function trow(title, hint, ctrl) { return '<div class="pg-trow"><span class="pg-trow-text"><span class="t-strong">' + title + '</span>' + (hint ? '<span class="t-small sec">' + hint + '</span>' : '') + '</span>' + ctrl + '</div>'; }
   function isoDay(t) { if (!t) return ''; var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fromIso(s, end) { var p = String(s || '').split('-'); if (p.length !== 3) return 0; var d = new Date(+p[0], +p[1] - 1, +p[2], end ? 23 : 0, end ? 59 : 0); return isNaN(d) ? 0 : d.getTime(); }
-  function okEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim()); }
+  var okEmail = P.emailOk;
   function showErr(md, id, msg) { var e = (md ? md.el : document).querySelector('#' + id); if (!e) return; e.textContent = msg || ''; e.hidden = !msg; }
   function download(name, text) {
     try { var b = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); } catch (e) {}
@@ -74,7 +72,6 @@
   function who() { return profile().name || 'Sinta Wirawan'; }
   function audit(what, v) { P.addAudit(who(), what, v || {}); }
   /* audit variables keep what was saved: tier ids, reasons. Show them for the active brand (same as dashboard.js). */
-  function av(v) { if (D.av) return D.av(v); var o = {}; for (var k in v || {}) o[k] = v[k]; if (o.t) o.t = P.tn(o.t); if (o.why) o.why = T(o.why); if (o.f === '@mig' && P.migFile) o.f = P.migFile(); if (o.c === 'email') o.c = T('email'); if (o.v === 'email') o.v = T('email'); return o; }
   ACT.pgGo = function (el) { location.hash = el.getAttribute('href'); };
 
   /* ══════════ C. Segmen ══════════ */
@@ -1040,7 +1037,7 @@
     var integ = npanel(T('Integrasi'), 'plug-connected', '<div>' + [posRow, ['brand-whatsapp', '<a class="link-quiet" href="#/whatsapp">WhatsApp</a>', T('Nomor Providea Loyalty · aktif'), 'success'], ['brand-apple', 'Apple Wallet', T('Aktif'), 'success'], ['wallet', 'Samsung Wallet', T('Aktif'), 'success'], ['mail', T('Email'), T('Aktif'), 'success']].map(function (x) { return '<div class="int-row"><span class="int-ic">' + ic(x[0], 18) + '</span><span class="grow t-strong">' + x[1] + '</span>' + tag(x[3], x[2]) + '</div>'; }).join('') + '</div>');
     var oRows = shown.map(function (o) {
       return '<tr class="is-clickable" data-act="poOpen" data-id="' + o.id + '"><td><span class="stack pg-cell" style="--gap:2px"><span class="row" style="--gap:8px;min-width:0"><span class="t-strong ellip">' + esc(o.name) + '</span>' + (o.main ? tag('brand', T('Utama')) : '') + '</span><span class="t-small sec ellip pg-only-m">' + esc(o.city || '') + '</span></span></td>' +
-        '<td class="hide-m">' + (o.city ? esc(o.city) : '') + '</td><td class="hide-m num nowrap">' + esc(o.phone || '') + '</td><td class="al-right num hide-m">' + P.dec(o.tax) + '%</td><td class="al-right num hide-m">' + staffOn(o) + '</td><td>' + oStatus(o) + '</td><td class="al-right pg-chev">' + ic('chevron-right', 16) + '</td></tr>';
+        '<td class="hide-m">' + (o.city ? esc(o.city) : '') + '</td><td class="hide-m num nowrap">' + esc(o.phone || '') + '</td><td class="al-right num hide-m">' + staffOn(o) + '</td><td>' + oStatus(o) + '</td><td class="al-right pg-chev">' + ic('chevron-right', 16) + '</td></tr>';
     }).join('');
     var sRows = st.map(function (s0) {
       var s = sView(s0), r0 = roleOf(s.role);
@@ -1050,7 +1047,7 @@
     }).join('');
     return pageHead(T('Outlet dan staf'), T('Outlet tidak bisa dihapus, hanya dinonaktifkan. Semua perubahan tercatat di log audit.'), btn(T('Tambah staf'), 'user-plus', 'data-act="invite"') + btn(T('Tambah outlet'), 'plus', 'data-act="addOutlet"', 'primary')) +
       '<div class="dash-2e eq-row">' + mainPanel + integ + '</div>' +
-      '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('building-store', 16) + T('Semua outlet') + '<span class="npanel-count num">' + list.length + '</span></span><span class="npanel-action t-small sec pg-hide-m">' + T('{a} aktif · satu kartu member untuk semua outlet', { a: live }) + '</span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-outs"><thead><tr><th>' + T('Outlet') + '</th><th class="hide-m">' + T('Kota') + '</th><th class="hide-m">' + T('Telepon') + '</th><th class="al-right hide-m">' + T('Pajak') + '</th><th class="al-right hide-m">' + T('Staf') + '</th><th>' + T('Status') + '</th><th class="al-right"><span class="sr-only">' + T('Buka') + '</span></th></tr></thead><tbody>' + oRows + '</tbody></table></div>' +
+      '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('building-store', 16) + T('Semua outlet') + '<span class="npanel-count num">' + list.length + '</span></span><span class="npanel-action t-small sec pg-hide-m">' + T('{a} aktif · satu kartu member untuk semua outlet', { a: live }) + '</span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-outs"><thead><tr><th>' + T('Outlet') + '</th><th class="hide-m">' + T('Kota') + '</th><th class="hide-m">' + T('Telepon') + '</th><th class="al-right hide-m">' + T('Staf') + '</th><th>' + T('Status') + '</th><th class="al-right"><span class="sr-only">' + T('Buka') + '</span></th></tr></thead><tbody>' + oRows + '</tbody></table></div>' +
       (many ? '<div class="pg-more">' + btn(oAll ? T('Tampilkan 6 outlet') : T('Tampilkan semua {n} outlet', { n: list.length }), oAll ? 'chevron-up' : 'chevron-down', 'data-act="oAll"', 'ghost') + '</div>' : '') + '</div></div>' +
       '<div class="npanel mt-16"><header class="npanel-head"><span class="npanel-title">' + ic('users', 16) + T('Staf') + '<span class="npanel-count num">' + st.length + '</span></span></header><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable pg-staff"><thead><tr><th>' + T('Nama') + '</th><th>' + T('Peran') + '</th><th class="hide-m">' + T('Outlet') + '</th><th class="hide-m">' + T('Terakhir masuk') + '</th><th class="hide-m">' + T('Status') + '</th></tr></thead><tbody>' + sRows + '</tbody></table></div></div></div>' +
       '<div class="dash-2 mt-16">' + rolesPanel(st) +
@@ -1134,12 +1131,8 @@
     var map = '<div class="map-pick osm-wrap" id="mapPick"><div class="osm-map" id="osmMap" style="position:absolute;inset:0" role="application" aria-label="' + esc(T.text('Peta OpenStreetMap. Klik untuk menaruh pin, atau geser pin.')) + '"></div>' + (pp ? '' : '<span class="map-empty t-small sec" id="mapEmpty">' + T('Klik peta untuk menaruh pin') + '</span>') + '</div>' +
       '<div class="grid cols-2 mt-12" style="--gap:12px">' + fld(T('Lintang'), inH('data-o="lat" type="number" step="0.0001" min="-11" max="6" inputmode="decimal"', o.lat == null ? '' : o.lat)) + fld(T('Bujur'), inH('data-o="lng" type="number" step="0.0001" min="94" max="142" inputmode="decimal"', o.lng == null ? '' : o.lng)) + '</div>' +
       '<div class="row wrap mt-12" style="--gap:8px">' + btn(T('Pakai lokasi saat ini'), 'current-location', 'data-act="oGeo"') + '<span class="t-small sec">' + T('Demo: memakai titik contoh di kota outlet.') + '</span></div>';
-    /* 2 Dec 2026 (Thomas): tax and receipt template stack in one column, no 2-column grid */
-    var settings = '<div class="stack" style="--gap:14px">' + fld(T('Pajak'), inH('data-o="tax" type="number" min="0" max="100" step="0.5" inputmode="decimal"', o.tax, '', '%', 'pg-w160'), { hint: T('Pajak restoran di struk'), err: 'otE' }) +
-      fld(T('Template struk'), selH('data-o="receipt"', RECEIPTS.map(function (x) { return [x[0], T(x[1])]; }), o.receipt)) +
-      fld(T('POS di outlet ini'), selH('data-o="pos"', POS_OPT.map(function (x) { return [x, T(x)]; }), o.pos)) +
-      '<div class="pg-trow-box">' + trow(T('Outlet utama'), oD.wasMain ? T('Pilih outlet lain sebagai utama untuk memindahkannya.') : T('Hanya satu outlet utama. Dipakai untuk laporan dan alamat di email.'), tgl(o.main, 'data-act="oMain"', T('Outlet utama'))) +
-      trow(T('Aktif'), o.active ? T('Kasir bisa memakai outlet ini.') : T('Nonaktif: kasir tidak bisa memakai outlet ini. Data dan riwayat tetap tersimpan.'), tgl(o.active, 'data-act="oActive"', T('Aktif'))) + '</div>' +
+    /* 5 Dec 2026 (Thomas): no tax, receipt template, POS or main-outlet settings on the outlet page; active stays */
+    var settings = '<div class="stack" style="--gap:14px"><div class="pg-trow-box">' + trow(T('Aktif'), o.active ? T('Kasir bisa memakai outlet ini.') : T('Nonaktif: kasir tidak bisa memakai outlet ini. Data dan riwayat tetap tersimpan.'), tgl(o.active, 'data-act="oActive"', T('Aktif'))) + '</div>' +
       '<div class="info-note">' + ic('info-circle', 16) + '<span>' + T('Outlet tidak bisa dihapus, supaya riwayat transaksi dan poin tetap utuh. Nonaktifkan bila sudah tidak dipakai.') + '</span></div></div>';
     return pageHead(isNew ? T('Outlet baru') : '<span class="row wrap" style="--gap:10px">' + esc(o.name || T('Tanpa nama')) + (o.main ? tag('brand', T('Utama')) : '') + oStatus(o) + '</span>', isNew ? T('Isi informasi umum. Outlet langsung bisa dipakai kasir setelah disimpan.') : T('Dibuka {d}. Alamat contoh.', { d: P.fdate(o.opened) }),
       lbtn(T('Batal'), '', '#/outlet', 'ghost') + btn(T('Simpan outlet'), 'device-floppy', 'data-act="poSave"', 'primary'), ['#/outlet', T('Outlet dan staf')]) +
@@ -1200,12 +1193,6 @@
     P.toast(T('Titik contoh dipakai. Di aplikasi asli, browser meminta izin lokasi dulu.'), 'current-location');
   };
   function setTgl(act, on) { var b = app.querySelector('[data-act="' + act + '"]'); if (b) { b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); } }
-  ACT.oMain = function () {
-    var o = oD && oD.o; if (!o) return;
-    if (o.main && oD.wasMain) { P.toast(T('Harus ada satu outlet utama. Jadikan outlet lain sebagai utama untuk memindahkannya.'), 'info-circle'); return; }
-    if (!o.main && !o.active) { P.toast(T('Aktifkan outlet dulu sebelum menjadikannya outlet utama.'), 'info-circle'); return; }
-    o.main = !o.main; setTgl('oMain', o.main);
-  };
   ACT.oActive = function () {
     var o = oD && oD.o; if (!o) return;
     if (o.active && o.main) { P.toast(T('Outlet utama tidak bisa dinonaktifkan. Jadikan outlet lain sebagai utama dulu.'), 'info-circle'); return; }
@@ -1216,9 +1203,8 @@
     var clash = list.filter(function (x) { return x.id !== o.id && x.name.trim().toLowerCase() === nm.toLowerCase(); })[0];
     showErr(null, 'onE', !nm ? T('Nama outlet wajib diisi.') : clash ? T('Nama ini sudah dipakai outlet lain.') : ''); if (!nm || clash) ok = false;
     var em = String(o.contact.email || '').trim(); showErr(null, 'oeE', em && !okEmail(em) ? T('Format email belum benar.') : ''); if (em && !okEmail(em)) ok = false;
-    var tx = +o.tax; showErr(null, 'otE', isNaN(tx) || tx < 0 || tx > 100 ? T('Isi 0 sampai 100.') : ''); if (isNaN(tx) || tx < 0 || tx > 100) ok = false;
     if (!ok) { var e1 = app.querySelector('.field-error:not([hidden])'); if (e1) e1.scrollIntoView({ block: 'center' }); return; }
-    o.name = nm; o.tax = tx || 0; o.contact.email = em;
+    o.name = nm; o.contact.email = em;
     var ex = by(list, o.id), wasActive = ex ? ex.active : true;
     if (o.main) list.forEach(function (x) { if (x.id !== o.id) x.main = false; });
     if (ex) list[list.indexOf(ex)] = o; else list.push(o);

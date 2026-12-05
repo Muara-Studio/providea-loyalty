@@ -1493,6 +1493,15 @@
   .crec .lv-label { flex-shrink: 1; max-width: none; }
   .crec .lv-value { flex-shrink: 0; white-space: nowrap; }
   @media (max-width: 767px) { .crec-val { min-width: 64px; } .crec .lv-row { gap: 10px; } }
+
+  /* send / schedule review (5 Dec 2026): one row height, values never wrap, the plan in a nested panel */
+  .csr .lv-row { min-height: 48px; padding-block: 4px; }
+  .csr .lv-label { flex-shrink: 1; max-width: none; }
+  .csr .lv-value { flex-shrink: 0; white-space: nowrap; }
+  .csr .lv-hint { line-height: var(--lh-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .csr-plan .npanel-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 16px 12px; }
+  .csr-plan .npanel-body { padding: 0 15px; }
+  @media (max-width: 767px) { .csr .lv-row { gap: 10px; } }
 }
 @layer screens {
   /* v7 kasir: POS is the main path, the Providea cashier an add-on (28 Nov 2026) */

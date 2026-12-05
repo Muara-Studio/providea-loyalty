@@ -31,7 +31,7 @@
   function me() { return store('pl-ask-me') || {}; }
   function mailUrl(subject, body) { return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n')); }
   function openMail(url) { var a = document.createElement('a'); a.href = url; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); }
-  function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  var emailOk = P.emailOk;
 
   function input(name, label, val, o) {
     o = o || {};
@@ -200,7 +200,7 @@
         { id: 'dash-biaya', sel: '.npanel:has([data-act=csend])', dot: 1, dotIn: 1, title: 'Perkiraan biaya', text: 'Biaya dihitung dari jumlah member di segmen dan tarif tiap saluran, sebelum pesan dikirim.' },
         { id: 'dash-kirim', sel: '[data-act=csend]', hover: 1, title: 'Kirim campaign', text: 'Di demo ini tidak ada pesan yang benar-benar terkirim.' },
         { id: 'dash-wa-biaya', sel: '.npanel:has(.wa-cost)', dot: 1, dotIn: 1, title: 'Jenis pesan', text: 'Pesan utility, authentication, dan marketing ditagih sesuai pemakaian. Balasan untuk pesan dari member gratis.' },
-        { id: 'dash-wa-tahap', sel: '.wa-next', title: 'Nomor milik brand sendiri', text: 'Sekarang pesan dikirim dari nomor Providea Loyalty. Nomor WhatsApp milik brand sendiri menyusul di tahap berikutnya.' },
+        { id: 'dash-wa-tahap', sel: '.wa-next', title: 'Nomor milik brand sendiri', text: 'Tambah nomor WhatsApp milik brand di panel Pengirim. Nomor Providea Loyalty tetap tersedia sebagai cadangan.' },
         { id: 'dash-standee', sel: '[data-act=standee]', hover: 1, dot: 1, title: 'QR standee', text: 'Cetak QR untuk meja kasir. QR yang sama dipakai untuk daftar dan check-in.' },
         { id: 'dash-undang', sel: '[data-act=invite]', hover: 1, title: 'Tambah staf', text: 'Tambah staf dengan peran dan outlet. Link masuk dikirim lewat email.' }
       ]

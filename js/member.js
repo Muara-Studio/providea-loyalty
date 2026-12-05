@@ -221,7 +221,7 @@
       ck('pWa', T('Kirim promo ke WhatsApp saya'), wa, hasWa, T('isi nomor WhatsApp dulu')) + (emailInput || '') + ck('pEm', T('Kirim promo ke email saya'), em, hasEm, T('isi email dulu')) +
       '<span class="t-small muted">' + T('Terpisah dari persetujuan syarat. Bisa berhenti kapan saja di menu Akun.') + '</span></fieldset>';
   }
-  function okMail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim()); }
+  var okMail = P.emailOk;
   function okPhone(p) { return W.phoneOk(p); }
   /* contact for a channel in the join form: the main one of the tab, or the optional one */
   function joinContact(ch) { var ph = joinTab === 'phone'; if (ch === 'wa') { var p = ph ? draft.phone : draft.ophone; return p && okPhone(p) ? W.digits(p) : ''; } var e = ph ? draft.oemail : draft.email; return okMail(e) ? e.trim() : ''; }
@@ -481,10 +481,12 @@
   ACT.resend = function () { otp = ''; renderPhone(); P.toast(T('Kode baru dikirim')); };
   ACT.fillOtp = function () { otp = W.code; renderPhone(); setTimeout(ACT.verify, 500); };
   ACT.dismissNotif = function () { var l = document.getElementById('psl'); if (l) l.innerHTML = ''; };
-  ACT.verify = function () {
-    if (otp.length < 6) return;
+  var joining = false;
+  ACT.verify = async function () {
+    if (otp.length < 6 || joining) return;
     if (route === 'masuk-kode') { signIn(); return; }
     if (route !== 'otp') return;
+    if (window.PLAPI && PLAPI.on) { joining = true; var saved = await PLAPI.join(draft, joinTab); joining = false; if (!saved) return; } // not saved: no welcome page
     createNew(); P.S.me = 'm-new'; userPickedNew = true; P.save(); welcomeShown = false; go('welcome');
   };
 

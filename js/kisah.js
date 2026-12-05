@@ -55,38 +55,38 @@
       figs: [['2.140', 'member', 'dari 0, dalam 4 bulan'], ['38%', 'transaksi', 'memakai kartu member'], ['41%', 'member', 'datang 2 kali atau lebih dalam 30 hari'], ['312', 'voucher', 'dipakai dalam 30 hari']]
     },
     mendaya: {
-      name: 'Mendaya Ramen', ind: 'Ramen · 6 outlet', icon: 'img/brands/mendaya/icon.webp', art: 'img/brands/mendaya/logo-cream.webp', glyph: 'img/brands/mendaya/glyph.svg',
-      facts: [['Industri', 'Ramen, makan di tempat'], ['Outlet', '6 outlet di Jakarta dan Tangerang'], ['Di Providea Loyalty', '6 bulan'], ['Titik awal', 'Data tersebar di 6 outlet']],
-      title: 'Tetap ramai di luar jam makan siang.',
+      name: 'Mendaya Corp', ind: 'FMCG dan ritel · 6 outlet', icon: 'img/brands/mendaya/icon.webp', art: 'img/brands/mendaya/logo-cream.webp', glyph: 'img/brands/mendaya/glyph.svg',
+      facts: [['Industri', 'FMCG dan ritel, makanan dan minuman kemasan'], ['Outlet', '6 outlet di Jakarta dan Tangerang'], ['Di Providea Loyalty', '6 bulan'], ['Titik awal', 'Data tersebar di 6 outlet']],
+      title: 'Toko tetap ramai di sore hari.',
       outcome: 'Transaksi jam 14.00 sampai 17.00 naik 24% setelah voucher jam sepi dikirim lewat WhatsApp.',
       solved: [
-        ['building-store', 'Data pelanggan tersebar di 6 outlet', 'Satu kartu member untuk semua outlet. Poin dan tier sama di mana pun pelanggan makan.'],
-        ['qrcode', 'Kasir tidak tahu siapa yang sedang makan', 'Pelanggan check-in dari QR di meja. Nama dan tier muncul di tablet sebelum pesanan dibayar.'],
-        ['bowl-chopsticks', 'Pelanggan setia datang 1 sampai 2 kali sebulan', 'Kartu stempel per mangkuk. Mangkuk ke-8 gratis, dan telur ajitama gratis di bulan ulang tahun.'],
+        ['building-store', 'Data pelanggan tersebar di 6 outlet', 'Satu kartu member untuk semua outlet. Poin dan tier sama di mana pun pelanggan belanja.'],
+        ['qrcode', 'Kasir tidak tahu siapa yang sedang belanja', 'Pelanggan check-in dari QR di kasir. Nama dan tier muncul di tablet sebelum belanja dibayar.'],
+        ['bowl-chopsticks', 'Pelanggan setia belanja 1 sampai 2 kali sebulan', 'Kartu stempel per pembelian. Pembelian ke-8 dapat Mi Goreng gratis, dan sambal sachet gratis di bulan ulang tahun.'],
         ['clock', 'Jam 14.00 sampai 17.00 selalu sepi', 'Member yang 45 hari tidak datang menerima voucher jam sepi lewat WhatsApp.']],
-      photo: 'img/brands/mendaya/shop-', photoAlt: 'Ilustrasi meja kasir Mendaya Ramen: tablet kasir dengan pop-up check-in dan HP member',
-      hpAlt: 'Halaman member Mendaya Ramen di HP: kartu Gold Rina dengan 186 poin',
-      tabAlt: 'POS Mendaya Ramen di tablet: pop-up check-in Rina dari QR meja',
+      photo: 'img/brands/mendaya/shop-', photoAlt: 'Ilustrasi meja kasir Mendaya Corp: tablet kasir dengan pop-up check-in dan HP member',
+      hpAlt: 'Halaman member Mendaya Corp di HP: kartu Gold Rina dengan 186 poin',
+      tabAlt: 'POS Mendaya Corp di tablet: pop-up check-in Rina dari QR meja',
       rules: [['6', 'outlet', 'satu kartu member'], ['45', 'hari', 'sebelum voucher jam sepi dikirim']],
-      lead: 'Mendaya Ramen adalah jaringan ramen fiktif dengan 6 outlet di Jakarta dan Tangerang. Hampir semua pelanggan makan di tempat.',
+      lead: 'Mendaya Corp adalah perusahaan FMCG dan ritel fiktif dengan 6 outlet di Jakarta dan Tangerang. Produknya dijual di Mendaya Store dan toko mitra.',
       before: 'Pelanggan setia ada, tetapi tersebar di 6 outlet.',
       pains: [
-        ['Catatan per outlet', 'Setiap outlet menyimpan catatannya sendiri. Pelanggan yang makan di dua outlet terlihat seperti dua orang.'],
+        ['Catatan per outlet', 'Setiap outlet menyimpan catatannya sendiri. Pelanggan yang belanja di dua outlet terlihat seperti dua orang.'],
         ['Kasir tidak mengenal pelanggan', 'Pelanggan tetap dilayani seperti pelanggan baru. Tidak ada hadiah untuk kunjungan berikutnya.'],
-        ['Sepi setiap sore', 'Antara 14.00 dan 17.00 banyak meja kosong, padahal dapur dan staf tetap siap.']],
-      built: 'Empat hal yang dipasang dalam 3 bulan.', builtSub: 'Dimulai dari QR di meja, karena pelanggan duduk dulu sebelum memesan.',
+        ['Sepi setiap sore', 'Antara 14.00 dan 17.00 toko lengang, padahal staf tetap siap.']],
+      built: 'Empat hal yang dipasang dalam 3 bulan.', builtSub: 'Dimulai dari QR di kasir, karena semua pelanggan lewat kasir.',
       mods: [
-        ['Minggu 1', 'QR di setiap meja', 'Pelanggan check-in saat duduk. Kasir melihat nama dan tier sebelum pesanan dibayar.', 'tab'],
+        ['Minggu 1', 'QR di setiap kasir', 'Pelanggan check-in saat antre. Kasir melihat nama dan tier sebelum belanja dibayar.', 'tab'],
         ['Minggu 3', 'Satu kartu untuk 6 outlet', 'Poin dan tier sama di semua outlet. Dashboard membandingkan outlet satu per satu.', 'card'],
-        ['Bulan 2', 'Mangkuk ke-8 gratis', 'Kartu stempel per mangkuk, dan telur ajitama gratis di bulan ulang tahun.', 'stamps'],
+        ['Bulan 2', 'Pembelian ke-8 dapat hadiah', 'Kartu stempel per pembelian, dan sambal sachet gratis di bulan ulang tahun.', 'stamps'],
         ['Bulan 3', 'Voucher jam sepi', 'Member yang 45 hari tidak datang menerima voucher untuk Senin sampai Kamis, 14.00 sampai 17.00.', 'wa']],
       tabPos: '100% 21%', tabZoom: '230%',
-      wa: 'Halo Rina, sudah 45 hari kamu tidak mampir. Ada voucher Rp15.000 untuk makan Senin sampai Kamis, 14.00 sampai 17.00, di semua outlet Mendaya.',
+      wa: 'Halo Rina, sudah 45 hari kamu tidak mampir. Ada voucher Rp15.000 untuk belanja Senin sampai Kamis, 14.00 sampai 17.00, di semua outlet Mendaya.',
       voucher: ['Voucher jam sepi Rp15.000', 'MDY-JS4-K8P'],
-      day: 'Satu hari biasa di Mendaya Ramen', daySub: 'Pelanggan check-in sebelum memesan, jadi kasir sudah tahu siapa yang datang.',
+      day: 'Satu hari biasa di Mendaya Corp', daySub: 'Pelanggan check-in sebelum bayar, jadi kasir sudah tahu siapa yang datang.',
       steps: [
-        ['qrcode', 'Check-in dari QR meja', 'Pelanggan memindai QR saat duduk. Nama dan tier muncul di tablet kasir.'],
-        ['receipt', 'Bayar di outlet mana pun', 'Poin dan stempel mangkuk masuk ke kartu yang sama di 6 outlet.'],
+        ['qrcode', 'Check-in dari QR kasir', 'Pelanggan memindai QR saat antre. Nama dan tier muncul di tablet kasir.'],
+        ['receipt', 'Bayar di outlet mana pun', 'Poin dan stempel masuk ke kartu yang sama di 6 outlet.'],
         ['clock', 'Jam sepi terisi', 'Member yang memegang voucher datang Senin sampai Kamis, 14.00 sampai 17.00.'],
         ['chart-bar', 'Pemilik membandingkan outlet', 'Dashboard menampilkan member, kunjungan, dan voucher per outlet.']],
       after: 'Hasil setelah 6 bulan',
@@ -187,7 +187,7 @@
     var of = k === 'mendaya' ? 8 : 10, on = k === 'mendaya' ? 5 : 7, g = C.glyph, s = '';
     for (var i = 1; i <= of; i++) s += '<i class="' + (i <= on ? 'is-on' : '') + (i === of ? ' is-free' : '') + '">' + (i === of ? '<span>' + T('Gratis') + '</span>' : glyph(g, of === 8 ? 26 : 22)) + '</i>';
     return '<div class="ks-stamps is-' + of + '"><div class="ks-st-h"><span>' + T('Kartu stempel Rina') + '</span><span class="tag tag-outline num">' + on + ' / ' + of + '</span></div><div class="ks-st">' + s + '</div>' +
-      '<small>' + T(k === 'mendaya' ? '3 mangkuk lagi, mangkuk ke-8 gratis' : '3 cup lagi, cup kecil gratis') + '</small></div>';
+      '<small>' + T(k === 'mendaya' ? '3 pembelian lagi, ke-8 dapat hadiah' : '3 cup lagi, cup kecil gratis') + '</small></div>';
   }
   function tiers() {
     return '<div class="ks-tiers">' + [['silver', 0, '1×'], ['gold', 1500000, '1,25×'], ['platinum', 4000000, '1,5×']].map(function (t) {

@@ -4,7 +4,7 @@
    - mount(): call right after html() is in the DOM (and after every dashboard re-render).
    The brand is the demo's active brand (PL.brand(), chosen in the sidebar dropdown); body[data-brand] themes it (css/board.css).
    Layout per brand (order, width, hidden, widget settings) lives in localStorage 'pl-board'.
-   Kamtono reads the live demo state; Mendaya Ramen and Bobs are sample numbers.
+   Kamtono reads the live demo state; Mendaya Corp and Bobs are sample numbers.
    All brands, people and numbers are fictional. */
 (function () {
   'use strict';
@@ -39,7 +39,7 @@
   /* ════════════ sample brands ════════════ */
   var B = {
     kamtono: { name: 'Kamtono', icon: 'img/kamtono/icon.webp', bmeta: 'Froyo · 1 outlet', outlets: 1, meta: '1 outlet · Cempaka', sub: 'Kamtono · Outlet Cempaka · dibuka Juli 2026', pdir: 'kamtono' },
-    mendaya: { name: 'Mendaya Ramen', icon: 'img/brands/mendaya/icon.webp', bmeta: 'Ramen · 6 outlet', outlets: 6, meta: '6 outlet · Jabodetabek', sub: 'Mendaya Ramen · 6 outlet di Jakarta dan Tangerang · 6 bulan di Providea Loyalty', pdir: 'mendaya' },
+    mendaya: { name: 'Mendaya Corp', icon: 'img/brands/mendaya/icon.webp', bmeta: 'FMCG dan ritel · 6 outlet', outlets: 6, meta: '6 outlet · Jabodetabek', sub: 'Mendaya Corp · 6 outlet di Jakarta dan Tangerang · 6 bulan di Providea Loyalty', pdir: 'mendaya' },
     bobs: { name: 'Bobs', icon: 'img/brands/bobs/icon.webp', bmeta: 'Boba · 18 outlet', outlets: 18, meta: '18 outlet', sub: 'Bobs · 18 outlet · 4 bulan di Providea Loyalty', pdir: 'bobs' }
   };
   var PERIODS = [['7', '7 hari'], ['30', '30 hari'], ['90', '90 hari']];
@@ -66,7 +66,7 @@
   /* products: [file, name, price, sold in 30 days, change vs the period before (%)] */
   var PR = {
     kamtono: [['froyo-original', 'Froyo Original · cup kecil', 32000, 1860, 6], ['mangga-ketan', 'Froyo Mangga Ketan', 48000, 1020, 31], ['stroberi-kemangi', 'Froyo Stroberi Kemangi', 46000, 860, -4], ['kopi-gula-aren', 'Froyo Kopi Gula Aren', 46000, 780, 2], ['cup-besar-granola', 'Froyo Original · cup besar', 55000, 740, 9], ['smoothie-yogurt', 'Smoothie yogurt', 38000, 470, -8]],
-    mendaya: [['tonkotsu', 'Tonkotsu Ramen', 68000, 7780, 3], ['gyoza', 'Gyoza 6 pcs', 38000, 6240, 12], ['shoyu', 'Shoyu Ramen', 62000, 4990, -2], ['miso-pedas', 'Miso Pedas', 70000, 4380, 8], ['tantanmen', 'Tantanmen', 72000, 3170, 21], ['chashu-don', 'Chashu Don', 55000, 2340, 5]],
+    mendaya: [['tonkotsu', 'Mi Goreng Pedas 5 pak', 17500, 7780, 3], ['shoyu', 'Mi Kuah Soto 5 pak', 16500, 4990, -2], ['miso-pedas', 'Mi Goreng Rendang 5 pak', 19500, 4380, 8], ['tantanmen', 'Mi Cup Ayam Bawang', 8500, 3170, 21]], // only noodle products: the old photos are noodle bowls (serving suggestion); new product photos needed for the rest
     bobs: [['brown-sugar-boba', 'Brown Sugar Boba Milk', 28000, 32100, 12], ['klasik-milk-tea', 'Klasik Milk Tea', 22000, 25200, 4], ['thai-tea-boba', 'Thai Tea Boba', 24000, 19350, 7], ['matcha-latte-boba', 'Matcha Latte Boba', 29000, 14550, 18], ['taro-milk-tea', 'Taro Milk Tea', 25000, 12300, -3], ['cheese-foam-oolong', 'Cheese Foam Oolong', 30000, 11100, 9]]
   };
   var HERO = {
@@ -80,7 +80,7 @@
     bobs: [['Tebet', 2110, 4580, 32000, 66], ['Kemang', 1950, 4290, 33500, 64], ['Bintaro', 1790, 4010, 31000, 63], ['Margonda', 1720, 3800, 29500, 65], ['Kelapa Gading', 1660, 4050, 32500, 62], ['Alam Sutera', 1540, 3770, 31500, 61], ['Cibubur', 1480, 3620, 30500, 60], ['Rawamangun', 1430, 3500, 30000, 62], ['Pluit', 1390, 3420, 32000, 59], ['Grogol', 1350, 3330, 31000, 61], ['Cikini', 1400, 3240, 33000, 58], ['Pondok Indah', 1380, 3170, 34000, 57], ['BSD', 1350, 3100, 31500, 60], ['Gading Serpong', 1290, 2960, 30500, 59], ['Sunter', 1230, 2810, 30000, 58], ['Cempaka Putih', 1170, 2680, 29500, 57], ['Pasar Minggu', 1100, 2510, 29000, 56], ['Cinere', 1060, 1880, 30500, 55]]
   };
   var OUT_SUM = {
-    mendaya: [['31%', 'member makan di 2 outlet atau lebih'], ['Rp118.000', 'rata-rata belanja member per kunjungan'], ['6', 'outlet, satu kartu member']],
+    mendaya: [['31%', 'member belanja di 2 outlet atau lebih'], ['Rp118.000', 'rata-rata belanja member per kunjungan'], ['6', 'outlet, satu kartu member']],
     bobs: [['24%', 'member membeli di 2 outlet atau lebih'], ['Rp31.500', 'rata-rata belanja member per kunjungan'], ['18', 'outlet, satu web-app member']]
   };
   /* busy and quiet hours: average sales per hour (all outlets), 10.00 to 21.00, Monday first */
@@ -99,10 +99,10 @@
   /* campaigns for the two sample brands (Kamtono reads PL.S.campaigns) */
   var CAMP = {
     mendaya: [
-      { name: 'Telur ajitama ulang tahun', seg: 'Ulang tahun bulan ini', ch: ['wa'], d: 3, sent: 386, read: 341, used: 219 },
+      { name: 'Sambal sachet ulang tahun', seg: 'Ulang tahun bulan ini', ch: ['wa'], d: 3, sent: 386, read: 341, used: 219 },
       { name: 'Voucher jam sepi', seg: 'Tidak datang 45 hari', ch: ['wa'], d: 12, sent: 1640, read: 1402, used: 412 },
-      { name: 'Menu baru Tantanmen', seg: 'Semua member', ch: ['email'], d: 20, sent: 6240, read: 2180, used: 530 },
-      { name: 'Mangkuk ke-8 gratis', seg: 'Aktif', ch: ['wallet'], d: 34, sent: 4120, read: 0, used: 760 }],
+      { name: 'Produk baru Mi Goreng Rendang', seg: 'Semua member', ch: ['email'], d: 20, sent: 6240, read: 2180, used: 530 },
+      { name: 'Pembelian ke-8 dapat hadiah', seg: 'Aktif', ch: ['wallet'], d: 34, sent: 4120, read: 0, used: 760 }],
     bobs: [
       { name: 'Stempel ganda Senin', seg: 'Semua member', ch: ['email'], d: 5, sent: 12400, read: 3900, used: 1640 },
       { name: 'Matcha Latte Boba baru', seg: 'Gold dan Platinum', ch: ['wa'], d: 9, sent: 4100, read: 3560, used: 1190 },
@@ -112,7 +112,7 @@
   var TICKET = { kamtono: 47800, mendaya: 118000, bobs: 31500 };
   /* latest activity for the two sample brands: [minutes ago, kind, member, outlet, …] */
   var ACTS = {
-    mendaya: [[4, 'checkin', 'Rina Maharani', 'Kelapa Gading'], [12, 'sale', 'Dimas Pratama', 'Menteng', 236000, 23], [38, 'voucher', 'Sari Utami', 'BSD', 'Voucher jam sepi Rp15.000'], [64, 'tier', 'Ajeng Wulandari', 'Tebet', 'Gold'], [130, 'stamp', 'Bayu Aditya', 'Kemang Raya', 'Mangkuk gratis'], [190, 'join', 'Yudi Hartono', 'Gading Serpong'], [260, 'sale', 'Maya Kusuma', 'Kelapa Gading', 142000, 14], [340, 'join', 'Fikri Ramadhan', 'Menteng']],
+    mendaya: [[4, 'checkin', 'Rina Maharani', 'Kelapa Gading'], [12, 'sale', 'Dimas Pratama', 'Menteng', 236000, 23], [38, 'voucher', 'Sari Utami', 'BSD', 'Voucher jam sepi Rp15.000'], [64, 'tier', 'Ajeng Wulandari', 'Tebet', 'Silver'], [130, 'stamp', 'Bayu Aditya', 'Kemang Raya', 'Mi Goreng gratis'], [190, 'join', 'Yudi Hartono', 'Gading Serpong'], [260, 'sale', 'Maya Kusuma', 'Kelapa Gading', 142000, 14], [340, 'join', 'Fikri Ramadhan', 'Menteng']],
     bobs: [[2, 'paper', 'Nadia Putri', 'Tebet', 7], [6, 'sale', 'Kevin Halim', 'Kemang', 56000, 5, 2], [15, 'join', 'Laila Rahma', 'Margonda'], [31, 'voucher', 'Andre Wijaya', 'Bintaro', 'Gratis 1 boba'], [58, 'tier', 'Mega Lestari', 'Alam Sutera', 'Gold'], [95, 'paper', 'Rudi Hartanto', 'Cibubur', 9], [140, 'sale', 'Intan Permata', 'Pluit', 84000, 8, 3], [220, 'join', 'Galih Saputra', 'Cikini']]
   };
   var SEGN = { all: 'Semua member', 'new': 'Baru', active: 'Aktif', risk: 'Berisiko', lapsed: 'Hilang', top: 'Top 10%', gold: 'Gold dan Platinum' };
@@ -166,7 +166,7 @@
     var up = d >= 0, txt = (up ? '+' : '−') + Math.abs(d) + (unit === 'pp' ? '' : '%');
     return '<span class="bd-delta ' + (up ? 'is-up' : 'is-down') + '">' + ic(up ? 'trending-up' : 'trending-down', 14) + '<span class="num">' + (unit === 'pp' ? T('{d} poin persen', { d: txt }) : txt) + '</span></span>';
   }
-  function extraNew() { return P.S.members.filter(function (m) { return m.id === 'm-new' || m.id.indexOf('m-k-') === 0; }).length; }
+  var extraNew = P.extraNew;
   function kTotal() { return 2128 + P.S.members.length; }
   function kOwed() { return 19985 + P.S.members.reduce(function (a, m) { return a + m.points; }, 0); }
   function totalOf(b) { return b === 'kamtono' ? kTotal() : KD[b].total; }
