@@ -1,0 +1,253 @@
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(../fonts/inter-latin-ext.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(../fonts/inter-latin.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* ── from styles/tokens.css ── */
+/* Design tokens, from the Figma variables (file iTB6C2Lj8WAcHrZ3cWX10e, DS page 89:1687,
+   collections "PI Semantic" Light/Dark + "PI Size"), read 16 Nov 2026.
+   Names follow the Figma names: bg/subtle -> --bg-subtle.
+   Dark mode: [data-theme="dark"] forces it, [data-theme="light"] forces light,
+   no attribute follows prefers-color-scheme. Edit values here only. */
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* ground */
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #fafaf9;
+    --bg-warm: #eae5d6;
+    --bg-brand: #0b2e25;
+    --bg-brand-raised: #0f4535;
+    --bg-brand-subtle: #e3f6ec;
+    --bg-active: #f3f3f1;
+    --bg-sidebar: #fbfbfa;
+    --bg-inverse: #1f1e1c;
+
+    /* text */
+    --text-primary: #1f1e1c;
+    --text-secondary: #5f5e5b;
+    --text-muted: #73726e;
+    --text-on-brand: #ffffff;
+    --text-on-brand-muted: #bcebd5;
+    --text-brand: #177a5b;
+    --text-accent: #b8f04a;
+    --text-inverse: #ffffff;
+
+    /* lines */
+    --border-default: #ececea;
+    --border-strong: #cfceca;
+    --border-on-brand: #0f4535;
+
+    /* actions */
+    --action-primary: #135c46;
+    --action-primary-hover: #0f4535;
+    --action-on-primary: #ffffff;
+    --action-accent: #b8f04a;
+    --action-on-accent: #071f19;
+    --focus-ring: #9ed62b;
+
+    /* status (pale pairs for tags) */
+    --status-success: #135c46;
+    --status-success-bg: #e3f6ec;
+    --status-warning: #8a5a0b;
+    --status-warning-bg: #fbf0d6;
+    --status-danger: #a8302f;
+    --status-danger-bg: #fbe3e3;
+    --status-info: #1f5799;
+    --status-info-bg: #e1ecfa;
+    --tag-neutral-bg: #efefed;
+    --tag-neutral-fg: #5f5e5b;
+
+    /* dots on bars and legends (stronger than the text tones) */
+    --dot-success: #135c46;
+    --dot-info: #1f5799;
+    --dot-warning: #d99a1b;
+    --dot-danger: #d14343;
+    --dot-neutral: #cfceca;
+
+    --whatsapp: #25d366;
+    --on-whatsapp: #071f19;
+    --glow-emerald: #1a9a6f;
+    --glow-lime: #b8f04a;
+
+    /* frost textures (CSS stand-ins for the Figma image fills) */
+    --frost-soft: radial-gradient(120% 140% at 100% 0%, #bcebd5 0%, rgb(188 235 213 / 0) 55%),
+      radial-gradient(90% 120% at 85% 100%, #f1fcd6 0%, rgb(241 252 214 / 0) 60%),
+      linear-gradient(135deg, #f2fbf6 0%, #e3f6ec 100%);
+    --frost-strong: radial-gradient(80% 160% at 50% 120%, #3dba8a 0%, rgb(61 186 138 / 0) 60%),
+      radial-gradient(60% 120% at 70% 50%, rgb(158 214 43 / 0.55) 0%, rgb(158 214 43 / 0) 60%),
+      linear-gradient(135deg, #0b2e25 0%, #135c46 100%);
+    --frost-bar: linear-gradient(90deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0) 45%, #e3f6ec 80%, #bcebd5 100%);
+
+    /* elevation: floating things only (menus, dialogs, toasts, paper) */
+    --elevation-overlay: 0 2px 6px rgb(10 15 13 / 0.08), 0 18px 40px -8px rgb(10 15 13 / 0.16);
+    --scrim: rgb(20 20 19 / 0.32);
+
+    /* size */
+    --space-2: 2px;
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-40: 40px;
+    --space-48: 48px;
+    --space-64: 64px;
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-md: var(--radius);
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-pill: 999px;
+
+    /* type (Inter only, weight carries hierarchy, never mono) */
+    --font-family-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Noto Sans SC',
+      'Noto Sans HK', 'Microsoft YaHei', sans-serif;
+    --font-sans: var(--font-family-ui);
+    --fs-h1: 28px; --lh-h1: 36px;
+    --fs-h2: 20px; --lh-h2: 28px;
+    --fs-h3: 16px; --lh-h3: 24px;
+    --fs-body: 14px; --lh-body: 20px;
+    --fs-label: 13px; --lh-label: 18px;
+    --fs-small: 12px; --lh-small: 18px;
+    --fs-caption: 12px; --lh-caption: 16px;
+    --fs-stat: 24px; --lh-stat: 32px;
+    --fs-figure: 36px; --lh-figure: 40px;
+
+    /* layout (1440 x 1024 app frame) */
+    --sidebar-w: 240px;
+    --sidebar-w-collapsed: 64px;
+    --topbar-h: 44px;
+    --page-px: 40px;
+    --page-pt: 24px;
+    --page-max: 1120px;
+    --tabbar-h: 64px;
+    --row-h: 40px;
+    --row-h-2: 52px;
+
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dur: 160ms;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      color-scheme: dark;
+      /* neutral near-black greys (Notion-dark style); green is only the accent */
+      --bg-canvas: #191919;
+      --bg-surface: #202020;
+      --bg-subtle: #262626;
+      --bg-warm: #2a2826;
+      --bg-brand: #133a2f;
+      --bg-brand-raised: #1a4a3b;
+      --bg-brand-subtle: #1e2823;
+      --bg-active: #2c2c2c;
+      --bg-sidebar: #1d1d1d;
+      --bg-inverse: #ececec;
+      --text-primary: #ececec;
+      --text-secondary: #a3a3a3;
+      --text-muted: #8f8f8f;
+      --text-brand: #6fcf9f;
+      --text-inverse: #191919;
+      --border-default: #2f2f2f;
+      --border-strong: #3d3d3d;
+      --border-on-brand: #1a4a3b;
+      --action-primary: #3dba8a;
+      --action-primary-hover: #5ccb9e;
+      --action-on-primary: #0d1f18;
+      --focus-ring: #9ed62b;
+      --status-success: #6fcf9f;
+      --status-success-bg: #1c2a23;
+      --status-warning: #e0a83a;
+      --status-warning-bg: #2e2717;
+      --status-danger: #ef8f8f;
+      --status-danger-bg: #331d1d;
+      --status-info: #8db8ee;
+      --status-info-bg: #1b2533;
+      --tag-neutral-bg: #2c2c2c;
+      --tag-neutral-fg: #c4c4c4;
+      --dot-success: #3dba8a;
+      --dot-info: #8db8ee;
+      --dot-warning: #d99a1b;
+      --dot-danger: #ee8a8a;
+      --dot-neutral: #4a4a4a;
+      --glow-emerald: #3dba8a;
+      --frost-soft: radial-gradient(120% 140% at 100% 0%, rgb(61 186 138 / 0.09) 0%, rgb(61 186 138 / 0) 55%),
+        linear-gradient(135deg, #232423 0%, #202020 100%);
+      --frost-strong: radial-gradient(80% 160% at 50% 120%, rgb(61 186 138 / 0.55) 0%, rgb(61 186 138 / 0) 60%),
+        radial-gradient(60% 120% at 70% 50%, rgb(158 214 43 / 0.28) 0%, rgb(158 214 43 / 0) 60%),
+        linear-gradient(135deg, #0c241d 0%, #12402f 100%);
+      --frost-bar: linear-gradient(90deg, rgb(25 25 25 / 0) 0%, rgb(25 25 25 / 0) 55%, rgb(61 186 138 / 0.06) 100%);
+      --elevation-overlay: 0 2px 6px rgb(0 0 0 / 0.3), 0 18px 40px -8px rgb(0 0 0 / 0.55);
+      --scrim: rgb(0 0 0 / 0.55);
+    }
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    /* neutral near-black greys (Notion-dark style); green is only the accent */
+    --bg-canvas: #191919;
+    --bg-surface: #202020;
+    --bg-subtle: #262626;
+    --bg-warm: #2a2826;
+    --bg-brand: #133a2f;
+    --bg-brand-raised: #1a4a3b;
+    --bg-brand-subtle: #1e2823;
+    --bg-active: #2c2c2c;
+    --bg-sidebar: #1d1d1d;
+    --bg-inverse: #ececec;
+    --text-primary: #ececec;
+    --text-secondary: #a3a3a3;
+    --text-muted: #8f8f8f;
+    --text-brand: #6fcf9f;
+    --text-inverse: #191919;
+    --border-default: #2f2f2f;
+    --border-strong: #3d3d3d;
+    --border-on-brand: #1a4a3b;
+    --action-primary: #3dba8a;
+    --action-primary-hover: #5ccb9e;
+    --action-on-primary: #0d1f18;
+    --focus-ring: #9ed62b;
+    --status-success: #6fcf9f;
+    --status-success-bg: #1c2a23;
+    --status-warning: #e0a83a;
+    --status-warning-bg: #2e2717;
+    --status-danger: #ef8f8f;
+    --status-danger-bg: #331d1d;
+    --status-info: #8db8ee;
+    --status-info-bg: #1b2533;
+    --tag-neutral-bg: #2c2c2c;
+    --tag-neutral-fg: #c4c4c4;
+    --dot-success: #3dba8a;
+    --dot-info: #8db8ee;
+    --dot-warning: #d99a1b;
+    --dot-danger: #ee8a8a;
+    --dot-neutral: #4a4a4a;
+    --glow-emerald: #3dba8a;
+    --frost-soft: radial-gradient(120% 140% at 100% 0%, rgb(61 186 138 / 0.09) 0%, rgb(61 186 138 / 0) 55%),
+      linear-gradient(135deg, #232423 0%, #202020 100%);
+    --frost-strong: radial-gradient(80% 160% at 50% 120%, rgb(61 186 138 / 0.55) 0%, rgb(61 186 138 / 0) 60%),
+      radial-gradient(60% 120% at 70% 50%, rgb(158 214 43 / 0.28) 0%, rgb(158 214 43 / 0) 60%),
+      linear-gradient(135deg, #0c241d 0%, #12402f 100%);
+    --frost-bar: linear-gradient(90deg, rgb(25 25 25 / 0) 0%, rgb(25 25 25 / 0) 55%, rgb(61 186 138 / 0.06) 100%);
+    --elevation-overlay: 0 2px 6px rgb(0 0 0 / 0.3), 0 18px 40px -8px rgb(0 0 0 / 0.55);
+    --scrim: rgb(0 0 0 / 0.55);
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --page-px: 16px;
+      --page-pt: 16px;
+    }
+  }
+  /* tablet: the sidebar is a 64 px rail here, so the page keeps a slimmer gutter */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    :root { --page-px: 24px; }
+  }
+}

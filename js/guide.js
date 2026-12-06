@@ -1,5 +1,7 @@
 /* Providea Loyalty demo · in-app guide.
-   1. PLAsk: "ask the team" and "request access" forms. No backend: they compose an email to hello@providea.com.au.
+   1. PLAsk: "ask the team" and "request access" forms. "Ask" composes an email to hello@providea.com.au in the visitor's
+      mail app. "Request access" posts to the invite Worker (js/config.js INVITE_API, route /access): the team gets the
+      request at hello@, the visitor gets a receipt. Without INVITE_API, or when the post fails, it composes an email too.
    2. Guided tour per view (own small driver.js-style engine): dim overlay, spotlight, popover.
    3. "?" info dots next to key elements, and a hover chip on important buttons (mouse only).
    Never edits the views' DOM: everything lives in its own fixed layers and follows the targets. */
@@ -32,6 +34,21 @@
   function mailUrl(subject, body) { return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n')); }
   function openMail(url) { var a = document.createElement('a'); a.href = url; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); }
   var emailOk = P.emailOk;
+  function api() { return String((window.PL_CONFIG || {}).INVITE_API || '').replace(/\/+$/, ''); }
+  var CONSENT_A = 'Saya setuju Providea menyimpan data ini dan menghubungi saya soal Providea Loyalty.';
+  /* consent tick (UU PDP) and the honeypot "website" (hidden from people; the Worker ignores requests that fill it) */
+  function consent() {
+    return '<div class="pi-consent" data-f="consent"><label class="check"><input type="checkbox" name="consent" id="pg-consent"><span class="check-box">' + ic('check', 14) + '</span>' +
+      '<span class="check-label">' + T(CONSENT_A) + '</span></label>' +
+      '<a class="pi-privacy" href="privasi.html" target="_blank" rel="noopener">' + ic('shield-check', 14) + T('Baca kebijakan privasi') + '</a><span class="field-error" hidden></span></div>' +
+      '<div class="pi-hp" aria-hidden="true"><label for="pg-website">Website</label><input id="pg-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>';
+  }
+  function sentOk(m, em, receipt) {
+    m.set('<div class="pg-done"><span class="pg-done-ic">' + ic('mail-forward', 22) + '</span><h3 class="t-h3">' + T('Permintaan terkirim') + '</h3>' +
+      '<p class="sec">' + T('Tim kami membalas ke {e}.', { e: em }) + (receipt ? ' ' + T('Ringkasan permintaanmu sudah kami kirim ke alamat itu.') : '') + '</p></div>',
+      '<button type="button" class="btn btn-primary" data-close>' + T('Selesai') + '</button>');
+    var f = m.el.querySelector('.overlay-foot .btn'); if (f) f.focus();
+  }
 
   function input(name, label, val, o) {
     o = o || {};
@@ -105,22 +122,23 @@
     o = o || {};
     var feature = o.feature || 'minta-akses';
     track('access', feature, T('Minta akses untuk brand kamu'), 'open');
-    var p = me();
+    var p = me(), live = !!api();
     var m = P.modal({ title: T('Minta akses untuk brand kamu'), desc: T('Ceritakan sedikit tentang brand kamu. Tim kami membalas lewat email.'), width: 560, cls: 'pg-askm',
       body: '<form id="pgAccessForm" class="pg-form" novalidate><div class="pg-row2">' + input('name', T('Nama'), p.name, { ac: 'name', req: 1, focus: !p.name }) + input('email', T('Email'), p.email, { type: 'email', ac: 'email', req: 1 }) + '</div>' +
         input('brand', T('Nama brand'), '', { ac: 'organization', req: 1, focus: !!p.name, ph: T('Misalnya Kopi Senja') }) +
         '<fieldset class="field pg-fs" data-f="outlets"><legend class="field-label">' + T('Jumlah outlet') + '</legend><div class="pg-opts">' + OUTLETS.map(function (x, i) {
           return '<label class="pg-opt"><input type="radio" name="outlets" value="' + x + '"' + (i === 0 ? ' checked' : '') + '><span>' + T(x) + '</span></label>'; }).join('') + '</div></fieldset>' +
         input('pos', T('POS yang dipakai'), '', { opt: 1, ph: T('Nama aplikasi kasir, kalau ada') }) +
-        input('msg', T('Pesan'), '', { area: 1, rows: 3, opt: 1, ph: T('Misalnya: kami ingin mulai di satu outlet dulu.') }) + note() + '</form>',
-      foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="submit" form="pgAccessForm" class="btn btn-primary">' + ic('mail', 18) + '<span class="btn-label">' + T('Siapkan email') + '</span></button>' });
+        input('msg', T('Pesan'), '', { area: 1, rows: 3, opt: 1, ph: T('Misalnya: kami ingin mulai di satu outlet dulu.') }) + (live ? consent() : note()) + '</form>',
+      foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="submit" form="pgAccessForm" class="btn btn-primary">' + ic(live ? 'send' : 'mail', 18) + '<span class="btn-label">' + T(live ? 'Kirim permintaan' : 'Siapkan email') + '</span></button>' });
     var form = m.el.querySelector('form');
     form.addEventListener('input', function (e) { var f = e.target.closest('[data-f]'); if (f) setErr(form, f.dataset.f, ''); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var ok = checkPerson(form), b = val(form, 'brand');
+      var ok = checkPerson(form), b = val(form, 'brand'), agreed = !live || form.elements.consent.checked;
       setErr(form, 'brand', b ? '' : T('Isi nama brand kamu.'));
-      if (!ok) return; if (!b) { form.elements.brand.focus(); return; }
+      if (live) setErr(form, 'consent', agreed ? '' : T('Centang persetujuan dulu.'));
+      if (!ok) return; if (!b) { form.elements.brand.focus(); return; } if (!agreed) { form.elements.consent.focus(); return; }
       var n = val(form, 'name'), em = val(form, 'email'), out = (form.querySelector('[name=outlets]:checked') || {}).value || '1', pos = val(form, 'pos'), msg = val(form, 'msg');
       store('pl-ask-me', { name: n, email: em });
       var subject = '[Providea Loyalty] ' + T('Minta akses') + ': ' + b;
@@ -128,7 +146,19 @@
         (msg ? '\n\n' + T('Pesan') + ':\n' + msg : '') + footer(feature);
       var url = mailUrl(subject, text);
       track('access', feature, b, 'mail');
-      openMail(url); done(m, url, subject, text);
+      if (!live) { openMail(url); done(m, url, subject, text); return; }
+      var go = m.el.querySelector('[form="pgAccessForm"]');
+      if (go.disabled) return;
+      go.disabled = true; go.setAttribute('aria-busy', 'true'); go.querySelector('.btn-label').textContent = T('Mengirim…');
+      fetch(api() + '/access', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: n, email: em, brand: b, outlets: out, pos: pos, msg: msg, consent: true, consentText: T(CONSENT_A),
+          lang: P.lang() === 'id' ? 'id' : 'en', page: location.origin + location.pathname + location.hash, website: form.elements.website.value })
+      }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (d) {
+        if (!m.el.isConnected) return;
+        if (d && d.ok) sentOk(m, em, d.receipt !== false);
+        else { openMail(url); done(m, url, subject, text); } /* the post failed: fall back to the visitor's mail app */
+      });
     });
     return m;
   }

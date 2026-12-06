@@ -1,11 +1,13 @@
 /* Providea Loyalty demo · demo access by email link.
    1. window.PLInvite: the email flow shared by masuk.html and the gate (form, "check your email", resend timer,
-      preview of the email, link check, session in sessionStorage 'pl-session' {email, exp, token, via}).
+      link check, session in sessionStorage 'pl-session' {email, exp, token, via}).
    2. The soft gate on anggota.html, kasir.html and dashboard.html: without a valid session a full-page card covers the
       view (the view under it is inert) until the visitor opens a sign-in link. Landing, kisah, harga and privasi stay open.
-   Backend: the invite Worker in providea/workers/loyalty-invite, URL in js/config.js (INVITE_API).
-   With INVITE_API empty the page runs in preview mode: nothing is sent, the page shows the email it would send, and the
-   link in it carries a local token (not secret, this browser only, same layout as the Worker's token with "preview" as signature).
+   Backend: the invite Worker in providea/workers/loyalty-invite, URL in js/config.js (INVITE_API). It sends the link to the
+   visitor and the request (email, time, page) to hello@providea.com.au. No email preview on the page (6 Dec 2026, Thomas).
+   With INVITE_API empty the page runs in preview mode: nothing is sent and the form opens the demo straight away, through a
+   local token (not secret, this browser only, same layout as the Worker's token with "preview" as signature).
+   The form has a honeypot field "website" (hidden from people; the Worker ignores requests that fill it).
    Turning the gate off for automated tests: add ?nogate to the URL, or set sessionStorage 'pl-gate-off' to '1'.
    Browsers driven by automation (navigator.webdriver, e.g. Playwright) skip the gate too, like the loading screen does;
    add ?gate to the URL to see the gate there. Load order: after core.js and config.js, before the view's own script. */
@@ -95,7 +97,7 @@
     if (PREVIEW) return new Promise(function (res) { setTimeout(function () { res({ ok: true, link: linkFor(previewToken(o.email), lang, o.next) }); }, reduceMq.matches ? 150 : 650); });
     return fetch(API + '/invite', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: o.email, consent: true, lang: lang, next: o.next || '', consentText: o.consentText || '', turnstileToken: o.turnstileToken || undefined })
+      body: JSON.stringify({ email: o.email, consent: true, lang: lang, next: o.next || '', page: location.origin + location.pathname + location.hash, consentText: o.consentText || '', turnstileToken: o.turnstileToken || undefined, website: o.website || '' })
     }).then(function (r) { return r.json().catch(function () { return { ok: false, code: 'error' }; }); }, function () { return { ok: false, code: 'network' }; });
   }
   function verify(t) {
@@ -133,26 +135,11 @@
       '<span class="check-label">' + T(CONSENT) + '</span></label>' +
       '<a class="pi-privacy" href="privasi.html"' + (o.newTab ? ' target="_blank" rel="noopener"' : '') + '>' + ic('shield-check', 14) + T('Baca kebijakan privasi') + '</a>' +
       '<p class="field-error" id="' + id + '-consent-err" hidden></p></div>' +
+      '<div class="pi-hp" aria-hidden="true"><label for="' + id + '-website">Website</label><input id="' + id + '-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
       (turnstileOn() ? '<div class="pi-ts" id="' + id + '-ts"></div>' : '') +
       '<p class="pi-alert" role="alert" hidden></p>' +
       '<button type="submit" class="btn btn-primary btn-block pi-go">' + ic('mail-forward', 18) + '<span class="btn-label">' + T('Kirim link masuk') + '</span></button>' +
       '<p class="pi-note">' + ic('clock', 16) + '<span>' + T('Link berlaku 30 menit dan hanya bisa dipakai sekali.') + '</span></p></form>';
-  }
-
-  function mailPreview(email, link) {
-    var L = esc(link);
-    return '<section class="pi-preview" aria-label="' + T('Pratinjau email (mode demo: email belum benar-benar dikirim)') + '">' +
-      '<div class="pi-preview-head"><span class="pi-preview-title">' + ic('eye', 16) + T('Pratinjau email') + '</span><span class="tag tag-warning tag-sm">' + T('Mode demo') + '</span></div>' +
-      '<p class="pi-preview-note">' + ic('info-circle', 16) + '<span>' + T('Mode demo: email belum benar-benar dikirim. Tombol di bawah membuka link yang sama seperti di email, hanya di browser ini.') + '</span></p>' +
-      '<div class="pi-mail"><dl class="pi-mail-meta">' +
-      '<div><dt>' + T('Dari') + '</dt><dd>Providea &lt;hello@providea.com.au&gt;</dd></div>' +
-      '<div><dt>' + T('Kepada') + '</dt><dd class="ellip" title="' + esc(email) + '">' + esc(email) + '</dd></div>' +
-      '<div><dt>' + T('Subjek') + '</dt><dd>' + T('Link masuk demo Providea Loyalty') + '</dd></div></dl>' +
-      '<div class="pi-mail-body"><p class="pi-mail-brand">Providea Loyalty</p><p>' + T('Halo,') + '</p>' +
-      '<p>' + T('Klik tombol di bawah untuk membuka demo Providea Loyalty. Link ini berlaku 30 menit dan hanya bisa dipakai sekali.') + '</p>' +
-      '<p><a class="btn btn-primary pi-mail-btn" href="' + L + '">' + T('Masuk ke demo') + '</a></p>' +
-      '<p class="pi-mail-small">' + T('Atau salin link ini ke browser:') + '</p><p class="pi-mail-raw"><a href="' + L + '">' + L + '</a></p></div>' +
-      '<div class="pi-mail-foot"><p>' + T('Kamu menerima email ini karena alamat ini diisi di loyalty.providea.com.au. Kalau bukan kamu, abaikan saja email ini.') + '</p><p>Providea · hello@providea.com.au</p></div></div></section>';
   }
 
   function sentHtml(id, p) {
@@ -163,8 +150,7 @@
       '<p class="pi-note">' + ic('inbox', 16) + '<span>' + T('Tidak ada di kotak masuk? Cek folder Spam atau Promosi.') + '</span></p>' +
       '<p class="pi-alert" role="alert" hidden></p>' +
       '<div class="pi-actions"><button type="button" class="btn btn-secondary" data-pi="resend"' + (left ? ' disabled' : '') + '>' + ic('refresh', 16) + '<span class="btn-label num">' + resendLabel(left) + '</span></button>' +
-      '<button type="button" class="btn btn-ghost" data-pi="change">' + ic('pencil', 16) + '<span class="btn-label">' + T('Ganti email') + '</span></button></div>' +
-      (p.link ? mailPreview(p.email, p.link) : '') + '</div>';
+      '<button type="button" class="btn btn-ghost" data-pi="change">' + ic('pencil', 16) + '<span class="btn-label">' + T('Ganti email') + '</span></button></div></div>';
   }
   function resendLabel(left) { return left ? T('Kirim ulang dalam {s} detik', { s: left }) : T('Kirim ulang'); }
 
@@ -209,12 +195,13 @@
       btn.setAttribute('aria-busy', on ? 'true' : 'false'); btn.disabled = on;
       if (on) btn.innerHTML = '<span class="ms-spin" aria-hidden="true"></span><span class="btn-label">' + label + '</span>';
     }
-    function request(email, btn, isResend) {
+    function request(email, btn, isResend, website) {
       setBusy(btn, true, T('Mengirim…'));
-      return send({ email: email, next: o.next, consentText: T(CONSENT), turnstileToken: turnstileToken() }).then(function (d) {
+      return send({ email: email, next: o.next, consentText: T(CONSENT), turnstileToken: turnstileToken(), website: website }).then(function (d) {
         busy = false;
+        if (d && d.link) { location.href = d.link; return; } /* preview mode: no email, open the demo */
         if (d && d.ok) {
-          setPending({ email: email, at: Date.now(), link: d.link || null });
+          setPending({ email: email, at: Date.now() });
           render(isResend ? 'sent' : 'sent');
           if (isResend) P.toast(T('Link baru sudah dikirim.'), 'mail-forward');
           return;
@@ -245,7 +232,7 @@
       if (!ok) { (email ? form.elements.consent : form.elements.email).focus(); return; }
       if (turnstileOn() && !turnstileToken()) { alertMsg(T('Tunggu verifikasi keamanan selesai, lalu kirim lagi.')); return; }
       draft.email = email;
-      request(email, form.querySelector('.pi-go'), false);
+      request(email, form.querySelector('.pi-go'), false, form.elements.website.value);
     });
     host.addEventListener('click', function (e) {
       var b = e.target.closest('[data-pi]'); if (!b || busy) return;
@@ -258,7 +245,7 @@
 
   window.PLInvite = {
     preview: PREVIEW, api: API, session: session, setSession: setSession, signOut: signOut, pending: pending, setPending: setPending,
-    normEmail: normEmail, readToken: readToken, verify: verify, send: send, flow: flow, mailPreview: mailPreview, draft: draft, NEXT_OK: NEXT_OK
+    normEmail: normEmail, readToken: readToken, verify: verify, send: send, flow: flow, draft: draft, NEXT_OK: NEXT_OK
   };
 
   /* ════════════════ the gate (demo views only) ════════════════ */
