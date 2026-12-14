@@ -272,7 +272,13 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function initials(n) { return n.split(' ').slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
   function uid(p) { return p + Math.random().toString(36).slice(2, 8); }
-  function code(prefix) { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return 'KMT-' + prefix + '-' + s.slice(0, 3) + s.slice(3); }  /* stored codes keep KMT-; vcode() shows the brand prefix */
+  /* 10 random characters without look-alikes (0 O 1 I L), PRD FR-M7-06. rng: only for repeatable sample data */
+  function rand10(rng) {
+    var c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 10; i++) s += c[Math.floor((rng ? rng() : crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * c.length)];
+    return s.slice(0, 5) + '-' + s.slice(5);
+  }
+  function code(prefix) { return 'KMT-' + prefix + '-' + rand10(); }  /* stored codes keep KMT-; vcode() shows the brand prefix */
 
   /* ── rules + seed ── */
   /* rules per brand (stamp goal and tiers differ). S.R holds them; S.rules is the active brand's set. */
@@ -343,19 +349,19 @@
     byId['m-teguh'].promoWa = false; byId['m-teguh'].clog.push({ ch: 'wa', on: false, at: now - 10 * DAY - 2 * HOUR, how: 'staff', by: 'Fajar Nugroho' });
 
     var vouchers = [
-      { id: 'v-r1', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah naik Gold', code: 'KMT-GT7-Q4M', at: day(22, 15, 20), exp: now + 42 * DAY, kind: 'free', value: 8000 },
-      { id: 'v-r2', memberId: 'm-rina', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG2-K8P', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
-      { id: 'v-r0', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL8-H2D', at: now - 138 * DAY, exp: now - 40 * DAY, kind: 'free', value: 8000, used: { at: now - 136 * DAY, by: 'Ayu', outlet: 'Cempaka', ref: 'C-000873' } },
-      { id: 'v-r3', memberId: 'm-rina', title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: 'KMT-ST4-R7K', exp: now + 41 * DAY, kind: 'free', value: 32000 },
-      { id: 'v-r4', memberId: 'm-rina', title: 'Potongan Rp20.000', src: 'Tukar poin', code: 'KMT-TP0-M3D', at: day(11, 20, 5), exp: now + 19 * DAY, kind: 'rp', value: 20000 },
-      { id: 'v-b0', memberId: 'm-bagus', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG7-B3N', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
-      { id: 'v-b2', memberId: 'm-bagus', title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: 'KMT-ST2-B8W', exp: now + 49 * DAY, kind: 'free', value: 32000 },
-      { id: 'v-b1', memberId: 'm-bagus', title: 'Beli 1 gratis 1', src: 'Platinum bulanan', code: 'KMT-PB1-7RX', at: now - 19 * DAY, exp: now + 11 * DAY, tier: 'platinum', kind: 'free', value: 42000 },
-      { id: 'v-a1', memberId: 'm-anisa', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG4-A9F', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
-      { id: 'v-p1', memberId: 'm-putri', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL3-N6T', at: now - 5 * DAY, exp: now + 25 * DAY, kind: 'free', value: 8000 },
-      { id: 'v-k1', memberId: 'm-kevin', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG5-W2C', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
-      { id: 'v-g1', memberId: 'm-gilang', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL6-G2H', at: now - 18 * DAY, exp: now + 12 * DAY, kind: 'free', value: 8000 },
-      { id: 'v-y1', memberId: 'm-yosef', title: 'Gratis topping', src: 'Kangen Kamtono', camp: 'k4', code: 'KMT-KK2-Y5T', at: now - 16 * DAY, exp: now - 2 * DAY, kind: 'free', value: 8000 }
+      { id: 'v-r1', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah naik Gold', code: 'KMT-GT7-Q4MM9-EPXBC', at: day(22, 15, 20), exp: now + 42 * DAY, kind: 'free', value: 8000 },
+      { id: 'v-r2', memberId: 'm-rina', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG2-K8PHC-UQB5V', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-r0', memberId: 'm-rina', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL8-H2DFZ-3HCVK', at: now - 138 * DAY, exp: now - 40 * DAY, kind: 'free', value: 8000, used: { at: now - 136 * DAY, by: 'Ayu', outlet: 'Cempaka', ref: 'C-000873' } },
+      { id: 'v-r3', memberId: 'm-rina', title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: 'KMT-ST4-R7KDV-VXGND', exp: now + 41 * DAY, kind: 'free', value: 32000 },
+      { id: 'v-r4', memberId: 'm-rina', title: 'Potongan Rp20.000', src: 'Tukar poin', code: 'KMT-TP0-M3DUZ-CVBWG', at: day(11, 20, 5), exp: now + 19 * DAY, kind: 'rp', value: 20000 },
+      { id: 'v-b0', memberId: 'm-bagus', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG7-B3NU6-EKQEU', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-b2', memberId: 'm-bagus', title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: 'KMT-ST2-B8WDV-KU5YF', exp: now + 49 * DAY, kind: 'free', value: 32000 },
+      { id: 'v-b1', memberId: 'm-bagus', title: 'Beli 1 gratis 1', src: 'Platinum bulanan', code: 'KMT-PB1-7RXTG-BCQQC', at: now - 19 * DAY, exp: now + 11 * DAY, tier: 'platinum', kind: 'free', value: 42000 },
+      { id: 'v-a1', memberId: 'm-anisa', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG4-A9FD9-HXXV9', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-p1', memberId: 'm-putri', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL3-N6TSY-UQ3MR', at: now - 5 * DAY, exp: now + 25 * DAY, kind: 'free', value: 8000 },
+      { id: 'v-k1', memberId: 'm-kevin', title: 'Diskon 20% cup besar', src: 'Selasa Gold', camp: 'k2', code: 'KMT-SG5-W2CBV-VPBHB', at: now - 8 * DAY, exp: now + 12 * DAY, tier: 'gold', kind: 'pct', value: 20 },
+      { id: 'v-g1', memberId: 'm-gilang', title: 'Gratis topping', src: 'Hadiah sambutan', code: 'KMT-WL6-G2HV8-RNKH4', at: now - 18 * DAY, exp: now + 12 * DAY, kind: 'free', value: 8000 },
+      { id: 'v-y1', memberId: 'm-yosef', title: 'Gratis topping', src: 'Kangen Kamtono', camp: 'k4', code: 'KMT-KK2-Y5T5U-DNVB8', at: now - 16 * DAY, exp: now - 2 * DAY, kind: 'free', value: 8000 }
     ];
     var vById = {}; vouchers.forEach(function (v) { vById[v.id] = v; });
 
@@ -407,9 +413,9 @@
     ];
     var campaigns = [
       { id: 'k1', name: 'Poin hampir cukup', seg: 'active', ch: ['email'], at: now - 5 * DAY, sent: 512, read: 196, used: 58, cost: 0, status: 'sent' },
-      { id: 'k2', name: 'Selasa Gold', seg: 'gold', ch: ['wa'], at: now - 8 * DAY, sent: 231, read: 201, used: 64, cost: 135442, status: 'sent' },
+      { id: 'k2', name: 'Selasa Gold', seg: 'gold', ch: ['wa'], at: now - 8 * DAY, sent: 231, read: 201, used: 64, cost: waBill(231).total, status: 'sent' },
       { id: 'k3', name: 'Menu baru Mangga Ketan', seg: 'all', ch: ['wallet'], at: now - 9 * DAY, sent: 1310, read: 0, used: 188, cost: 0, status: 'sent' },
-      { id: 'k4', name: 'Kangen Kamtono', seg: 'risk', ch: ['wa'], at: now - 16 * DAY, sent: 286, read: 233, used: 41, cost: 167690, status: 'sent' }
+      { id: 'k4', name: 'Kangen Kamtono', seg: 'risk', ch: ['wa'], at: now - 16 * DAY, sent: 286, read: 233, used: 41, cost: waBill(286).total, status: 'sent' }
     ];
     var vtpl = [
       { id: 'vt1', name: 'Hadiah sambutan · gratis topping', trigger: 'Saat daftar', tier: 'all', issued: 2140, used: 1426, on: true },
@@ -505,6 +511,16 @@
   function tierTarget(t) { return t.pts != null ? +t.pts : Math.round((t.min || 0) / (S.rules.earnPer || 10000)); }
   function nextTier(m) { var t = tierOf(m), i = S.rules.tiers.indexOf(t); return S.rules.tiers[i + 1] || null; }
   function earnFor(amount, m) { return Math.min(S.rules.capSale, Math.floor(Math.floor(amount / S.rules.earnPer) * tierOf(m).mult)); }
+  /* what n WhatsApp promo messages cost the brand: Meta's rate, our 10% service fee, then VAT on both (PRD FR-M11b-08) */
+  function waBill(n) {
+    var msg = n * 586.33, fee = msg * 0.1, ppn = (msg + fee) * 0.11;
+    return { msg: msg, fee: fee, ppn: ppn, total: Math.round(msg + fee + ppn) }; /* only the total is rounded (BR-M11b-05) */
+  }
+  /* pay with points on a bill: at most payCap % of it, at least payMin points (PRD FR-M4-16). max 0 = not available */
+  function payLimit(m, bill) {
+    var R = S.rules, cap = R.payCap == null ? 50 : R.payCap, min = Math.max(1, R.payMin == null ? 10 : R.payMin), max = Math.min(m.points, Math.floor(bill * cap / 100 / R.pointValue));
+    return { cap: cap, min: min, max: max >= min ? max : 0 };
+  }
   function earnedToday(m) { var d = new Date(); d.setHours(0, 0, 0, 0); return S.log.filter(function (l) { return l.memberId === m.id && l.kind === 'sale' && !l.void && l.at >= d.getTime(); }).reduce(function (a, l) { return a + l.points; }, 0); }
   function segOf(m) {
     var last = daysSince(m.last);
@@ -540,7 +556,7 @@
         S.vouchers.unshift(v); ms.push(v);
       }
     });
-    if (m.stamps >= S.rules.stampGoal) {
+    while (m.stamps >= S.rules.stampGoal) {
       m.stamps -= S.rules.stampGoal;
       reward = { id: uid('v-'), memberId: m.id, title: 'Cup kecil gratis', src: 'Kartu stempel penuh', code: code('ST' + Math.floor(Math.random() * 9)), at: Date.now() + 1, fromRef: rec, exp: Date.now() + 60 * DAY, kind: 'free', value: B().rewardValue };
       S.vouchers.unshift(reward);
@@ -776,7 +792,7 @@
   var VIEW = '';
   /* site pages (landing, case pages, demo sign-in): a product-site menu instead of the view switcher */
   var NAV = [
-    { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'cash-register', 'Integrasi POS', 'POS yang sudah dipakai, terhubung ke kartu member'], ['dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
+    { t: 'Produk', items: [['anggota.html#/home', 'device-mobile', 'Kartu member di HP', 'Daftar dan pakai tanpa unduh aplikasi'], ['kasir.html', 'cash-register', 'Integrasi POS', 'POS yang sudah dipakai, terhubung ke kartu member'], ['demo/dashboard.html', 'layout-dashboard', 'Dashboard pemilik', 'Laporan, member, dan program'], ['demo/dashboard.html#/kampanye/baru', 'speakerphone', 'Promo WhatsApp', 'Pesan ke segmen, biaya terlihat dulu']] },
     { t: 'Cara kerja', href: 'index.html#cara-kerja' },
     { t: 'Manfaat', href: 'index.html#manfaat' },
     { t: 'Kisah pelanggan', items: [['kisah.html?k=kamtono', 'ice-cream-2', 'Kamtono', 'Froyo · outlet pertama'], ['kisah.html?k=mendaya', 'bowl-chopsticks', 'Mendaya Corp', 'FMCG dan ritel · 6 outlet'], ['kisah.html?k=bobs', 'cup', 'Bobs', 'Boba milk tea · 18 outlet']] },
@@ -793,11 +809,11 @@
       }).join('') + '</nav>' +
       '<div class="demobar-actions">' + langSeg('lang-site') +
       '<button type="button" class="icon-btn" data-act="theme" aria-label="' + T('Ganti tema') + '" title="' + T('Ganti tema') + '">' + ic(theme() === 'dark' ? 'sun' : 'moon', 18) + '</button>' +
-      '<a class="btn btn-secondary btn-sm snav-login" href="masuk.html">' + T('Masuk') + '</a><a class="btn btn-primary btn-sm" href="masuk.html#demo">' + T('Coba demo') + '</a>' +
+      '<a class="btn btn-secondary btn-sm snav-login" href="masuk.html">' + T('Masuk') + '</a><a class="btn btn-primary btn-sm" href="demo/masuk.html">' + T('Coba demo') + '</a>' +
       '<button type="button" class="icon-btn snav-burger" aria-label="' + T('Buka menu') + '" aria-expanded="false" data-burger>' + ic('menu-2', 20) + '</button></div>' +
       '<div class="snav-sheet" hidden>' + NAV.map(function (n) {
         return n.items ? '<p class="snav-sh">' + T(n.t) + '</p>' + n.items.map(function (x) { return '<a href="' + x[0] + '">' + ic(x[1], 18) + T(x[2]) + '</a>'; }).join('') : '<a href="' + n.href + '">' + T(n.t) + '</a>';
-      }).join('') + '<div class="snav-lang"><span>' + T('Bahasa') + '</span>' + langSeg() + '</div><a class="btn btn-primary" href="masuk.html#demo">' + T('Coba demo') + '</a></div>';
+      }).join('') + '<div class="snav-lang"><span>' + T('Bahasa') + '</span>' + langSeg() + '</div><a class="btn btn-primary" href="demo/masuk.html">' + T('Coba demo') + '</a></div>';
     if (!el.dataset.wired) {
       el.dataset.wired = '1';
       el.addEventListener('click', function (e) {
@@ -815,16 +831,16 @@
     var col = function (h, links) { return '<div class="sfoot-col"><h3>' + T(h) + '</h3>' + links.map(function (l) { return '<a href="' + l[1] + '"' + (l[2] ? ' target="_blank" rel="noopener"' : '') + '>' + (l[3] ? ic(l[3], 16) : '') + T(l[0]) + '</a>'; }).join('') + '</div>'; };
     return '<footer class="sfoot"><div class="sfoot-grid"><div class="sfoot-brand"><a class="logo" href="index.html"><span class="logo-mark">' + mark(22) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
       '<p>' + T('Kartu member, poin, dan voucher tanpa aplikasi untuk brand dengan 1 sampai 20 outlet.') + '</p></div>' +
-      col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Integrasi POS', 'kasir.html'], ['Dashboard pemilik', 'dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
+      col('Produk', [['Kartu member di HP', 'anggota.html#/home'], ['Integrasi POS', 'kasir.html'], ['Dashboard pemilik', 'demo/dashboard.html'], ['Cara kerja', 'index.html#cara-kerja'], ['Harga', 'harga.html']]) +
       col('Kisah pelanggan', [['Kamtono', 'kisah.html?k=kamtono'], ['Mendaya Corp', 'kisah.html?k=mendaya'], ['Bobs', 'kisah.html?k=bobs']]) +
-      col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com.au', false, 'mail'], ['Coba demo', 'masuk.html#demo']]) +
+      col('Providea', [['Tentang Providea', 'https://providea.com.au/'], ['Providea Influence', 'https://influence.providea.com.au/'], ['Hubungi kami', 'mailto:hello@providea.com.au', false, 'mail'], ['Coba demo', 'demo/masuk.html']]) +
       '</div><div class="sfoot-bottom"><span>© 2026 Providea</span><span>' + T('Providea Loyalty · demo produk. Brand, orang, dan angka di demo ini fiktif. Gambar kafe adalah ilustrasi.') + '</span></div></footer>';
   }
   function renderBar() {
     var el = document.getElementById('demobar'); if (!el) return;
     if (VIEW === 'hub' || VIEW === 'site') { siteBar(el); return; }
     el.classList.remove('is-site');
-    var tabs = [['anggota.html', 'device-mobile', 'HP member', 'member'], ['kasir.html', 'device-tablet', 'Kasir POS', 'kasir'], ['dashboard.html', 'layout-dashboard', 'Dashboard', 'dash']];
+    var tabs = [['anggota.html', 'device-mobile', 'HP member', 'member'], ['kasir.html', 'device-tablet', 'Kasir POS', 'kasir'], ['demo/dashboard.html', 'layout-dashboard', 'Dashboard', 'dash']];
     el.innerHTML = '<a class="logo" href="./" aria-label="Providea Loyalty">' + '<span class="logo-mark">' + mark(24) + '</span><span class="logo-word">Providea Loyalty</span></a>' +
       '<nav class="tabs-segmented tabs-sm demo-switch" aria-label="' + T('Pilih tampilan') + '">' + tabs.map(function (t) {
         return '<a class="tab' + (VIEW === t[3] ? ' is-active' : '') + '" href="' + t[0] + '"' + (VIEW === t[3] ? ' aria-current="page"' : '') + ' title="' + T(t[2]) + '">' + ic(t[1], 16) + '<span>' + T(t[2]) + '</span></a>';
@@ -920,7 +936,7 @@
   window.PL = {
     get S() { return S; }, set S(v) { S = v; },
     T: T, raw: raw, safe: safeVal, num: num, rp: rp, rpFmt: rpFmt, rpParse: rpParse, dec: dec, fdate: fdate, fmonth: fmonth, ftime: ftime, ago: ago, daysSince: daysSince, maskPhone: maskPhone, fmtPhone: fmtPhone,
-    esc: esc, initials: initials, uid: uid, code: code, DAY: DAY, HOUR: HOUR, MIN: MIN,
+    esc: esc, initials: initials, uid: uid, code: code, rand10: rand10, payLimit: payLimit, waBill: waBill, DAY: DAY, HOUR: HOUR, MIN: MIN,
     get BRAND() { return B(); }, get CATALOG() { return catalog(); }, get MENU() { return B().menu; }, rules0: rules0,
     brand: function () { return BRAND_K; }, setBrand: setBrand, brandInfo: function (k) { return BR[k || db()]; }, BRANDS: BRAND_IDS,
     tierLook: tierLook, tierMean: tierMean, tn: tn, benefits: benefits, ol: ol, vcode: vcode, vcodeIn: vcodeIn, prodThumb: prodThumb,

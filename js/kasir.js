@@ -81,7 +81,7 @@
       var b = e.target.closest('[data-w]'); if (!b || b.tagName === 'INPUT') return;
       var k = b.getAttribute('data-w');
       if (k === 'sim') { W.joinViaWa({ name: 'Nadia Putri', phone: '081312345678' }); draw(); renderTablet(); }
-      else if (k === 'send') { if (!valid()) { st.touched = true; draw(); return; } var m = W.invite({ phone: st.phone, name: st.name }); st.sent = { id: m.id, name: m.name, phone: m.phone }; draw(); renderTablet(); P.toast(T('Undangan WhatsApp terkirim ke {p}', { p: P.fmtPhone(m.phone) }), 'brand-whatsapp'); }
+      else if (k === 'send') { if (!valid()) { st.touched = true; draw(); return; } var old = W.byContact(st.phone); if (old && !old.pending) { useMember(md, old); return; } var m = W.invite({ phone: st.phone, name: st.name }); st.sent = { id: m.id, name: m.name, phone: m.phone }; draw(); renderTablet(); P.toast(T('Undangan WhatsApp terkirim ke {p}', { p: P.fmtPhone(m.phone) }), 'brand-whatsapp'); }
       else if (k === 'again') { st = { phone: '', name: '', ok: false, touched: false, sent: null }; draw(); var i = md.el.querySelector('[data-w="phone"]'); if (i) i.focus(); }
       else if (k === 'open') { var id = b.getAttribute('data-id'); md.close(); posMember = id; posVoucher = null; posPoints = 0; renderTablet(); }
       else if (k === 'otp') { md.close(); ACT.joinOtp(); }
@@ -89,6 +89,9 @@
     joinMd = { refresh: draw };
     draw();
   };
+
+  /* the number or email already belongs to a member: open that member instead of creating a second one */
+  function useMember(md, m) { md.close(); posMember = m.id; posVoucher = null; posPoints = 0; renderTablet(); P.toast(T(m.phone ? 'Nomor ini sudah terdaftar atas nama {n}.' : 'Email ini sudah terdaftar atas nama {n}.', { n: m.name }), 'user-check'); }
 
   /* ── Second option: join at the till with a code (phone or email) ── */
   ACT.joinOtp = function () {
@@ -106,7 +109,7 @@
               : '<label class="check" style="align-items:flex-start"><input type="checkbox" data-j="pEm"' + (st.pEm ? ' checked' : '') + '><span class="check-box" style="margin-top:1px">' + ic('check', 14) + '</span><span class="check-label t-small">' + T('Kirim promo ke email saya') + '</span></label>') +
             '<span class="t-small muted">' + T('Terpisah dari persetujuan syarat. Boleh tidak dicentang.') + '</span></fieldset></div>',
           '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="jgo"' + (ok ? '' : ' disabled') + '>' + ic(st.tab === 'phone' ? 'brand-whatsapp' : 'mail', 18) + '<span class="btn-label">' + (st.tab === 'phone' ? T('Kirim kode ke WhatsApp member') : T('Kirim kode ke email member')) + '</span></button>');
-        md.el.querySelector('#jgo').onclick = function () { st.step = 2; draw(); };
+        md.el.querySelector('#jgo').onclick = function () { var old = W.byContact(st.tab === 'phone' ? st.phone : st.email); if (old) { useMember(md, old); return; } st.step = 2; draw(); };
       } else {
         md.set('<p class="sec">' + (st.tab === 'phone' ? T('Kode 6 angka terkirim ke WhatsApp {to}. Minta member membacakan kodenya.', { to: P.fmtPhone(st.phone) }) : T('Kode 6 angka terkirim ke {to}. Minta member membacakan kodenya.', { to: esc(st.email) })) + '</p>' +
           '<label class="field mt-12"><span class="field-label">' + T('Kode dari member') + '</span><span class="input input-lg"><input data-j="code" inputmode="numeric" maxlength="6" value="' + esc(st.code) + '" placeholder="······" style="font-size:20px;letter-spacing:.2em"></span><span class="field-hint">' + T('Demo: kodenya 482913.') + '</span></label>',
@@ -172,7 +175,9 @@
     var sub = 0, cups = 0, maxFroyo = 0;
     cart.forEach(function (c) { var it = P.MENU.filter(function (x) { return x.id === c.id; })[0]; sub += it.price * c.qty; if (it.cup) { cups += c.qty; maxFroyo = Math.max(maxFroyo, it.price); } });
     var vcut = 0; if (posVoucher) { var v = P.S.vouchers.filter(function (x) { return x.id === posVoucher; })[0]; if (v) vcut = v.kind === 'pct' ? Math.round(maxFroyo * v.value / 100) : Math.min(v.value, sub); }
-    var after = Math.max(0, sub - vcut), pcut = Math.min(after, posPoints * P.S.rules.pointValue);
+    var after = Math.max(0, sub - vcut);
+    if (posPoints) posPoints = Math.min(posPoints, P.payLimit(P.member(posMember), after).max); /* the order can shrink after points were added */
+    var pcut = posPoints * P.S.rules.pointValue;
     return { sub: sub, cups: cups, vcut: vcut, pcut: pcut, total: Math.max(0, after - pcut) };
   }
   ACT.posCat = function (el) { posCat = el.dataset.v; renderTablet(); };
@@ -180,27 +185,23 @@
   ACT.posQty = function (el) { var c = cart.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!c) return; c.qty += +el.dataset.d; if (c.qty <= 0) cart = cart.filter(function (x) { return x !== c; }); renderTablet(); };
   ACT.posUnset = function () { posMember = null; posVoucher = null; posPoints = 0; renderTablet(); };
   ACT.posFind = function () {
-    var md = P.modal({ host: ts(), title: T('Tambah member ke pesanan'), desc: T('Cari pelanggan dengan nomor HP atau email. Belum terdaftar? Tambahkan di sini, datanya masuk ke Providea Loyalty lewat koneksi POS.'), width: 520 }), lastQ = '';
+    var md = P.modal({ host: ts(), title: T('Tambah member ke pesanan'), desc: T('Cari pelanggan dengan nomor HP atau email. Belum terdaftar? Tambahkan di sini, datanya masuk ke Providea Loyalty lewat koneksi POS.'), width: 520 }), lastQ = '', agree = false;
     function draw(qs) {
-      lastQ = (qs || '').trim(); var qq = lastQ.toLowerCase().replace(/[\s-]/g, '');
-      var list = qq ? P.S.members.filter(function (m) { return (m.phone || '').indexOf(qq) >= 0 || m.name.toLowerCase().replace(/\s/g, '').indexOf(qq) >= 0 || (m.email || '').indexOf(qq) >= 0; }) : P.S.checkins.slice(0, 4).map(function (c) { return P.member(c.memberId); }).filter(Boolean);
+      lastQ = (qs || '').trim(); var qq = lastQ.toLowerCase().replace(/[\s-]/g, ''), qn = /^\+?62\d/.test(qq) ? W.digits(qq) : qq;
+      var list = qq ? P.S.members.filter(function (m) { return (m.phone || '').indexOf(qn) >= 0 || m.name.toLowerCase().replace(/\s/g, '').indexOf(qq) >= 0 || (m.email || '').indexOf(qq) >= 0; }) : P.S.checkins.slice(0, 4).map(function (c) { return P.member(c.memberId); }).filter(Boolean);
       md.body.querySelector('#plist').innerHTML = '<div class="steps-group" style="padding-left:0">' + (qq ? T('Hasil cari') : T('Check-in terbaru')) + '</div>' + (list.length ? list.map(function (m) { return '<button type="button" class="k-row" data-mid="' + m.id + '">' + P.avatar(m, 32) + '<span class="k-row-main"><span class="row" style="--gap:6px"><span class="t-strong ellip">' + esc(m.name) + '</span>' + P.tierTag(P.tierOf(m), true) + '</span><span class="t-small sec num">' + (P.maskPhone(m.phone) || esc(m.email)) + '</span></span></button>'; }).join('') : '<p class="t-small sec">' + T('Tidak ada hasil.') + '</p>') +
-        (qq && !list.length ? (W.phoneOk(lastQ) || P.emailOk(lastQ) ? '<button type="button" class="btn btn-secondary btn-sm mt-8" data-padd>' + ic('user-plus', 16) + '<span class="btn-label">' + T('Tambah pelanggan baru: {q}', { q: esc(lastQ) }) + '</span></button><p class="t-small muted mt-8">' + T('Pelanggan melengkapi nama dan izin promo dari pesan yang dikirim.') + '</p>' : '<p class="t-small muted">' + T('Ketik nomor HP atau email lengkap untuk menambah pelanggan baru.') + '</p>') : '');
+        (qq && !list.length ? (W.phoneOk(lastQ) || P.emailOk(lastQ) ? '<label class="check mt-8" style="align-items:flex-start"><input type="checkbox" data-pok' + (agree ? ' checked' : '') + '><span class="check-box" style="margin-top:1px">' + ic('check', 14) + '</span><span class="check-label t-small">' + T(W.phoneOk(lastQ) ? 'Pelanggan setuju dihubungi lewat WhatsApp' : 'Pelanggan setuju dihubungi lewat email') + '</span></label><button type="button" class="btn btn-secondary btn-sm mt-8" data-padd>' + ic('user-plus', 16) + '<span class="btn-label">' + T('Tambah pelanggan baru: {q}', { q: esc(lastQ) }) + '</span></button><p class="t-small muted mt-8">' + T('Kalau setuju, undangan terkirim untuk melengkapi nama dan izin promo. Kalau tidak, pelanggan tetap tersimpan dan tidak dikirimi pesan.') + '</p>' : '<p class="t-small muted">' + T('Ketik nomor HP atau email lengkap untuk menambah pelanggan baru.') + '</p>') : '');
     }
     md.set('<div class="row"><span class="input grow"><span class="input-icon">' + ic('search', 18) + '</span><input id="pq" placeholder="' + T('Nomor HP, email, atau nama') + '" autofocus></span><button type="button" class="btn btn-secondary" id="pscan">' + ic('scan', 18) + '<span class="btn-label">' + T('Pindai') + '</span></button></div><div id="plist" class="mt-12 stack" style="--gap:2px"></div>');
     draw('');
     md.el.querySelector('#pq').oninput = function (e) { draw(e.target.value); };
+    md.el.addEventListener('change', function (e) { if (e.target.matches('[data-pok]')) agree = e.target.checked; });
     md.el.querySelector('#pscan').onclick = function () { md.close(); ACT.scan(null, null, true); };
     md.el.addEventListener('click', function (e) {
       var r = e.target.closest('[data-mid]'); if (r) { posMember = r.dataset.mid; posVoucher = null; posPoints = 0; md.close(); renderTablet(); return; }
       if (!e.target.closest('[data-padd]')) return;
-      var m, now = Date.now();
-      if (W.phoneOk(lastQ)) m = W.invite({ phone: lastQ, by: 'Ayu Kartika' });
-      else {
-        m = W.v7({ id: 'm-k-' + now.toString(36), name: lastQ.split('@')[0], phone: '', email: lastQ, spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now, promoWa: false, promoEmail: false, bday: '', no: '2611-' + String(3000 + Math.floor(Math.random() * 6000)), wallet: '', pending: true, via: 'pos' }, { k: 'invite', at: now, oi: 0, by: 'Ayu Kartika' });
-        P.S.members.unshift(m); P.S.vouchers.unshift(W.welcomeVoucher(m.id, now)); P.S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: m.id, at: now, by: 'Kasir: Ayu', outlet: 'Cempaka' }); P.save();
-      }
-      posMember = m.id; posVoucher = null; posPoints = 0; md.close(); renderTablet(); P.toast(T.text('{n} ditambahkan dari POS', { n: m.phone ? P.fmtPhone(m.phone) : m.email }), 'user-plus');
+      var m = W.invite(W.phoneOk(lastQ) ? { phone: lastQ, ok: agree } : { email: lastQ, name: lastQ.split('@')[0], ok: agree });
+      posMember = m.id; posVoucher = null; posPoints = 0; md.close(); renderTablet(); P.toast(T.text(agree ? '{n} ditambahkan, undangan terkirim' : '{n} ditambahkan dari POS', { n: m.phone ? P.fmtPhone(m.phone) : m.email }), 'user-plus');
     });
   };
   ACT.posVoucher = function () {
@@ -211,13 +212,15 @@
     md.el.addEventListener('click', function (e) { var r = e.target.closest('[data-vid]'); if (r) { posVoucher = r.dataset.vid; md.close(); renderTablet(); } if (e.target.closest('#vrm')) { posVoucher = null; md.close(); renderTablet(); } });
   };
   ACT.posPts = function () {
-    var m = P.member(posMember), R = P.S.rules, t0 = posTotals(), maxP = Math.min(m.points, Math.floor((t0.sub - t0.vcut) * (R.payCap == null ? 100 : R.payCap) / 100 / R.pointValue)) /* 2 Dec 2026: pay-with-points cap from Tier dan poin */, use = posPoints || Math.min(maxP, 40);
+    var m = P.member(posMember), R = P.S.rules, t0 = posTotals(), L = P.payLimit(m, t0.sub - t0.vcut), use = posPoints || Math.max(L.min, Math.min(L.max, 40));
     var md = P.modal({ host: ts(), title: T('Bayar pakai poin'), desc: esc(m.name) + ' · ' + T('{n} poin', { n: P.num(m.points) }), width: 460 });
     function draw() {
-      md.set('<input type="range" id="pp" min="0" max="' + maxP + '" value="' + use + '" style="width:100%" aria-label="' + T('Poin yang dipakai') + '"><div class="row between mt-8"><span class="t-h3 num">' + T('{n} poin', { n: use }) + '</span><span class="num c-success">' + P.rp(-use * R.pointValue) + '</span></div><p class="field-hint mt-8">' + T('1 poin = {rp}. Maksimal {n} poin untuk pesanan ini.', { rp: P.rp(R.pointValue), n: maxP }) + '</p>',
-        '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="ppgo">' + T('Pakai') + '</button>');
+      if (!L.max) { md.set('<p class="sec">' + T('Minimal {n} poin untuk bayar, dan paling banyak {p}% dari belanja. Saldo atau pesanan ini belum cukup.', { n: L.min, p: L.cap }) + '</p>', '<button type="button" class="btn btn-secondary" data-close>' + T('Tutup') + '</button>'); return; }
+      md.set('<input type="range" id="pp" min="' + L.min + '" max="' + L.max + '" value="' + use + '" style="width:100%" aria-label="' + T('Poin yang dipakai') + '"><div class="row between mt-8"><span class="t-h3 num">' + T('{n} poin', { n: use }) + '</span><span class="num c-success">' + P.rp(-use * R.pointValue) + '</span></div><p class="field-hint mt-8">' + T('1 poin = {rp}. Maksimal {n} poin untuk pesanan ini.', { rp: P.rp(R.pointValue), n: L.max }) + '</p>',
+        (posPoints ? '<button type="button" class="btn btn-ghost" id="pprm">' + T('Lepas poin') + '</button>' : '') + '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="ppgo">' + T('Pakai') + '</button>');
       md.el.querySelector('#pp').oninput = function (e) { use = +e.target.value; draw(); md.el.querySelector('#pp').focus(); };
       md.el.querySelector('#ppgo').onclick = function () { posPoints = use; md.close(); renderTablet(); };
+      if (posPoints) md.el.querySelector('#pprm').onclick = function () { posPoints = 0; md.close(); renderTablet(); };
     }
     draw();
   };

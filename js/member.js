@@ -6,7 +6,7 @@
   var app = document.getElementById('app');
 
   var route = (location.hash.replace(/^#\/?/, '') || 'home');
-  var draft = { name: 'Nadia Putri', phone: '081312345678', email: 'nadia.putri@example.com', bday: '', consent: true, age: true, pWa: false, pEm: false, oemail: '', ophone: '' };
+  var draft = { name: 'Nadia Putri', phone: '081312345678', email: 'nadia.putri@example.com', bday: '', consent: false, age: false, pWa: false, pEm: false, oemail: '', ophone: '' };
   try { var jp = sessionStorage.getItem('pl-join-phone'); if (jp) { draft.phone = jp[0] === '0' ? jp : '0' + jp.replace(/^62/, ''); sessionStorage.removeItem('pl-join-phone'); } } catch (e) {}
   var joinTab = 'phone', otp = '', vTab = 'mine', walletTab = 'apple', checkDone = false, qrTimer = null, notifTimer = null;
   /* WhatsApp scheme (js/wa.js): the member sends from their own WhatsApp to the Providea Loyalty number (Cloud API) */
@@ -69,10 +69,10 @@
   function renderNotes() {
     var k = activeStep(), n = NOTES[k] || NOTES.home;
     var links = '';
-    if (k === 'checkin' || k === 'voucher' || k === 'wa' || k === 'undangan') links = '<a class="btn btn-secondary btn-sm" href="kasir.html">' + ic('device-tablet', 16) + '<span class="btn-label">' + T('Lihat di layar kasir') + '</span></a>' + (k === 'wa' || k === 'undangan' ? '<a class="btn btn-secondary btn-sm" href="dashboard.html#/whatsapp">' + ic('brand-whatsapp', 16) + '<span class="btn-label">' + T('Pengaturan WhatsApp') + '</span></a>' : '');
-    else if (k === 'masuk') links = '<a class="btn btn-secondary btn-sm" href="dashboard.html#/whatsapp">' + ic('brand-whatsapp', 16) + '<span class="btn-label">' + T('Pengaturan WhatsApp') + '</span></a>';
-    else if (k === 'welcome' || k === 'home' || k === 'riwayat' || k === 'akun') links = '<a class="btn btn-secondary btn-sm" href="dashboard.html#/member/' + me().id + '">' + ic('layout-dashboard', 16) + '<span class="btn-label">' + T('Lihat di dashboard') + '</span></a>';
-    else if (k === 'promo') links = '<a class="btn btn-secondary btn-sm" href="dashboard.html#/kampanye">' + ic('speakerphone', 16) + '<span class="btn-label">' + T('Kirim promo dari dashboard') + '</span></a>';
+    if (k === 'checkin' || k === 'voucher' || k === 'wa' || k === 'undangan') links = '<a class="btn btn-secondary btn-sm" href="kasir.html">' + ic('device-tablet', 16) + '<span class="btn-label">' + T('Lihat di layar kasir') + '</span></a>' + (k === 'wa' || k === 'undangan' ? '<a class="btn btn-secondary btn-sm" href="demo/dashboard.html#/whatsapp">' + ic('brand-whatsapp', 16) + '<span class="btn-label">' + T('Pengaturan WhatsApp') + '</span></a>' : '');
+    else if (k === 'masuk') links = '<a class="btn btn-secondary btn-sm" href="demo/dashboard.html#/whatsapp">' + ic('brand-whatsapp', 16) + '<span class="btn-label">' + T('Pengaturan WhatsApp') + '</span></a>';
+    else if (k === 'welcome' || k === 'home' || k === 'riwayat' || k === 'akun') links = '<a class="btn btn-secondary btn-sm" href="demo/dashboard.html#/member/' + me().id + '">' + ic('layout-dashboard', 16) + '<span class="btn-label">' + T('Lihat di dashboard') + '</span></a>';
+    else if (k === 'promo') links = '<a class="btn btn-secondary btn-sm" href="demo/dashboard.html#/kampanye">' + ic('speakerphone', 16) + '<span class="btn-label">' + T('Kirim promo dari dashboard') + '</span></a>';
     document.getElementById('notes').innerHTML = '<div class="npanel"><div class="npanel-head"><span class="npanel-title">' + ic('info-circle', 16) + T('Yang terjadi') + '</span></div><div class="npanel-body pad-md"><div class="note-body">' +
       '<h3 class="t-h3">' + T(n[0]) + '</h3><p>' + T(n[1]) + '</p><ul class="note-list">' + n[2].map(function (x) { return '<li>' + ic('check', 16) + '<span>' + (x === '@mult' ? esc(multLine()) : T(x)) + '</span></li>'; }).join('') + '</ul>' +
       (links ? '<div class="row wrap">' + links + '</div>' : '') +
@@ -212,7 +212,8 @@
       '<div class="stack" style="--gap:10px">' + check('consent', T('Saya setuju dengan Syarat dan Kebijakan Privasi Kamtono.'), draft.consent) +
       check('age', T('Umur saya 17 tahun ke atas, atau saya sudah dapat izin orang tua.'), draft.age) + '</div>' +
       promoChecks('bind', draft.pWa, draft.pEm, !!joinContact('wa'), !!joinContact('email')) +
-      '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="sendCode"' + (ok ? '' : ' disabled') + '>' + ic(ph ? 'brand-whatsapp' : 'mail', 18) + '<span class="btn-label">' + (ph ? T('Kirim kode lewat WhatsApp') : T('Kirim kode lewat email')) + '</span></button></div>';
+      (draft.consent && draft.age ? '' : '<p class="t-small sec center">' + T('Centang persetujuan syarat dan umur dulu.') + '</p>') +
+      '<button type="button" class="btn btn-primary btn-block" style="height:48px" data-act="sendCode"' + (ok ? '' : ' disabled') + '>' + ic(ph ? 'brand-whatsapp' : 'mail', 18) + '<span class="btn-label">' + (ph ? T('Kirim kode lewat WhatsApp') : T('Kirim kode lewat email')) + '</span></button>' + '</div>';
   }
   /* promo consent per channel, separate from the terms; a channel without a contact cannot be ticked */
   function promoChecks(kind, wa, em, hasWa, hasEm, emailInput) {
@@ -290,7 +291,7 @@
           var can = m.points >= c.pts;
           return '<div class="vchip"><span class="vchip-ic">' + ic(c.kind === 'rp' ? 'discount' : 'gift', 22) + '</span><span class="vchip-main"><span class="t-strong">' + T(c.title) + '</span><span class="t-small sec num">' + T('{n} poin', { n: c.pts }) + '</span></span><button type="button" class="btn btn-sm ' + (can ? 'btn-primary' : 'btn-secondary') + '" data-act="redeem" data-id="' + c.id + '"' + (can ? '' : ' disabled') + '>' + T('Tukar') + '</button></div>';
         }).join('') +
-        '<div class="pcard"><div class="row top" style="--gap:12px"><span class="vchip-ic">' + ic('coins', 22) + '</span><div class="stack" style="--gap:4px"><span class="pcard-title">' + T('Bayar pakai poin di kasir') + '</span><span class="t-small sec">' + T('1 poin = {v}. Contoh: tagihan Rp42.000, pakai 60 poin, potongan Rp30.000, sisa bayar Rp12.000.', { v: P.rp(R.pointValue) }) + '</span></div></div></div>';
+        '<div class="pcard"><div class="row top" style="--gap:12px"><span class="vchip-ic">' + ic('coins', 22) + '</span><div class="stack" style="--gap:4px"><span class="pcard-title">' + T('Bayar pakai poin di kasir') + '</span><span class="t-small sec">' + T('1 poin = {v}. Contoh: tagihan Rp42.000, pakai 40 poin, potongan Rp20.000, sisa bayar Rp22.000.', { v: P.rp(R.pointValue) }) + '</span></div></div></div>';
     }
     return head(T('Voucher'), '<span class="tag tag-brand num">' + T('{n} poin', { n: P.num(m.points) }) + '</span>') + '<div class="ps-pad" style="padding-top:4px">' +
       '<div class="seg-switch"><button type="button" class="' + (vTab === 'mine' ? 'is-active' : '') + '" data-act="vTab" data-v="mine">' + T('Voucher saya') + ' <span class="num muted">' + mine.length + '</span></button><button type="button" class="' + (vTab === 'tukar' ? 'is-active' : '') + '" data-act="vTab" data-v="tukar">' + T('Tukar poin') + '</button></div>' + body + '</div>';
@@ -590,7 +591,7 @@
     var v = P.S.vouchers.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!v) return;
     var used = v.used;
     sheet(T(v.title), '<span class="t-small sec center">' + esc(T(v.src)) + '</span><div class="qr-box" style="width:220px;margin:0 auto;' + (used ? 'opacity:.35' : '') + '">' + P.qr(v.code) + '</div>' +
-      '<div class="center t-h2 num" style="letter-spacing:.08em">' + esc(P.vcode(v.code)) + '</div>' +
+      '<div class="center t-h3 num nowrap" style="letter-spacing:.04em">' + esc(P.vcode(v.code)) + '</div>' +
       (used ? '<div class="result is-bad">' + ic('circle-x', 20) + '<span class="t-small">' + T('Sudah dipakai {d} pukul {t} di {o}.', { d: P.fdate(used.at), t: P.ftime(used.at), o: esc(P.ol(used.outlet)) }) + '</span></div>'
         : '<div class="row wrap" style="justify-content:center"><span class="tag tag-brand">' + T('Sekali pakai') + '</span><span class="tag tag-outline">' + T('Berlaku s.d. {d}', { d: P.fdate(v.exp) }) + '</span>' + (v.tier ? '<span class="tag tag-outline">' + T('Khusus {t} ke atas', { t: esc(P.tierById(v.tier).name) }) + '</span>' : '') + '</div><p class="t-small sec center">' + T('Tunjukkan QR ini ke kasir, atau sebutkan kodenya.') + '</p>') +
       '<button type="button" class="btn btn-secondary btn-block" data-act="closeSheet">' + T('Tutup') + '</button>');

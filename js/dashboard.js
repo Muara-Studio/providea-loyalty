@@ -10,7 +10,6 @@
   ].forEach(function (x) { if (!window.ICONS[x[0]]) window.ICONS[x[0]] = x[1]; });
   P.setView('dash');
   var app = document.getElementById('app');
-  var WA_RATE = 586.33, PPN = 0.11;
   /* sample numbers per brand (core.js brands[].dash); members and their history are the same people for every brand */
   function DN() { return P.BRAND.dash; }
   var period = '30', drawer = false, fTier = 'all', fSeg = 'all', fQ = '';
@@ -137,6 +136,8 @@
   };
 
   /* ── Member list ── */
+  /* added by a cashier, sign-up not finished yet. invited: false = saved without consent, so nothing was sent */
+  function pendTag(m) { return m.invited === false ? '<span class="tag tag-sm">' + T('Belum diundang') + '</span>' : '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>'; }
   PAGES.member = function (r) {
     if (r.id) return memberProfile(r.id);
     if (r.q.seg && ['all', 'new', 'active', 'risk', 'lapsed', 'top'].indexOf(r.q.seg) >= 0) fSeg = r.q.seg;
@@ -154,7 +155,7 @@
       '<div class="npanel"><div class="npanel-body pad-none"><div class="dtable-wrap"><table class="dtable"><thead><tr><th>' + T('Member') + '</th><th>' + T('Tier') + '</th><th class="al-right">' + T('Poin') + '</th><th class="al-right hide-m">' + T('Total belanja') + '</th><th class="al-right hide-m">' + T('Kunjungan') + '</th><th class="hide-m">' + T('Terakhir datang') + '</th><th class="hide-m hide-t">' + T('Segmen') + '</th><th class="hide-m hide-t">' + T('Izin promo') + '</th></tr></thead><tbody>' +
       (list.length ? list.map(function (m) {
         var t = P.tierOf(m);
-        return '<tr class="is-clickable" data-act="openM" data-id="' + m.id + '"><td><span class="m-cell m-cell-plain"><span class="m-cell-text"><span class="t-strong ellip" title="' + esc(m.name) + '">' + esc(m.name) + '</span><span class="t-small sec num">' + (P.maskPhone(m.phone) || esc(m.email)) + '</span></span></span></td><td class="m-tier">' + P.tierTag(t, true) + (m.override ? ' <span class="tag tag-outline tag-sm">' + T('manual') + '</span>' : '') + (m.pending ? ' <span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + '</td><td class="al-right num">' + P.num(m.points) + '</td><td class="al-right num hide-m">' + P.rp(m.spend) + '</td><td class="al-right num hide-m">' + m.visits + '</td><td class="hide-m">' + P.ago(m.last) + '</td><td class="hide-m hide-t">' + P.segTag(P.segOf(m)) + (P.isTop(m) ? ' <span class="tag tag-brand tag-sm">Top 10%</span>' : '') + '</td><td class="hide-m hide-t"><span class="row" style="--gap:6px">' + (m.promoWa ? '<span class="ch ch-wa">' + ic('brand-whatsapp', 12) + 'WA</span>' : '') + (m.promoEmail ? '<span class="ch ch-email">' + ic('mail', 12) + T('Email') + '</span>' : '') + (!m.promoWa && !m.promoEmail ? '<span class="t-small muted">' + T('Tidak') + '</span>' : '') + '</span></td></tr>';
+        return '<tr class="is-clickable" data-act="openM" data-id="' + m.id + '"><td><span class="m-cell m-cell-plain"><span class="m-cell-text"><span class="t-strong ellip" title="' + esc(m.name) + '">' + esc(m.name) + '</span><span class="t-small sec num">' + (P.maskPhone(m.phone) || esc(m.email)) + '</span></span></span></td><td class="m-tier">' + P.tierTag(t, true) + (m.override ? ' <span class="tag tag-outline tag-sm">' + T('manual') + '</span>' : '') + (m.pending ? ' ' + pendTag(m) : '') + '</td><td class="al-right num">' + P.num(m.points) + '</td><td class="al-right num hide-m">' + P.rp(m.spend) + '</td><td class="al-right num hide-m">' + m.visits + '</td><td class="hide-m">' + P.ago(m.last) + '</td><td class="hide-m hide-t">' + P.segTag(P.segOf(m)) + (P.isTop(m) ? ' <span class="tag tag-brand tag-sm">Top 10%</span>' : '') + '</td><td class="hide-m hide-t"><span class="row" style="--gap:6px">' + (m.promoWa ? '<span class="ch ch-wa">' + ic('brand-whatsapp', 12) + 'WA</span>' : '') + (m.promoEmail ? '<span class="ch ch-email">' + ic('mail', 12) + T('Email') + '</span>' : '') + (!m.promoWa && !m.promoEmail ? '<span class="t-small muted">' + T('Tidak') + '</span>' : '') + '</span></td></tr>';
       }).join('') : '<tr><td colspan="8" class="dtable-empty">' + T('Tidak ada member yang cocok dengan filter ini.') + '</td></tr>') + '</tbody></table></div></div></div>';
   };
   AFTER.member = function (r) {
@@ -194,7 +195,7 @@
     var audits = P.S.audit.filter(function (a) { return JSON.stringify(a.v || {}).indexOf(m.name) >= 0; });
     function gi(label, val, cls) { return '<div class="mh-item' + (cls ? ' ' + cls : '') + '"><dt>' + T(label) + '</dt><dd>' + val + '</dd></div>'; }
     var head = '<a class="back-link" href="#/member">' + ic('chevron-left', 16) + T('Member') + '</a>' +
-      '<header class="page-head mh"><div class="page-head-text"><h1 class="t-h1 mh-name"><span class="mh-title" title="' + esc(m.name) + '">' + esc(m.name) + '</span>' + P.segTag(P.segOf(m)) + (m.pending ? '<span class="tag tag-wa tag-sm">' + T('Diundang') + '</span>' : '') + '</h1>' +
+      '<header class="page-head mh"><div class="page-head-text"><h1 class="t-h1 mh-name"><span class="mh-title" title="' + esc(m.name) + '">' + esc(m.name) + '</span>' + P.segTag(P.segOf(m)) + (m.pending ? pendTag(m) : '') + '</h1>' +
       '</div>' +
       '<div class="page-head-actions">' + btn(T('Ubah data'), 'pencil', 'data-act="mEdit" data-id="' + m.id + '"') + btn(T('Ubah tier'), 'crown', 'data-act="tierOv" data-id="' + m.id + '"') + '<a class="btn btn-ghost mh-phone" href="anggota.html#/home" title="' + esc(T.text('Lihat di HP member')) + '">' + ic('device-mobile', 18) + '<span class="btn-label"><span class="only-desktop">' + T('Lihat di HP member') + '</span><span class="only-mobile">' + T('Lihat di HP') + '</span></span></a></div></header>';
     /* 29 Nov 2026 (Thomas): phone, member no., join date, tier and source sit in a card like Data pelanggan */
@@ -560,10 +561,13 @@
   /* promo consent per channel in a segment (sample shares): 82% WhatsApp, 36% email, 30% both, the rest no promo.
      Messages only go to the channels a member consented to (28 Nov 2026). waPct: WhatsApp test on part of the segment. */
   var CONS = { wa: 0.82, email: 0.36, both: 0.3 };
+  /* who gets it: one message per member, on the first chosen channel they allow: email, WhatsApp, Wallet (PRD FR-M11b-04).
+     The WhatsApp test group (waPct) gets WhatsApp only, so it is taken out of the email count. */
   function reach(c) {
-    var n = SEGS[c.seg].n(), pct = (c.waPct || 100) / 100, waOk = Math.round(n * CONS.wa), emOk = Math.round(n * CONS.email), none = Math.max(0, n - Math.round(n * (CONS.wa + CONS.email - CONS.both)));
-    var wa = c.ch.wa ? Math.round(waOk * 0.97 * pct) : 0, em = c.ch.email ? emOk : 0, wl = c.ch.wallet ? Math.round(n * 0.61) : 0;
-    return { n: n, waOk: waOk, emOk: emOk, none: none, pct: pct, wa: wa, email: em, wallet: wl, skip: c.ch.wa ? Math.round(waOk * 0.03 * pct) : 0, waCost: wa * WA_RATE };
+    var n = SEGS[c.seg].n(), pct = (c.waPct || 100) / 100, waOk = Math.round(n * CONS.wa), emOk = Math.round(n * CONS.email), both = Math.round(n * CONS.both), none = Math.max(0, n - Math.round(n * (CONS.wa + CONS.email - CONS.both)));
+    var first = !c.ch.wa ? 0 : c.ch.email && pct === 1 ? waOk - both : waOk * pct, wa = Math.round(first * 0.97), skip = Math.round(first * 0.03);
+    var em = c.ch.email ? emOk - (c.ch.wa && pct < 1 ? Math.round(both * pct) : 0) : 0, wl = c.ch.wallet ? Math.round(Math.max(0, n - none - wa - skip - em) * 0.61) : 0;
+    return { n: n, waOk: waOk, emOk: emOk, none: none, pct: pct, wa: wa, email: em, wallet: wl, all: wa + em + wl, skip: skip, bill: P.waBill(wa) };
   }
   /* segment choices: the presets, then own segments and tier segments that js/dash-program.js registers in SEGS */
   function segOptions(cur) {
@@ -589,12 +593,12 @@
   function vLabel(v) { if (String(v).indexOf('vg:') !== 0) return T(v); var g = vprogGroups().filter(function (x) { return x.key === v; })[0]; return g ? g.prog + ' · ' + g.name : ''; }
   /* the cheapest consented channel first: email (Rp0), then a WhatsApp test on 10% of the segment */
   function recPanel(c, R) {
-    var on = c.ch.email && c.ch.wa && c.waPct === 10, testN = Math.round(R.waOk * 0.97 * 0.1), testRp = testN * WA_RATE * (1 + PPN);
+    var on = c.ch.email && c.ch.wa && c.waPct === 10, S = reach({ seg: c.seg, ch: { wa: true, email: true }, waPct: 10 });
     function row(icon, label, n, val, cls) { return '<div class="lv-row"><span class="lv-label"><span class="row" style="--gap:6px">' + ic(icon, 16) + label + '</span></span><span class="lv-value"><span class="num">' + T('{n} member', { n: P.num(n) }) + '</span><span class="crec-val ' + (cls || '') + '">' + val + '</span></span></div>'; }
     return '<div class="crec"><div class="crec-head"><span class="t-strong">' + T('Saluran paling hemat') + '</span><span class="t-small sec">' + T('Hanya ke saluran yang diizinkan member') + '</span></div><div class="lv-list">' +
-      row('mail', T('Email'), R.emOk, 'Rp0', 'c-success') + row('brand-whatsapp', 'WhatsApp', R.waOk, P.rp(R.waOk * WA_RATE * (1 + PPN))) + row('bell-off', T('Tanpa izin promo'), R.none, T('tidak dikirimi'), 'muted') + '</div>' +
-      '<p class="t-small crec-tip">' + ic('bulb', 16) + '<span>' + T('Saran: email dulu ke {e} member (Rp0), lalu uji WhatsApp di 10% segmen: {w} member, sekitar {rp} termasuk PPN. Lanjutkan WhatsApp bila hasil uji bagus.', { e: P.num(R.emOk), w: P.num(testN), rp: P.rp(testRp) }) + '</span></p>' +
-      (on ? '<div class="row wrap" style="--gap:8px"><span class="tag tag-success tag-sm">' + ic('check', 12) + T('Saran dipakai') + '</span><button type="button" class="link t-small" data-act="cWaAll">' + T('Kirim WhatsApp ke semua yang mengizinkan') + '</button></div>'
+      row('mail', T('Email'), R.emOk, 'Rp0', 'c-success') + row('brand-whatsapp', 'WhatsApp', R.waOk, P.rp(P.waBill(R.waOk).total)) + row('bell-off', T('Tanpa izin promo'), R.none, T('tidak dikirimi'), 'muted') + '</div>' +
+      '<p class="t-small crec-tip">' + ic('bulb', 16) + '<span>' + T('Saran: email dulu ke {e} member (Rp0), lalu uji WhatsApp di 10% segmen: {w} member, sekitar {rp} termasuk PPN. Lanjutkan WhatsApp bila hasil uji bagus.', { e: P.num(S.email), w: P.num(S.wa), rp: P.rp(S.bill.total) }) + '</span></p>' +
+      (on ? '<div class="row wrap" style="--gap:8px"><span class="tag tag-success tag-sm">' + ic('check', 12) + T('Saran dipakai') + '</span><button type="button" class="link t-small" data-act="cWaAll">' + T('Kirim WhatsApp ke semua yang tidak dapat email') + '</button></div>'
         : '<button type="button" class="btn btn-secondary btn-sm" data-act="cRec" style="align-self:flex-start">' + ic('wand', 16) + '<span class="btn-label">' + T('Atur seperti saran') + '</span></button>') + '</div>';
   }
   PAGES.kampanye = function (r) {
@@ -624,7 +628,7 @@
     else if (!comp || r.q.seg || r.q.new || r.q.d) { comp = compDefault(r.q.seg); if (r.q.seg || r.q.new || r.q.d) history.replaceState(null, '', '#/kampanye/baru'); }
     if (!Object.prototype.hasOwnProperty.call(SEGS, comp.seg)) comp.seg = 'risk';
     if (!comp.snd) comp.snd = {};
-    var c = comp, R = reach(c), ppn = R.waCost * PPN, prev = c.ch[c.prev] ? c.prev : (c.ch.wa ? 'wa' : c.ch.email ? 'email' : 'wallet');
+    var c = comp, R = reach(c), prev = c.ch[c.prev] ? c.prev : (c.ch.wa ? 'wa' : c.ch.email ? 'email' : 'wallet');
     var drec = c.draftId ? kById(c.draftId) : null, dv = drec ? kVers(drec)[0] : null, preview = cPreview(c, prev, sndLabels(c));
     return pageHead(drec ? T('Ubah draf') : T('Campaign baru'), drec ? T('Versi {v} disimpan {t}. Setiap simpan membuat versi baru.', { v: dv.v, t: P.ago(dv.at) }) : T('Pilih segmen dan saluran. Biaya terlihat sebelum dikirim.'), '', drec ? ['#/kampanye/' + encodeURIComponent(drec.id), esc(seedT(drec.name || ''))] : ['#/kampanye', T('Campaign')]) +
       '<div class="dash-2">' + npanel(T('Isi campaign'), 'pencil', '<div class="stack" style="--gap:16px">' +
@@ -632,7 +636,7 @@
         '<label class="field"><span class="field-label">' + T('Segmen') + '</span><span class="select"><select data-c="seg">' + segOptions(c.seg) + '</select><span class="select-chev">' + ic('chevron-down', 16) + '</span></span></label>' +
         recPanel(c, R) +
         '<div class="field"><span class="field-label">' + T('Saluran') + '</span><div class="ch-cards">' +
-          [['wa', 'brand-whatsapp', 'WhatsApp', (c.waPct === 10 ? T('Uji 10%: {n} member', { n: P.num(Math.round(R.waOk * 0.97 * 0.1)) }) : T('{n} mengizinkan', { n: P.num(R.waOk) }))], ['email', 'mail', 'Email', T('{n} mengizinkan', { n: P.num(R.emOk) }) + ' · ' + T('Termasuk paket')], ['wallet', 'wallet', T('Notifikasi Wallet'), T('Gratis, hanya member dengan kartu Wallet')]].map(function (x) { return '<button type="button" class="ch-card' + (c.ch[x[0]] ? ' is-on' : '') + '" data-act="cch" data-v="' + x[0] + '" aria-pressed="' + !!c.ch[x[0]] + '"><span class="ch-card-top"><span class="row" style="--gap:6px">' + ic(x[1], 18) + '<span class="t-strong">' + x[2] + '</span></span>' + (c.ch[x[0]] ? ic('circle-check', 18) : '') + '</span><span class="t-small sec">' + x[3] + '</span></button>'; }).join('') + '</div></div>' +
+          [['wa', 'brand-whatsapp', 'WhatsApp', (c.waPct === 10 ? T('Uji 10%: {n} member', { n: P.num(R.wa || reach({ seg: c.seg, ch: { wa: true }, waPct: 10 }).wa) }) : T('{n} mengizinkan', { n: P.num(R.waOk) }))], ['email', 'mail', 'Email', T('{n} mengizinkan', { n: P.num(R.emOk) }) + ' · ' + T('Termasuk paket')], ['wallet', 'wallet', T('Notifikasi Wallet'), T('Gratis, hanya member dengan kartu Wallet')]].map(function (x) { return '<button type="button" class="ch-card' + (c.ch[x[0]] ? ' is-on' : '') + '" data-act="cch" data-v="' + x[0] + '" aria-pressed="' + !!c.ch[x[0]] + '"><span class="ch-card-top"><span class="row" style="--gap:6px">' + ic(x[1], 18) + '<span class="t-strong">' + x[2] + '</span></span>' + (c.ch[x[0]] ? ic('circle-check', 18) : '') + '</span><span class="t-small sec">' + x[3] + '</span></button>'; }).join('') + '</div><span class="field-hint">' + T('Satu member dapat satu pesan: email dulu, lalu WhatsApp, lalu Wallet.') + '</span></div>' +
         sndPicker(c) +
         '<label class="field"><span class="field-label">' + T('Pesan') + '</span><textarea class="textarea" data-c="msg" rows="4">' + esc(c.msg) + '</textarea><span class="var-chips">' + (P.lang() === 'en' ? ['{name}', '{points}', '{tier}'] : ['{nama}', '{poin}', '{tier}']).map(function (v) { return '<button type="button" class="chip" data-act="cvar" data-v="' + v + '">' + ic('plus', 14) + v + '</button>'; }).join('') + '</span></label>' +
         '<label class="field"><span class="field-label">' + T('Lampirkan voucher') + '</span><span class="select"><select data-c="voucher"><option value="">' + T('Tanpa voucher') + '</option>' + ['Gratis topping', 'Potongan Rp20.000', 'Diskon 20% cup besar'].map(function (v) { return '<option value="' + v + '"' + (c.voucher === v ? ' selected' : '') + '>' + T(v) + '</option>'; }).join('') + '' + (function () { var gs = vprogGroups(); return gs.length ? '<optgroup label="' + esc(T('Program voucher')) + '">' + gs.map(function (g) { return '<option value="' + esc(g.key) + '"' + (c.voucher === g.key ? ' selected' : '') + '>' + esc(g.prog + ' · ' + g.name) + '</option>'; }).join('') + '</optgroup>' : ''; })() + '</select><span class="select-chev">' + ic('chevron-down', 16) + '</span></span></label>' +
@@ -640,13 +644,13 @@
         '<div class="info-note">' + ic('shield-check', 16) + '<span>' + T('Batas 2 promo per member per minggu. {n} member dilewati karena sudah dapat 2 promo minggu ini.', { n: P.num(R.skip) }) + '</span></div></div>') +
       '<div class="stack" style="--gap:16px">' + npanel(T('Pratinjau'), 'eye', '<div class="tabs-segmented tabs-sm" style="margin-bottom:12px">' + ['wa', 'email', 'wallet'].filter(function (k) { return c.ch[k]; }).map(function (k) { return '<button type="button" class="tab' + (prev === k ? ' is-active' : '') + '" data-act="cprev" data-v="' + k + '">' + { wa: 'WhatsApp', email: 'Email', wallet: 'Wallet' }[k] + '</button>'; }).join('') + '</div>' + (c.ch.wa || c.ch.email || c.ch.wallet ? preview : '<p class="sec">' + T('Pilih minimal satu saluran.') + '</p>')) +
         npanel(T('Perkiraan biaya'), 'cash', '<div class="lv-list">' +
-          (c.ch.wa ? '<div class="lv-row"><span class="lv-label">' + (R.pct < 1 ? T('WhatsApp, uji {p}%', { p: Math.round(R.pct * 100) }) : 'WhatsApp') + '<span class="lv-hint num">' + T('{n} penerima', { n: P.num(R.wa) }) + '</span></span><span class="lv-value num">' + P.rp(R.waCost) + '</span></div><div class="lv-row"><span class="lv-label">' + T('PPN 11%') + '</span><span class="lv-value num">' + P.rp(ppn) + '</span></div>' : '') +
+          (c.ch.wa ? '<div class="lv-row"><span class="lv-label">' + (R.pct < 1 ? T('WhatsApp, uji {p}%', { p: Math.round(R.pct * 100) }) : 'WhatsApp') + '<span class="lv-hint num">' + T('{n} penerima', { n: P.num(R.wa) }) + '</span></span><span class="lv-value num">' + P.rp(R.bill.msg) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Biaya layanan 10%') + '</span><span class="lv-value num">' + P.rp(R.bill.fee) + '</span></div><div class="lv-row"><span class="lv-label">' + T('PPN 11%') + '</span><span class="lv-value num">' + P.rp(R.bill.ppn) + '</span></div>' : '') +
           (c.ch.email ? '<div class="lv-row"><span class="lv-label">Email<span class="lv-hint num">' + T('{n} penerima', { n: P.num(R.email) }) + '</span></span><span class="lv-value">' + T('Termasuk paket') + '</span></div>' : '') +
           (c.ch.wallet ? '<div class="lv-row"><span class="lv-label">' + T('Notifikasi Wallet') + '<span class="lv-hint num">' + T('{n} kartu', { n: P.num(R.wallet) }) + '</span></span><span class="lv-value">' + T('Gratis') + '</span></div>' : '') +
           '<div class="lv-row"><span class="lv-label">' + T('Tanpa izin promo') + '<span class="lv-hint num">' + T('{n} member', { n: P.num(R.none) }) + '</span></span><span class="lv-value muted">' + T('Tidak dikirimi') + '</span></div>' +
-          '<div class="lv-row is-total"><span class="lv-label">' + T('Total perkiraan') + '</span><span class="lv-value num t-h3">' + P.rp(R.waCost + ppn) + '</span></div></div>' +
-          '<p class="t-small muted mt-8">' + T('Perkiraan, sebelum PPN. Biaya WhatsApp dibahas saat penawaran.') + '</p>' +
-          '<div class="row wrap mt-16">' + btn(T('Simpan draf'), 'device-floppy', 'data-act="cdraft"') + btn(c.when === 'now' ? T('Kirim ke {n} member', { n: P.num(R.wa + R.email + R.wallet) }) : T('Jadwalkan'), 'send', 'data-act="csend"' + (c.ch.wa || c.ch.email || c.ch.wallet ? '' : ' disabled'), 'primary') + '</div>' +
+          '<div class="lv-row is-total"><span class="lv-label">' + T('Total perkiraan') + '</span><span class="lv-value num t-h3">' + P.rp(R.bill.total) + '</span></div></div>' +
+          '<p class="t-small muted mt-8">' + T('Perkiraan, sudah termasuk PPN. Biaya WhatsApp dibahas saat penawaran.') + '</p>' +
+          '<div class="row wrap mt-16">' + btn(T('Simpan draf'), 'device-floppy', 'data-act="cdraft"') + btn(c.when === 'now' ? T('Kirim ke {n} member', { n: P.num(R.all) }) : T('Jadwalkan'), 'send', 'data-act="csend"' + (c.ch.wa || c.ch.email || c.ch.wallet ? '' : ' disabled'), 'primary') + '</div>' +
           '<div class="row wrap mt-8"><button type="button" class="btn btn-ghost btn-sm" data-act="ctestMail">' + ic('mail-forward', 16) + '<span class="btn-label">' + T('Kirim uji ke email saya') + '</span></button><button type="button" class="btn btn-ghost btn-sm" data-act="ctest">' + ic('device-mobile', 16) + '<span class="btn-label">' + T('Kirim tes ke HP saya') + '</span></button></div>') + '</div></div>';
   }
   AFTER.kampanye = function (r) {
@@ -659,7 +663,7 @@
       else el.oninput = function () { comp[k] = el.value; if (k === 'msg') { clearTimeout(el._t); el._t = setTimeout(function () { var pos = el.selectionStart; render(); var t = document.querySelector('[data-c="msg"]'); if (t) { t.focus(); t.setSelectionRange(pos, pos); } }, 400); } };
     });
   };
-  ACT.cRec = function () { comp.ch.email = true; comp.ch.wa = true; comp.waPct = 10; comp.prev = 'email'; render(); P.toast(T('Email ke semua yang mengizinkan, WhatsApp uji 10%'), 'wand'); };
+  ACT.cRec = function () { comp.ch.email = true; comp.ch.wa = true; comp.waPct = 10; comp.prev = 'email'; render(); P.toast(T('WhatsApp uji 10%, email ke member lain yang mengizinkan'), 'wand'); };
   ACT.cWaAll = function () { comp.waPct = 100; render(); };
   ACT.cch = function (el) { var k = el.dataset.v; comp.ch[k] = !comp.ch[k]; if (comp.ch[k]) comp.prev = k; render(); };
   ACT.cprev = function (el) { comp.prev = el.dataset.v; render(); };
@@ -668,23 +672,23 @@
   ACT.cvar = function (el) { comp.msg += ' ' + el.dataset.v; render(); };
   ACT.ctest = function () { P.toast(T('Pesan tes terkirim ke WhatsApp pemilik (demo)'), 'brand-whatsapp'); };
   ACT.csend = function () {
-    var c = comp, R = reach(c), ppn = R.waCost * PPN, chs = ['wa', 'email', 'wallet'].filter(function (k) { return c.ch[k]; }), rs = c.resendId ? kById(c.resendId) : null;
-    if (!(R.wa + R.email + R.wallet)) { P.toast(T.text('Belum ada member di segmen ini yang memberi izin di saluran ini.'), 'info-circle'); return; }
+    var c = comp, R = reach(c), chs = ['wa', 'email', 'wallet'].filter(function (k) { return c.ch[k]; }), rs = c.resendId ? kById(c.resendId) : null;
+    if (!R.all) { P.toast(T.text('Belum ada member di segmen ini yang memberi izin di saluran ini.'), 'info-circle'); return; }
     var md = P.modal({ title: rs ? T('Kirim ulang campaign?') : c.when === 'now' ? T('Kirim campaign sekarang?') : T('Jadwalkan campaign?'), desc: esc(c.name) + ' · ' + esc(segName(c.seg)), width: 560, cls: 'csr',
-      body: '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Penerima') + '</span><span class="lv-value num">' + P.num(R.wa + R.email + R.wallet) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Saluran') + '</span><span class="lv-value">' + chs.map(chCh).join(' ') + '</span></div>' + sndRows(c, sndLabels(c)) + '<div class="lv-row"><span class="lv-label">' + T('Biaya, termasuk PPN') + '</span><span class="lv-value num">' + P.rp(R.waCost + ppn) + '</span></div></div>' + gReview(gPlan(c, R, Date.now())) + (rs ? '<div class="info-note mt-16">' + ic('repeat', 16) + '<span>' + T('Dikirim lagi ke member segmen ini yang memberi izin, termasuk yang sudah menerima. Hasil pengiriman sebelumnya tetap tersimpan.') + '</span></div>' : '') + '<p class="t-small muted mt-16">' + T('Pesan yang sudah terkirim tidak bisa ditarik kembali.') + '</p>',
+      body: '<div class="lv-list"><div class="lv-row"><span class="lv-label">' + T('Penerima') + '</span><span class="lv-value num">' + P.num(R.all) + '</span></div><div class="lv-row"><span class="lv-label">' + T('Saluran') + '</span><span class="lv-value">' + chs.map(chCh).join(' ') + '</span></div>' + sndRows(c, sndLabels(c)) + '<div class="lv-row"><span class="lv-label">' + T('Biaya, termasuk PPN') + '</span><span class="lv-value num">' + P.rp(R.bill.total) + '</span></div></div>' + gReview(gPlan(c, R, Date.now())) + (rs ? '<div class="info-note mt-16">' + ic('repeat', 16) + '<span>' + T('Dikirim lagi ke member segmen ini yang memberi izin, termasuk yang sudah menerima. Hasil pengiriman sebelumnya tetap tersimpan.') + '</span></div>' : '') + '<p class="t-small muted mt-16">' + T('Pesan yang sudah terkirim tidak bisa ditarik kembali.') + '</p>',
       foot: '<button type="button" class="btn btn-secondary" data-close>' + T('Batal') + '</button><button type="button" class="btn btn-primary" id="cgo">' + ic('send', 18) + '<span class="btn-label">' + (rs ? T('Kirim ulang') : c.when === 'now' ? T('Kirim') : T('Jadwalkan')) + '</span></button>' });
     md.el.querySelector('#cgo').onclick = function () {
-      var n = R.wa + R.email + R.wallet, snap = cSnap(c), rec = rs || (c.draftId ? kById(c.draftId) : null), last = rec ? kSnap(rec) : null;
+      var n = R.all, snap = cSnap(c), rec = rs || (c.draftId ? kById(c.draftId) : null), last = rec ? kSnap(rec) : null;
       if (!rs && (!rec || kStatus(rec) !== 'draft')) { rec = { id: P.uid('k') }; P.S.campaigns.unshift(rec); }
       if (rs) rs.sends = [kNums(rs)].concat(rs.sends || []); /* the earlier send keeps its results */
       var pl = gPlan(c, R, Date.now()), pids = pl.rows.filter(function (r) { return r.k === 'wa' && !r.sys; }).map(function (r) { return r.id; });
-      kSet(rec, snap, { at: Date.now(), sent: n, read: 0, used: null, clicked: null, cost: Math.round(R.waCost), waPct: c.ch.wa ? c.waPct || 100 : null, status: c.when === 'now' ? 'sent' : 'scheduled', plan: pl });
+      kSet(rec, snap, { at: Date.now(), sent: n, read: 0, used: null, clicked: null, cost: R.bill.total, waPct: c.ch.wa ? c.waPct || 100 : null, status: c.when === 'now' ? 'sent' : 'scheduled', plan: pl });
       delete rec.pz; gUse(pl); if (c.when === 'now' && pids.length > 1) gDemoFail(P.brand(), pids);
       kAdd(rec, rs ? { k: 'resend', n: n } : { k: c.when === 'now' ? 'send' : 'sched', n: n, f: last ? kDiff(last, snap) : [], snap: snap });
       P.addAudit(me().name, rs ? 'Mengirim ulang campaign {c} ke {n} member' : c.when === 'now' ? 'Mengirim campaign {c} ke {n} member' : 'Menjadwalkan campaign {c}', { c: c.name, n: P.num(n) });
       var rina = P.member('m-rina');
       /* Rina gets it only on a channel she consented to */
-      var rc = rina ? (c.ch.wa && rina.promoWa ? 'wa' : c.ch.email && rina.promoEmail ? 'email' : c.ch.wallet && rina.wallet ? 'wallet' : '') : '';
+      var rc = rina ? (c.ch.email && rina.promoEmail ? 'email' : c.ch.wa && rina.promoWa ? 'wa' : c.ch.wallet && rina.wallet ? 'wallet' : '') : '';
       if (c.when === 'now' && ['all', 'active', 'gold'].indexOf(c.seg) >= 0 && rc) P.S.inbox.unshift({ id: P.uid('i'), memberId: 'm-rina', ch: rc, title: c.name, body: c.msg.replace(/\{(nama|name)\}/g, 'Rina').replace(/\{(poin|points)\}/g, String(rina.points)).replace(/\{tier\}/g, P.tierOf(rina).name), at: Date.now(), read: false });
       P.save(); md.close(); comp = null; var h = c.draftId || rs ? '#/kampanye/' + encodeURIComponent(rec.id) : '#/kampanye'; if (location.hash === h) render(); else location.hash = h; P.toast(rs ? T('Campaign dikirim ulang') : c.when === 'now' ? T('Campaign terkirim') : T('Campaign terjadwal'), 'send');
     };
@@ -759,7 +763,7 @@
     var acts = dr ? btn(T('Kirim uji ke email saya'), 'mail-forward', 'data-act="kTest" data-id="' + kid + '"') + lbtn(T('Ubah draf'), 'pencil', '#/kampanye/baru?d=' + encodeURIComponent(k.id)) +
       btn(T('Jadwalkan'), 'clock', 'data-act="kSend" data-v="later" data-id="' + kid + '"' + dis) + btn(T('Kirim sekarang'), 'send', 'data-act="kSend" data-v="now" data-id="' + kid + '"' + dis, 'primary') : (function () { var pg = gProg(k); return !pg || pg.done ? (st === 'sent' && chs.length ? btn(T('Kirim ulang'), 'repeat', 'data-act="kResend" data-id="' + kid + '"', 'primary') : '') : k.pz ? btn(T('Lanjutkan'), 'player-play', 'data-act="kResume" data-id="' + kid + '"', 'primary') : btn(T('Jeda'), 'player-pause', 'data-act="kPause" data-id="' + kid + '"'); })();
     var sub = kTag(k) + ' ' + (dr ? T('Versi {v} disimpan {t} oleh {by}.', { v: saved.v, t: P.ago(saved.at), by: saved.by }) : st === 'scheduled' ? T('Dikirim Jumat 10.00.') : T('Terkirim {d}.', { d: P.fdate(k.at) }));
-    var cost = dr ? (Object.prototype.hasOwnProperty.call(SEGS, k.seg) && chs.length ? P.rp(reach(c).waCost * (1 + PPN)) : '') : k.cost ? P.rp(k.cost) : T('Gratis');
+    var cost = dr ? (Object.prototype.hasOwnProperty.call(SEGS, k.seg) && chs.length ? P.rp(reach(c).bill.total) : '') : k.cost ? P.rp(k.cost) : T('Gratis');
     var info = '<div class="lv-list">' + lvRow(T('Status'), kTag(k)) + lvRow(T('Segmen'), segName(k.seg) ? esc(segName(k.seg)) : none()) +
       lvRow(T('Saluran'), chs.length ? '<span class="row wrap" style="--gap:4px;justify-content:flex-end">' + chs.map(chCh).join('') + (c.ch.wa && c.waPct && c.waPct < 100 ? '<span class="t-small sec">' + T('WhatsApp uji {p}%', { p: c.waPct }) + '</span>' : '') + '</span>' : none()) +
       sndRows(c, sl) + lvRow(T('Voucher'), c.voucher ? ell(vLabel(c.voucher)) : T('Tanpa voucher')) + lvRow(T('Waktu kirim'), kWhen(c, k)) + lvRow(dr ? T('Perkiraan biaya') : T('Biaya'), cost ? '<span class="num">' + cost + '</span>' : none()) + '</div>';
@@ -825,7 +829,7 @@
     var list = P.S.members.filter(function (m) {
       var t = P.tierOf(m);
       return seg === 'all' || x.custom ? true : seg === 'top' ? P.isTop(m) : seg === 'gold' ? /gold|platinum/i.test(t.id + ' ' + t.name) : tid ? t.id === tid : P.segOf(m) === seg;
-    }).map(function (m) { var ch = c.ch.wa && m.promoWa ? 'wa' : c.ch.email && m.promoEmail ? 'email' : c.ch.wallet && m.wallet ? 'wallet' : ''; return ch ? { m: m, ch: ch } : null; }).filter(Boolean);
+    }).map(function (m) { var ch = c.ch.email && m.promoEmail ? 'email' : c.ch.wa && m.promoWa ? 'wa' : c.ch.wallet && m.wallet ? 'wallet' : ''; return ch ? { m: m, ch: ch } : null; }).filter(Boolean);
     var rate = {}; cur.rows.forEach(function (r) { rate[r.ch] = r; });
     /* the demo has few named members: sample recipients fill the list up to 24, picked the same way every time */
     var seen = {}; list.forEach(function (o) { seen[o.m.name] = 1; });

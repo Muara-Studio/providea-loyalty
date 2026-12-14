@@ -12,7 +12,7 @@ Object.assign(window.EN = window.EN || {}, {
   'Mulai dari layar mana saja.': 'Start from any screen.',
   'Boba milk tea · 18 outlet': 'Boba milk tea · 18 outlets', 'Ramen · 6 outlet': 'Ramen · 6 outlets', 'Froyo · outlet pertama': 'Froyo · first outlet',
   'Harga': 'Pricing',
-  'Pro': 'Pro', 'Gratis': 'Free', 'Grup': 'Group'
+  'Gratis': 'Free', 'Grup': 'Group'
 });
 /* Kasir Providea as an add-on (28 Nov 2026) */
 Object.assign(window.EN, {

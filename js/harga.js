@@ -1,10 +1,11 @@
 /* Providea Loyalty demo · pricing (20 Nov 2026). Not public until Thomas approves (listed in .deployignore).
    window.PLPrice = { section(), page(), init(root) }
-   - section(): landing block <section id="harga"> (toggle, Gratis / Pro / Grup, Enterprise line, PPN note, link to harga.html)
+   - section(): landing block <section id="harga"> (toggle, Gratis / Launch / Growth / Scale, Enterprise line, PPN note, link to harga.html)
    - page():    full pricing page content for harga.html (plans + Enterprise, add-ons, comparison table, billing FAQ, closing panel)
    - init(root): wires the Bulanan | Tahunan toggle (remembered in localStorage 'pl-billing'), the phone plan switcher and the FAQ.
                  Returns destroy(). Calling init again on the same root replaces the earlier wiring.
-   Prices are per brand per month, before PPN 11%. Yearly = 2 months free. WhatsApp: the WhatsApp (Meta) rate + 10% handling. */
+   Plans, limits and prices follow the PRD (M14, M15; 13 Dec 2026): one bill per company, before PPN 11%. Yearly = 10 paid months and no
+   setup fee. Change them together with pitch/pitch.js PLANS. WhatsApp: the WhatsApp (Meta) rate + 10% handling. */
 (function () {
   'use strict';
   var P = window.PL, T = P.T;
@@ -15,105 +16,111 @@
 
   var KEY = 'pl-billing';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  var bill = 'm', show = 'pro';
+  var bill = 'm', show = 'growth';
   try { if (localStorage.getItem(KEY) === 'y') bill = 'y'; } catch (e) {}
 
-  /* ── plans (m = per month billed monthly, y = per month billed yearly) ── */
+  /* ── plans (m = per month billed monthly, y = per month billed yearly, setup = paid once) ── */
   var PLANS = [
-    { k: 'gratis', name: 'Gratis', fit: 'Untuk outlet pertama yang mau mulai mengenal pelanggannya.', m: 0, y: 0, outlets: 1,
-      keys: ['1 outlet, sampai 300 member', 'Kartu stempel atau poin', 'Halaman member dengan QR, tanpa aplikasi', '6 angka utama untuk 30 hari terakhir', 'Email promo sampai 500 per bulan'],
-      cta: { t: 'Mulai gratis', href: 'masuk.html#demo' }, cap: 'Mulai dengan akun demo dulu.',
-      not: [['Tier dan voucher', 'Pro'], ['Kartu Apple Wallet dan Samsung Wallet', 'Pro'], ['Campaign WhatsApp', 'Pro']],
-      note: ['arrow-up-right', 'Naik ke Pro saat member lewat 300 atau outlet kedua dibuka.'] },
-    { k: 'pro', name: 'Pro', badge: 'Paling dipilih', fit: 'Untuk brand dengan 1 sampai 3 outlet yang ingin pelanggan kembali lebih sering.', m: 990000, y: 825000, outlets: 3,
-      keys: ['Sampai 3 outlet dan 5.000 member', 'Tier dengan nama sendiri, dan voucher', 'Kartu di Apple Wallet dan Samsung Wallet', 'Campaign WhatsApp ke 5 segmen, biaya terlihat sebelum kirim', 'Terhubung dengan POS yang sudah dipakai (integrasi fleksibel)', 'Tampilan brand kamu sendiri, tanpa badge'],
-      cta: { t: 'Coba Pro 14 hari', act: 'access' }, cap: 'Semua fitur Pro, tanpa kartu kredit.',
-      not: [['Laporan perbandingan outlet', 'Grup'], ['Webhook dan API', 'Grup']],
-      note: ['building-store', 'Outlet tambahan {p} per bulan.', 250000] },
-    { k: 'grup', name: 'Grup', fit: 'Untuk jaringan 4 sampai 10 outlet dengan tim di setiap outlet.', m: 2490000, y: 2075000, outlets: 10,
-      keys: ['Sampai 10 outlet dan 25.000 member', 'Semua fitur Pro', 'Laporan perbandingan outlet', 'Peran staf per outlet dan ekspor log audit', 'Webhook, API, dan domain sendiri untuk halaman member', 'Onboarding dipandu dan dukungan prioritas'],
+    { k: 'gratis', name: 'Gratis', fit: 'Untuk outlet pertama yang mau mulai mengenal pelanggannya.', m: 0,
+      keys: ['1 brand, 1 outlet, 300 member', 'Halaman member dengan QR, tanpa aplikasi', 'Poin atau stempel, pilih salah satu', 'Penjualan masuk lewat impor CSV', 'Dengan badge Providea'],
+      cta: { t: 'Mulai gratis', href: 'demo/masuk.html' }, cap: 'Mulai dengan akun demo dulu.',
+      not: [['Integrasi POS', 'Launch'], ['Tier dan voucher', 'Launch'], ['Campaign email dan WhatsApp', 'Growth']],
+      note: ['arrow-up-right', 'Naik ke Launch saat member lewat 300 atau POS mau disambungkan.'] },
+    { k: 'launch', name: 'Launch', fit: 'Untuk satu outlet yang ingin poin masuk otomatis dari POS.', m: 399000, setup: 500000,
+      keys: ['1 brand, 1 outlet, 3 user, 3.000 member', 'Terhubung dengan 1 POS yang sudah dipakai (integrasi fleksibel)', 'Poin dan stempel, tier, dan voucher', 'Riwayat poin, stempel, voucher, dan transaksi', 'Dashboard dasar dan notifikasi transaksi'],
+      cta: { t: 'Hubungi tim', act: 'access' }, cap: 'Kami bantu menyambungkan POS kamu.',
+      not: [['Segmen sendiri dan campaign', 'Growth'], ['Ekspor data', 'Growth']],
+      note: ['building-store', 'Outlet tambahan {p} per bulan.', 199000] },
+    { k: 'growth', name: 'Growth', hot: true, badge: 'Disarankan', fit: 'Untuk brand dengan 1 sampai 3 outlet yang ingin pelanggan kembali lebih sering.', m: 899000, setup: 1500000,
+      keys: ['1 brand, 3 outlet, 10 user, 15.000 member', 'Semua fitur Launch', 'Segmen sendiri, campaign email dan WhatsApp', 'Pesan ulang tahun', 'Laporan retensi dan outlet, dan ekspor data', '3 koneksi POS'],
+      cta: { t: 'Hubungi tim', act: 'access' }, cap: 'Biaya WhatsApp terlihat sebelum campaign dikirim.',
+      not: [['Beberapa brand', 'Scale'], ['API dan webhook', 'Scale']],
+      note: ['building-store', 'Outlet tambahan {p} per bulan.', 179000] },
+    { k: 'scale', name: 'Scale', fit: 'Untuk company dengan beberapa brand dan sampai 10 outlet.', m: 1799000, setup: 3000000,
+      keys: ['3 brand, 10 outlet, 25 user, 75.000 member', 'Semua fitur Growth', 'Dashboard company untuk semua brand', 'Analisis RFM dan CLV, dan pesan otomatis', 'API dan webhook, 10 koneksi POS', 'Peran lanjutan dan dukungan prioritas'],
       cta: { t: 'Hubungi tim', act: 'access' }, cap: 'Kami bantu hitung kebutuhan outletmu.',
-      not: [['Beberapa brand dalam satu ID member', 'Enterprise']],
-      note: ['building-store', 'Outlet tambahan {p} per bulan, sampai 20 outlet.', 200000] }
+      not: [['Domain sendiri untuk halaman member', 'Enterprise'], ['Kontrak dan SLA sesuai kebutuhan', 'Enterprise']],
+      note: ['building-store', 'Outlet tambahan {p} per bulan.', 149000] }
   ];
-  var ENT = { k: 'enterprise', name: 'Enterprise', fit: 'Untuk jaringan lebih dari 20 outlet, atau grup dengan beberapa brand.',
-    keys: ['Semua fitur Grup', 'Lebih dari 20 outlet', 'Beberapa brand dalam satu ID member', 'Kontrak dan SLA sesuai kebutuhan'],
-    cta: { t: 'Hubungi kami', act: 'access' }, cap: 'Kontrak tertulis dengan SLA.',
-    know: ['Perlu diketahui', 'Satu ID member bisa dipakai di semua brand dalam grupmu.'],
-    note: ['message-circle', 'Ceritakan jumlah outlet dan brand kamu. Kami siapkan penawarannya.'] };
+  PLANS.forEach(function (p) { p.y = Math.round(p.m * 10 / 12); });
+  var ENT = { k: 'enterprise', name: 'Enterprise', cta: { t: 'Hubungi kami', act: 'access' } };
 
   /* ── add-ons ── */
   var ADDONS = [
     { ic: 'brand-whatsapp', t: 'Pesan WhatsApp', fig: 'Sesuai pemakaian', figT: true, unit: 'dibahas saat penawaran',
       x: 'Promo dan notifikasi lewat WhatsApp resmi. Perkiraan biaya tampil sebelum campaign dikirim.',
-      rows: [['Email promo', 'termasuk paket'], ['Pesan WhatsApp', 'sesuai pemakaian']], foot: 'Di Pro, Grup, dan Enterprise.' },
-    { ic: 'building-store', t: 'Outlet tambahan', fig: 250000, unit: 'per outlet / bulan',
-      x: 'Tambah outlet kapan saja. Outlet baru langsung memakai kartu, aturan poin, dan laporan yang sama.',
-      rows: [['Pro', '{p} per outlet', 250000], ['Grup', '{p} per outlet', 200000]], foot: 'Lebih dari 20 outlet memakai Enterprise.' },
-    { ic: 'users-group', t: 'Tambahan member', fig: 150000, unit: 'per 5.000 member / bulan',
-      x: 'Untuk Pro dan Grup. Tambah saat member mendekati batas paket, tanpa perlu naik paket.',
-      rows: [['Pro', '5.000 member termasuk'], ['Grup', '25.000 member termasuk']], foot: 'Member lama tidak pernah dihapus karena batas paket.' },
-    { ic: 'rubber-stamp', t: 'Paket setup', fig: 2500000, unit: 'sekali bayar',
-      x: 'Kami bantu menyusun program loyalitas, mencetak standee QR untuk meja kasir, dan memberi briefing staf di outlet.',
-      rows: [['Desain program', 'stempel, poin, tier'], ['Standee QR', 'untuk setiap outlet']], foot: 'Bisa dipilih di semua paket.' }
+      rows: [['Notifikasi transaksi', 'semua paket'], ['Campaign WhatsApp', 'mulai Growth'], ['Campaign email', 'termasuk paket']], foot: 'Email dan notifikasi Wallet tidak dihitung per pesan.' },
+    { ic: 'building-store', t: 'Outlet tambahan', fig: 199000, unit: 'per outlet / bulan',
+      x: 'Tambah outlet kapan saja. Makin besar paket, makin murah per outlet.',
+      rows: [['Launch', '{p} per outlet', 199000], ['Growth', '{p} per outlet', 179000], ['Scale', '{p} per outlet', 149000]], foot: 'Outlet baru langsung memakai kartu, aturan poin, dan laporan yang sama.' },
+    { ic: 'users-group', t: 'Tambahan member', fig: 149000, unit: 'per 10.000 member / bulan',
+      x: 'Tambah saat member mendekati batas paket, tanpa perlu naik paket.',
+      rows: [['Launch', '3.000 member termasuk'], ['Growth', '15.000 member termasuk'], ['Scale', '75.000 member termasuk']], foot: 'Member lama tidak pernah dihapus karena batas paket.' },
+    { ic: 'rubber-stamp', t: 'Biaya setup', fig: 500000, unit: 'sekali bayar',
+      x: 'Kami bantu menyambungkan POS dan menyusun program loyalitas di awal.',
+      rows: [['Launch', R(500000)], ['Growth', R(1500000)], ['Scale', R(3000000)]], foot: 'Gratis kalau bayar tahunan. Paket Gratis tanpa biaya setup.' }
   ];
 
   /* ── comparison (1 = included, 0 = not included, string = text) ── */
-  var R = function (n) { return P.rp(n); };
+  function R(n) { return P.rp(n); }
+  function add(n) { return 'Add-on ' + P.rp(n); }
+  var KTR = 'Sesuai kontrak';
   var CMP = [
-    { g: 'Member dan kartu', ic: 'id', rows: [
-      ['Outlet termasuk', '1', '3', '10', 'Lebih dari 20'],
-      ['Outlet tambahan per bulan', 0, R(250000), R(200000), 'Sesuai kontrak'],
-      ['Jumlah member', '300', '5.000', '25.000', 'Sesuai kontrak'],
-      ['Tambahan 5.000 member per bulan', 0, R(150000), R(150000), 'Sesuai kontrak'],
-      ['Halaman member dengan QR, tanpa aplikasi', 1, 1, 1, 1],
-      ['Kartu di Apple Wallet dan Samsung Wallet', 0, 1, 1, 1],
-      ['Tampilan brand kamu sendiri, tanpa badge', 'Dengan badge Providea', 1, 1, 1],
-      ['Domain sendiri untuk halaman member', 0, 0, 1, 1],
-      ['Beberapa brand dalam satu ID member', 0, 0, 0, 1]] },
-    { g: 'Poin dan hadiah', ic: 'gift', rows: [
-      ['Kartu stempel atau poin', 'Pilih salah satu', 'Keduanya', 'Keduanya', 'Keduanya'],
-      ['Bayar pakai poin di kasir', 1, 1, 1, 1],
-      ['Tier dengan nama sendiri', 0, 1, 1, 1],
-      ['Voucher sekali pakai', 0, 1, 1, 1],
-      ['Hadiah sambutan untuk member baru', 0, 1, 1, 1]] },
-    { g: 'Integrasi POS', ic: 'cash-register', rows: [
-      ['Terhubung dengan POS yang sudah dipakai (integrasi fleksibel)', 0, 1, 1, 1],
-      ['Webhook dan API', 0, 0, 1, 1]] },
+    { g: 'Batas paket', ic: 'building-store', rows: [
+      ['Brand', '1', '1', '1', '3', KTR],
+      ['Outlet', '1', '1', '3', '10', KTR],
+      ['User', '2', '3', '10', '25', KTR],
+      ['Member', '300', '3.000', '15.000', '75.000', KTR],
+      ['Koneksi POS', 0, '1', '3', '10', KTR],
+      ['Tambahan 1 outlet per bulan', 0, R(199000), R(179000), R(149000), KTR],
+      ['Tambahan 1 brand per bulan', 0, R(199000), R(199000), R(199000), KTR],
+      ['Tambahan 5 user per bulan', 0, R(99000), R(99000), R(99000), KTR],
+      ['Tambahan 10.000 member per bulan', 0, R(149000), R(149000), R(149000), KTR],
+      ['Biaya setup, sekali bayar', R(0), R(500000), R(1500000), R(3000000), KTR]] },
+    { g: 'Member, poin, dan hadiah', ic: 'gift', rows: [
+      ['Halaman member dengan QR, tanpa aplikasi', 1, 1, 1, 1, 1],
+      ['Poin dan stempel', 'Pilih salah satu', 1, 1, 1, 1],
+      ['Sumber penjualan', 'Impor CSV', 'Otomatis dari POS', 'Otomatis dari POS', 'Otomatis dari POS', 'Otomatis dari POS'],
+      ['Bayar pakai poin di kasir', 0, 1, 1, 1, 1],
+      ['Tier dengan nama sendiri', 0, 1, 1, 1, 1],
+      ['Voucher sekali pakai', 0, 1, 1, 1, 1],
+      ['Kartu di Apple Wallet dan Samsung Wallet', 0, 1, 1, 1, 1],
+      ['Tampilan brand kamu sendiri, tanpa badge', 'Dengan badge Providea', 1, 1, 1, 1],
+      ['Beberapa brand dalam satu ID member', 0, 0, 0, add(299000), 1],
+      ['Domain sendiri untuk halaman member', 0, 0, 0, 0, 1]] },
     { g: 'Promo dan pesan', ic: 'speakerphone', rows: [
-      ['Email promo per bulan', '500', '10.000', '50.000', 'Sesuai kontrak'],
-      ['Campaign WhatsApp, biaya terlihat sebelum kirim', 0, 1, 1, 1],
-      ['Biaya pesan WhatsApp', 0, 'Sesuai pemakaian', 'Sesuai pemakaian', 'Sesuai kontrak'],
-      ['Notifikasi ke kartu Wallet', 0, 1, 1, 1],
-      ['Segmen pelanggan', 0, '5 segmen', '5 segmen per outlet', 'Sesuai kebutuhan']] },
+      ['Notifikasi transaksi', 1, 1, 1, 1, 1],
+      ['Campaign email dan WhatsApp', 0, 0, 1, 1, 1],
+      ['Segmen sendiri', 0, 0, 1, 1, 1],
+      ['Pesan ulang tahun', 0, 0, 1, 1, 1],
+      ['Pesan otomatis mengikuti perjalanan member', 0, 0, add(299000), 1, 1],
+      ['Alur WhatsApp otomatis', 0, 0, add(199000), add(199000), 1],
+      ['Biaya pesan WhatsApp', 'Sesuai pemakaian', 'Sesuai pemakaian', 'Sesuai pemakaian', 'Sesuai pemakaian', KTR]] },
     { g: 'Laporan', ic: 'chart-bar', rows: [
-      ['6 angka utama', '30 hari terakhir', 'Semua periode', 'Semua periode', 'Semua periode'],
-      ['Laporan campaign: biaya dan hasil', 0, 1, 1, 1],
-      ['Laporan perbandingan outlet', 0, 0, 1, 1],
-      ['Ekspor data member dan transaksi', 1, 1, 1, 1]] },
-    { g: 'Tim dan keamanan', ic: 'shield-lock', rows: [
-      ['Akun pemilik dan kasir', 1, 1, 1, 1],
-      ['Peran staf per outlet', 0, 0, 1, 1],
-      ['Log audit', 1, 1, 1, 1],
-      ['Ekspor log audit', 0, 0, 1, 1],
-      ['Data disimpan di Jakarta', 1, 1, 1, 1],
-      ['Kontrak dan SLA sesuai kebutuhan', 0, 0, 0, 1]] },
-    { g: 'Dukungan', ic: 'headset', rows: [
-      ['Panduan di aplikasi dan bantuan lewat email', 1, 1, 1, 1],
-      ['Onboarding dipandu', 0, 0, 1, 1],
-      ['Dukungan prioritas', 0, 0, 1, 1],
-      ['Paket setup: desain program, standee QR, briefing staf', R(2500000), R(2500000), R(2500000), 'Sesuai kontrak']] }
+      ['Dashboard dasar', 1, 1, 1, 1, 1],
+      ['Laporan retensi dan outlet', 0, 0, 1, 1, 1],
+      ['Ekspor data member dan transaksi', 0, 0, 1, 1, 1],
+      ['Analisis RFM dan CLV', 0, add(199000), add(199000), 1, 1],
+      ['Dashboard company untuk semua brand', 0, 0, 0, 1, 1]] },
+    { g: 'Integrasi, tim, dan dukungan', ic: 'headset', rows: [
+      ['API dan webhook', 0, add(299000), add(299000), 1, 1],
+      ['Peran lanjutan', 0, 0, 0, 1, 1],
+      ['Log audit', 1, 1, 1, 1, 1],
+      ['Data disimpan di Jakarta', 1, 1, 1, 1, 1],
+      ['Panduan di aplikasi dan bantuan lewat email', 1, 1, 1, 1, 1],
+      ['Dukungan prioritas', 0, 0, 0, 1, 1],
+      ['Kontrak dan SLA sesuai kebutuhan', 0, 0, 0, 0, 1]] }
   ];
-  var COLS = ['gratis', 'pro', 'grup', 'enterprise'];
+  var COLS = ['gratis', 'launch', 'growth', 'scale', 'enterprise'];
 
   /* ── billing FAQ ── */
   var FAQ = [
-    ['Bagaimana cara bayar?', 'Bayar lewat transfer bank, virtual account, atau kartu kredit. Tagihan dikirim ke email pemilik akun di awal setiap periode.'],
-    ['Bisa ganti paket kapan saja?', 'Bisa. Naik paket berlaku hari itu juga, dan kamu hanya membayar selisih untuk sisa periode. Turun paket berlaku di periode tagihan berikutnya.'],
-    ['Bagaimana uji coba Pro 14 hari?', 'Semua fitur Pro terbuka selama 14 hari, tanpa kartu kredit. Setelah itu, pilih Pro atau kembali ke Gratis. Member di atas 300 tetap tersimpan, tapi pendaftaran baru ditahan sampai kamu naik paket.'],
-    ['Berapa biaya outlet tambahan?', 'Pro sudah termasuk 3 outlet dan Grup 10 outlet. Outlet berikutnya Rp250.000 per bulan di Pro dan Rp200.000 per bulan di Grup. Untuk lebih dari 20 outlet, hubungi kami soal Enterprise.'],
+    ['Bagaimana cara bayar?', 'Bayar lewat transfer bank atau QRIS. Satu tagihan untuk semua brand dan outlet, dikirim ke email penagihan di awal setiap periode.'],
+    ['Bisa ganti paket kapan saja?', 'Bisa. Naik paket berlaku hari itu juga. Turun paket berlaku di awal periode berikutnya, dan tidak menghapus data.'],
+    ['Apakah ada biaya setup?', 'Ada, sekali bayar di awal: Rp500.000 untuk Launch, Rp1.500.000 untuk Growth, dan Rp3.000.000 untuk Scale. Biaya setup gratis kalau kamu bayar tahunan. Paket Gratis tanpa biaya setup.'],
+    ['Berapa biaya outlet tambahan?', 'Launch sudah termasuk 1 outlet, Growth 3 outlet, dan Scale 10 outlet. Outlet berikutnya Rp199.000 per bulan di Launch, Rp179.000 di Growth, dan Rp149.000 di Scale.'],
     ['Apakah harga sudah termasuk PPN?', 'Belum. Semua harga belum termasuk PPN 11%. Faktur dan faktur pajak dikirim ke email setelah pembayaran, sesuai data NPWP brand kamu.'],
-    ['Bisa berhenti kapan saja?', 'Bisa, dari dashboard dan tanpa biaya. Paket tetap aktif sampai akhir periode yang sudah dibayar. Sebelum berhenti, ekspor data member dan transaksi dalam format CSV. Data itu milik brand kamu.']
+    ['Bisa berhenti kapan saja?', 'Bisa, dari dashboard dan tanpa biaya. Paket tetap aktif sampai akhir periode yang sudah dibayar. Data member dan transaksi milik brand kamu, dan bisa kamu minta dalam format CSV sebelum berhenti.']
   ];
   var openQ = 0;
 
@@ -121,9 +128,8 @@
   function both(m, y) { return '<span data-only="m">' + m + '</span><span data-only="y">' + y + '</span>'; }
   function per(p) { return bill === 'y' ? p.y : p.m; }
   function amt(p, cls) { return '<b class="' + (cls || 'hg-amt') + ' num" data-m="' + p.m + '" data-y="' + p.y + '">' + P.rp(per(p)) + '</b>'; }
-  function round100(n) { return Math.round(n / 100) * 100; }
   function cta(p, cls) {
-    var c = 'btn ' + (cls || '') + (p.k === 'pro' ? ' hg-btn-pro' : ' btn-secondary');
+    var c = 'btn ' + (cls || '') + (p.hot ? ' hg-btn-pro' : ' btn-secondary');
     if (p.cta.href) return '<a class="' + c + '" href="' + p.cta.href + '"><span class="btn-label">' + T(p.cta.t) + '</span>' + ic('arrow-right', 16) + '</a>';
     return '<button type="button" class="' + c + '" data-act="' + p.cta.act + '" data-feature="harga-' + p.k + '"><span class="btn-label">' + T(p.cta.t) + '</span></button>';
   }
@@ -135,41 +141,39 @@
 
   /* price block: amount + unit, billing line, value line */
   function price(p) {
-    if (p.k === 'enterprise') return '<div class="hg-price"><div class="hg-amt-row"><b class="hg-amt is-text">' + T('Hubungi kami') + '</b></div><p class="hg-bill">' + T('Harga sesuai jumlah outlet dan brand.') + '</p></div>';
     if (!p.m) return '<div class="hg-price"><div class="hg-amt-row"><b class="hg-amt num">Rp0</b><span class="hg-unit">' + T('selamanya') + '</span></div>' +
-      '<p class="hg-bill">' + T('Tanpa kartu kredit. Tanpa batas waktu.') + '</p><p class="hg-value">' + ic('building-store', 16) + '<span>' + T('1 outlet termasuk.') + '</span></p></div>';
-    var o = p.outlets;
-    var val = p.k === 'pro'
-      ? both(T('{n} outlet termasuk. {p} per outlet, sekitar {d} per hari.', { n: o, p: P.rp(p.m / o), d: P.rp(round100(p.m / o / 30)) }), T('{n} outlet termasuk. {p} per outlet, sekitar {d} per hari.', { n: o, p: P.rp(p.y / o), d: P.rp(round100(p.y / o / 30)) }))
-      : both(T('{n} outlet termasuk. {p} per outlet.', { n: o, p: P.rp(p.m / o) }), T('{n} outlet termasuk. {p} per outlet.', { n: o, p: P.rp(p.y / o) }));
-    return '<div class="hg-price"><div class="hg-amt-row">' + amt(p) + '<span class="hg-unit">' + T('/ bulan per brand') + '</span></div>' +
-      '<p class="hg-bill">' + both(T('Ditagih tiap bulan. Berhenti kapan saja.'), T('{t} ditagih per tahun. Hemat {s}.', { t: '<span class="num">' + P.rp(p.y * 12) + '</span>', s: '<span class="num">' + P.rp((p.m - p.y) * 12) + '</span>' })) + '</p>' +
-      '<p class="hg-value">' + ic(p.k === 'pro' ? 'sparkles' : 'building-store', 16) + '<span>' + val + '</span></p></div>';
+      '<p class="hg-bill">' + T('Tanpa kartu kredit. Tanpa batas waktu.') + '</p></div>';
+    function n(v) { return '<span class="num">' + P.rp(v) + '</span>'; }
+    return '<div class="hg-price"><div class="hg-amt-row">' + amt(p) + '<span class="hg-unit">' + T('/ bulan') + '</span></div>' +
+      '<p class="hg-bill">' + both(T('Ditagih tiap bulan. Setup {s}, sekali bayar.', { s: n(p.setup) }), T('{t} ditagih per tahun. Biaya setup gratis.', { t: n(p.m * 10) })) + '</p>' +
+      '<p class="hg-value">' + ic('sparkles', 16) + '<span>' + both(T('Bayar tahunan, hemat {s} di tahun pertama.', { s: n(p.m * 2 + p.setup) }), T('Hemat {s} di tahun pertama.', { s: n(p.m * 2 + p.setup) })) + '</span></p></div>';
   }
 
   function card(p, full) {
-    var pro = p.k === 'pro';
     var not = full && p.not ? '<div class="hg-not"><p class="hg-not-h">' + T('Belum termasuk') + '</p><ul>' + p.not.map(function (n) {
-      return '<li>' + ic('minus', 16) + '<span>' + T(n[0]) + ' <span class="hg-at">' + T('Ada di {p}', { p: T(n[1]) }) + '</span></span></li>'; }).join('') + '</ul></div>' :
-      full && p.know ? '<div class="hg-not"><p class="hg-not-h">' + T(p.know[0]) + '</p><p class="hg-know">' + T(p.know[1]) + '</p></div>' : (full ? '<div class="hg-not"></div>' : '');
+      return '<li>' + ic('minus', 16) + '<span>' + T(n[0]) + ' <span class="hg-at">' + T('Ada di {p}', { p: T(n[1]) }) + '</span></span></li>'; }).join('') + '</ul></div>' : '';
     var note = p.note ? '<p class="hg-note">' + ic(p.note[0], 16) + '<span>' + T(p.note[1], p.note[2] ? { p: '<span class="num">' + P.rp(p.note[2]) + '</span>' } : null) + '</span></p>' : '<p class="hg-note"></p>';
-    return '<article class="hg-card is-' + p.k + '" aria-labelledby="hg-n-' + p.k + (full ? '-f' : '') + '">' +
-      (pro ? '<div class="hg-tex" aria-hidden="true"><img src="img/hero.webp" alt="" loading="lazy" decoding="async"></div>' : '') +
+    return '<article class="hg-card is-' + (p.hot ? 'pro' : p.k) /* is-pro = the crimson card in harga.css */ + '" aria-labelledby="hg-n-' + p.k + (full ? '-f' : '') + '">' +
+      (p.hot ? '<div class="hg-tex" aria-hidden="true"><img src="img/hero.webp" alt="" loading="lazy" decoding="async"></div>' : '') +
       '<div class="hg-card-head"><h3 class="hg-name" id="hg-n-' + p.k + (full ? '-f' : '') + '">' + T(p.name) + '</h3>' + (p.badge ? '<span class="hg-badge">' + ic('star', 14) + T(p.badge) + '</span>' : '') + '</div>' +
       '<div class="hg-card-body"><p class="hg-fit">' + T(p.fit) + '</p>' + price(p) +
       '<div class="hg-cta">' + cta(p, 'btn-block') + '<p class="hg-cap">' + T(p.cap) + '</p></div>' +
-      '<ul class="hg-list">' + p.keys.map(function (k, i) { return '<li' + (p.k === 'grup' && i === 1 || p.k === 'enterprise' && i === 0 ? ' class="is-all"' : '') + '>' + ic('check', 18) + '<span>' + T(k) + '</span></li>'; }).join('') + '</ul>' +
+      '<ul class="hg-list">' + p.keys.map(function (k, i) { return '<li' + (k.indexOf('Semua fitur') === 0 ? ' class="is-all"' : '') + '>' + ic('check', 18) + '<span>' + T(k) + '</span></li>'; }).join('') + '</ul>' +
       not + note + '</div></article>';
+  }
+
+  function ent() {
+    return '<div class="hg-ent"><span class="hg-ent-ic">' + ic('building-store', 22) + '</span><p><b>' + T('Enterprise') + '</b><span>' + T('Lebih dari 10 outlet, white label, integrasi khusus, atau SLA. Harga sesuai kontrak.') + '</span></p>' +
+      '<button type="button" class="btn btn-secondary" data-act="access" data-feature="harga-enterprise">' + T('Hubungi kami') + '</button></div>';
   }
 
   /* ── landing section ── */
   function section() {
     return '<section class="lp-wrap hg" id="harga" data-bill="' + bill + '" aria-labelledby="hg-t">' +
       '<div class="lp-head is-center"><h2 id="hg-t" class="lp-h2">' + T('Mulai gratis. Naik paket saat pelanggan bertambah.') + '</h2>' +
-      '<p class="lp-sub">' + T('Harga per brand per bulan, tanpa biaya per transaksi. Pilih bulanan, atau tahunan dengan 2 bulan gratis.') + '</p>' + toggle() + '</div>' +
-      '<div class="hg-plans" data-reveal>' + PLANS.map(function (p) { return card(p, false); }).join('') + '</div>' +
-      '<div class="hg-ent"><span class="hg-ent-ic">' + ic('building-store', 22) + '</span><p><b>' + T('Enterprise') + '</b><span>' + T('Lebih dari 20 outlet, atau beberapa brand dalam satu ID member. Kontrak dan SLA sesuai kebutuhan.') + '</span></p>' +
-      '<button type="button" class="btn btn-secondary" data-act="access" data-feature="harga-enterprise">' + T('Hubungi kami') + '</button></div>' +
+      '<p class="lp-sub">' + T('Satu tagihan untuk semua brand dan outlet, tanpa biaya per transaksi. Pilih bulanan, atau tahunan dengan 2 bulan gratis.') + '</p>' + toggle() + '</div>' +
+      '<div class="hg-plans is-4" data-reveal>' + PLANS.map(function (p) { return card(p, false); }).join('') + '</div>' +
+      ent() +
       '<div class="hg-foot"><p>' + ic('info-circle', 16) + '<span>' + T('Harga belum termasuk PPN 11%. Pesan WhatsApp dibayar sesuai pemakaian.') + '</span></p>' +
       '<a class="lp-go" href="harga.html">' + T('Lihat detail harga') + ic('arrow-right', 16) + '</a></div></section>';
   }
@@ -211,7 +215,7 @@
       '<table class="hg-table" id="hgTable" data-show="' + show + '"><caption class="sr-only">' + T('Perbandingan fitur paket Providea Loyalty') + '</caption>' +
       '<colgroup><col class="hg-col-label">' + all.map(function (p) { return '<col class="hg-col is-' + p.k + '">'; }).join('') + '</colgroup>' + thead() +
       CMP.map(function (g) {
-        return '<tbody><tr class="hg-grp"><th scope="colgroup" colspan="5"><span class="hg-grp-t">' + ic(g.ic, 18) + T(g.g) + '</span></th></tr>' + g.rows.map(function (r) {
+        return '<tbody><tr class="hg-grp"><th scope="colgroup" colspan="' + (COLS.length + 1) + '"><span class="hg-grp-t">' + ic(g.ic, 18) + T(g.g) + '</span></th></tr>' + g.rows.map(function (r) {
           return '<tr><th scope="row">' + T(r[0]) + '</th>' + COLS.map(function (k, i) { return cell(r[i + 1], k); }).join('') + '</tr>';
         }).join('') + '</tbody>';
       }).join('') + '</table>' +
@@ -228,19 +232,19 @@
       }).join('') + '</div></section>';
   }
   function closing() {
-    var steps = [['login-2', 'Coba akun demo', 'Kasir, HP member, dan dashboard dengan data contoh.', 'masuk.html#demo'], ['building-store', 'Pakai Gratis di outlet pertama', '300 member, kartu stempel atau poin.', 'index.html#cara-kerja'], ['trending-up', 'Naik ke Pro saat ramai', 'Coba 14 hari tanpa kartu kredit.', '#paket']];
+    var steps = [['login-2', 'Coba akun demo', 'Kasir, HP member, dan dashboard dengan data contoh.', 'demo/masuk.html'], ['building-store', 'Pakai Gratis di outlet pertama', '300 member, poin atau stempel.', 'index.html#cara-kerja'], ['trending-up', 'Naik ke Launch saat POS siap', 'Poin masuk otomatis setiap transaksi.', '#paket']];
     return '<section class="lp-close hg-close" aria-labelledby="hg-cl-t"><div class="lp-tex"><img src="img/arc.webp" alt="" loading="lazy" decoding="async"></div><div>' +
       '<h2 id="hg-cl-t" class="lp-close-t">' + T('Coba dulu, putuskan nanti.') + '</h2>' +
       '<p class="lp-close-x">' + T('Akun demo berisi data contoh, cukup 2 menit. Paket Gratis bisa dipakai tanpa batas waktu untuk outlet pertama.') + '</p>' +
-      '<div class="lp-close-btns"><a class="lp-close-btn" href="masuk.html#demo">' + T('Mulai gratis') + ic('arrow-right', 18) + '</a><button type="button" class="lp-close-btn is-glass" data-act="access" data-feature="harga-penutup">' + T('Minta akses untuk brand kamu') + '</button></div></div>' +
+      '<div class="lp-close-btns"><a class="lp-close-btn" href="demo/masuk.html">' + T('Mulai gratis') + ic('arrow-right', 18) + '</a><button type="button" class="lp-close-btn is-glass" data-act="access" data-feature="harga-penutup">' + T('Minta akses untuk brand kamu') + '</button></div></div>' +
       '<ol class="lp-steps">' + steps.map(function (s, i) { return '<li><a href="' + s[3] + '"><span class="lp-step-n num">' + (i + 1) + '</span><span><b>' + T(s[1]) + '</b><small>' + T(s[2]) + '</small></span>' + ic(s[0], 22) + '</a></li>'; }).join('') + '</ol></section>';
   }
   function page() {
     return '<div class="lp hg-page hg" data-bill="' + bill + '">' +
       '<section class="lp-wrap hg-hero" id="paket" aria-labelledby="hg-h1"><nav class="hg-crumb" aria-label="' + T('Lokasi halaman') + '"><a href="index.html">' + T('Beranda') + '</a><span aria-hidden="true">/</span><span aria-current="page">' + T('Harga') + '</span></nav>' +
       '<div class="lp-head is-center"><h1 id="hg-h1" class="lp-h2 hg-h1">' + T('Paket yang pas untuk jumlah outletmu.') + '</h1>' +
-      '<p class="lp-sub">' + T('Mulai gratis di outlet pertama. Naik paket saat member dan outlet bertambah. Harga per brand per bulan, tanpa biaya per transaksi.') + '</p>' + toggle() + '</div>' +
-      '<div class="hg-plans is-full">' + PLANS.concat([ENT]).map(function (p) { return card(p, true); }).join('') + '</div>' +
+      '<p class="lp-sub">' + T('Mulai gratis di outlet pertama. Naik paket saat member dan outlet bertambah. Satu tagihan untuk semua brand dan outlet, tanpa biaya per transaksi.') + '</p>' + toggle() + '</div>' +
+      '<div class="hg-plans is-full">' + PLANS.map(function (p) { return card(p, true); }).join('') + '</div>' + ent() +
       '<div class="hg-foot"><p>' + ic('info-circle', 16) + '<span>' + T('Harga belum termasuk PPN 11%. Pesan WhatsApp dibayar sesuai pemakaian.') + '</span></p>' +
       '<a class="lp-go" href="#bandingkan">' + T('Bandingkan semua fitur') + ic('arrow-down', 16) + '</a></div></section>' +
       addons() + compare() + faqHtml() + closing() + '</div>';
@@ -331,5 +335,5 @@
     return destroy;
   }
 
-  window.PLPrice = { section: section, page: page, init: init, PLANS: PLANS };
+  window.PLPrice = { section: section, page: page, init: init };
 })();

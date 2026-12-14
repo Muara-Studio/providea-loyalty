@@ -95,7 +95,6 @@
   var PAPER = { cards: 22000, cum: [5, 13, 22, 31, 39, 46, 52, 57, 61, 64, 66, 68, 69, 70, 70.5, 71], stamps: 61300 };
   /* Bobs POS events: [minutes ago, outlet, amount, member, points, stamps, status] */
   var POSEV = [[1, 'Tebet', 52000, 'Rina M.', 5, 2, 'ok'], [2, 'Kemang', 28000, '', 0, 0, 'guest'], [3, 'Margonda', 81000, 'Dimas P.', 8, 3, 'ok'], [5, 'Bintaro', 24000, 'Sari U.', 2, 1, 'retry'], [6, 'Alam Sutera', 58000, 'Kevin H.', 5, 2, 'ok'], [8, 'Kelapa Gading', 30000, '', 0, 0, 'guest'], [9, 'Cibubur', 56000, 'Nadia P.', 5, 2, 'ok'], [11, 'Pluit', 29000, 'Andre W.', 2, 1, 'ok']];
-  var WA_RATE = 586.33;
   /* campaigns for the two sample brands (Kamtono reads PL.S.campaigns) */
   var CAMP = {
     mendaya: [
@@ -413,7 +412,7 @@
         return { name: k.name, seg: SEGN[k.seg] || k.seg, ch: k.ch || [], at: k.at, sent: k.sent || 0, read: k.read || 0, used: k.used || 0, cost: k.cost || 0 };
       });
     }
-    return CAMP[b].map(function (k) { var wa = k.ch.indexOf('wa') >= 0; return { name: k.name, seg: k.seg, ch: k.ch, at: Date.now() - k.d * DAY, sent: k.sent, read: k.read, used: k.used, cost: wa ? Math.round(k.sent * WA_RATE) : 0 }; });
+    return CAMP[b].map(function (k) { var wa = k.ch.indexOf('wa') >= 0; return { name: k.name, seg: k.seg, ch: k.ch, at: Date.now() - k.d * DAY, sent: k.sent, read: k.read, used: k.used, cost: wa ? P.waBill(k.sent).total : 0 }; });
   }
   W.campaigns = {
     name: 'Hasil campaign', icon: 'speakerphone', span: 2,
@@ -425,7 +424,7 @@
       var all = camps(b), list = all.filter(function (k) { return c.ch === 'all' || k.ch.indexOf('wa') >= 0; });
       list.sort(function (x, y) { return c.sort === 'used' ? y.used - x.used : y.at - x.at; });
       var wa = all.filter(function (k) { return k.ch.indexOf('wa') >= 0; }), cost = wa.reduce(function (a, k) { return a + k.cost; }, 0), used = wa.reduce(function (a, k) { return a + k.used; }, 0);
-      var head = '<div class="bd-minis">' + [[rp(cost), 'biaya WhatsApp, di luar PPN'], [num(used), 'kunjungan dari voucher WhatsApp'], [used ? rp(cost / used) : '–', 'biaya per kunjungan']].map(function (m) { return '<div class="bd-mini"><b class="num">' + m[0] + '</b><span>' + T(m[1]) + '</span></div>'; }).join('') + '</div>';
+      var head = '<div class="bd-minis">' + [[rp(cost), 'biaya WhatsApp, termasuk PPN'], [num(used), 'kunjungan dari voucher WhatsApp'], [used ? rp(cost / used) : '–', 'biaya per kunjungan']].map(function (m) { return '<div class="bd-mini"><b class="num">' + m[0] + '</b><span>' + T(m[1]) + '</span></div>'; }).join('') + '</div>';
       return head + '<div class="bd-camps"><div class="bd-camp is-head"><span>' + T('Campaign') + '</span><span class="al-r">' + T('Terkirim') + '</span><span class="al-r">' + T('Dibaca') + '</span><span class="al-r">' + T('Dipakai') + '</span><span class="al-r">' + T('Biaya') + '</span><span class="al-r">' + T('Penjualan dari voucher') + '</span></div>' +
         (list.length ? list.map(function (k) {
           var sales = k.used * TICKET[b];
@@ -433,7 +432,7 @@
             '<span class="al-r num" data-l="' + esc(T('Terkirim')) + '">' + num(k.sent) + '</span><span class="al-r num" data-l="' + esc(T('Dibaca')) + '">' + (k.read ? num(k.read) : '–') + '</span><span class="al-r num" data-l="' + esc(T('Dipakai')) + '"><span><b>' + num(k.used) + '</b> <span class="muted">' + pct(k.used, k.sent) + '%</span></span></span>' +
             '<span class="al-r num" data-l="' + esc(T('Biaya')) + '">' + (k.cost ? rp(k.cost) : T('Gratis')) + '</span><span class="al-r num" data-l="' + esc(T('Penjualan dari voucher')) + '">' + rp(sales) + '</span></div>';
         }).join('') : '<p class="bd-empty">' + T('Belum ada campaign di saluran ini.') + '</p>') + '</div>' +
-        '<p class="bd-foot-note">' + T('Biaya WhatsApp di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.', { t: rp(TICKET[b]) }) + '</p>';
+        '<p class="bd-foot-note">' + T('Biaya WhatsApp sudah termasuk biaya layanan 10% dan PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.', { t: rp(TICKET[b]) }) + '</p>';
     }
   };
 

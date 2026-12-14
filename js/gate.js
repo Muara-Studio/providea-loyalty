@@ -1,6 +1,6 @@
 /* Providea Loyalty demo · demo access by email link.
    1. window.PLInvite: the email flow shared by masuk.html and the gate (form, "check your email", resend timer,
-      link check, session in sessionStorage 'pl-session' {email, exp, token, via}).
+      link check, session in localStorage 'pl-session' {email, exp, token, via} for 7 days).
    2. The soft gate on anggota.html, kasir.html and dashboard.html: without a valid session a full-page card covers the
       view (the view under it is inert) until the visitor opens a sign-in link. Landing, kisah, harga and privasi stay open.
    Backend: the invite Worker in providea/workers/loyalty-invite, URL in js/config.js (INVITE_API). It sends the link to the
@@ -18,9 +18,9 @@
   var CFG = window.PL_CONFIG || {};
   var API = String(CFG.INVITE_API || '').replace(/\/+$/, '');
   var PREVIEW = !API;
-  var SKEY = 'pl-session', IKEY = 'pl-invite', LKEY = 'pl-links';
+  var SKEY = 'pl-session', IKEY = 'pl-invite';
   var NEXT_OK = ['anggota.html', 'kasir.html', 'dashboard.html'];
-  var WAIT = 60, LINK_MIN = 30;
+  var WAIT = 60, DAYS = 7, SENT_MIN = 30;  /* SENT_MIN: how long this tab keeps showing "check your email" */
   var reduceMq = matchMedia('(prefers-reduced-motion: reduce)'), fineMq = matchMedia('(hover: hover) and (pointer: fine)');
 
   Object.assign(window.ICONS, {
@@ -41,11 +41,11 @@
     } catch (e) { return null; }
     return v;
   }
-  function session() { var s = store('sessionStorage', SKEY); return s && s.email && s.exp > Date.now() ? s : null; }
-  function setSession(s) { store('sessionStorage', SKEY, s); }
-  function signOut() { store('sessionStorage', SKEY, null); store('sessionStorage', IKEY, null); }
+  function session() { var s = store('localStorage', SKEY); return s && s.email && s.exp > Date.now() ? s : null; }
+  function setSession(s) { store('localStorage', SKEY, s); }
+  function signOut() { store('localStorage', SKEY, null); store('sessionStorage', IKEY, null); }
   /* the last request in this tab: {email, at, link?} (link only in preview mode) */
-  function pending() { var p = store('sessionStorage', IKEY); return p && p.email && p.at > Date.now() - LINK_MIN * 60000 ? p : null; }
+  function pending() { var p = store('sessionStorage', IKEY); return p && p.email && p.at > Date.now() - SENT_MIN * 60000 ? p : null; }
   function setPending(p) { store('sessionStorage', IKEY, p); }
 
   /* ── email check: the same rule as the Worker (src/validate.js) ── */
@@ -72,19 +72,14 @@
     try { var f = unb64u(p[0]).split('|'); if (f.length !== 3 || f[0].indexOf('@') < 1 || !/^\d+$/.test(f[1])) return null; return { email: f[0], exp: +f[1], nonce: f[2], sig: p[1] }; } catch (e) { return null; }
   }
   function previewToken(email) {
-    var n = nonce(), exp = Math.floor(Date.now() / 1000) + LINK_MIN * 60, links = store('localStorage', LKEY) || {}, now = Date.now() / 1000;
-    Object.keys(links).forEach(function (k) { if (links[k] < now) delete links[k]; });
-    links[n] = exp; store('localStorage', LKEY, links);
+    var n = nonce(), exp = Math.floor(Date.now() / 1000) + DAYS * 86400;
     return b64u(email + '|' + exp + '|' + n) + '.preview';
   }
   function verifyPreview(t) {
     var r = readToken(t);
     if (!r || r.sig !== 'preview') return { ok: false, code: 'invalid' };
     if (r.exp * 1000 <= Date.now()) return { ok: false, code: 'expired', email: r.email };
-    var links = store('localStorage', LKEY) || {};
-    if (!links[r.nonce]) return { ok: false, code: 'used', email: r.email };
-    delete links[r.nonce]; store('localStorage', LKEY, links);
-    return { ok: true, email: r.email, exp: Date.now() + 24 * 3600000, session: 'preview' };
+    return { ok: true, email: r.email, exp: Date.now() + DAYS * 86400000, session: 'preview' };
   }
   function linkFor(token, lang, next) {
     var base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
@@ -139,14 +134,14 @@
       (turnstileOn() ? '<div class="pi-ts" id="' + id + '-ts"></div>' : '') +
       '<p class="pi-alert" role="alert" hidden></p>' +
       '<button type="submit" class="btn btn-primary btn-block pi-go">' + ic('mail-forward', 18) + '<span class="btn-label">' + T('Kirim link masuk') + '</span></button>' +
-      '<p class="pi-note">' + ic('clock', 16) + '<span>' + T('Link berlaku 30 menit dan hanya bisa dipakai sekali.') + '</span></p></form>';
+      '<p class="pi-note">' + ic('clock', 16) + '<span>' + T('Akses demo berlaku 7 hari. Email yang sudah pernah masuk langsung terbuka, tanpa link baru.') + '</span></p></form>';
   }
 
   function sentHtml(id, p) {
     var left = Math.max(0, WAIT - Math.floor((Date.now() - p.at) / 1000));
     return '<div class="pi-sent">' +
       '<div class="pi-sent-row"><span class="pi-sent-ic">' + ic('mail-opened', 20) + '</span><span class="pi-sent-main"><span class="t-small sec">' + T('Link masuk dikirim ke') + '</span><b class="pi-addr ellip" title="' + esc(p.email) + '">' + esc(p.email) + '</b></span></div>' +
-      '<ol class="pi-steps"><li>' + T('Buka email dari Providea (hello@providea.com.au).') + '</li><li>' + T('Klik Masuk ke demo. Link berlaku 30 menit dan hanya bisa dipakai sekali.') + '</li></ol>' +
+      '<ol class="pi-steps"><li>' + T('Buka email dari Providea (hello@providea.com.au).') + '</li><li>' + T('Klik Masuk ke demo. Link berlaku 7 hari.') + '</li></ol>' +
       '<p class="pi-note">' + ic('inbox', 16) + '<span>' + T('Tidak ada di kotak masuk? Cek folder Spam atau Promosi.') + '</span></p>' +
       '<p class="pi-alert" role="alert" hidden></p>' +
       '<div class="pi-actions"><button type="button" class="btn btn-secondary" data-pi="resend"' + (left ? ' disabled' : '') + '>' + ic('refresh', 16) + '<span class="btn-label num">' + resendLabel(left) + '</span></button>' +
@@ -200,6 +195,7 @@
       return send({ email: email, next: o.next, consentText: T(CONSENT), turnstileToken: turnstileToken(), website: website }).then(function (d) {
         busy = false;
         if (d && d.link) { location.href = d.link; return; } /* preview mode: no email, open the demo */
+        if (d && d.ok && d.session) { setSession({ email: d.email, exp: d.exp, token: d.session, via: 'known' }); setPending(null); location.reload(); return; } /* this email signed in within 7 days */
         if (d && d.ok) {
           setPending({ email: email, at: Date.now() });
           render(isResend ? 'sent' : 'sent');
@@ -283,7 +279,7 @@
       '<p class="plg-view">' + ic(VNAME[0], 16) + '<span>' + T(VNAME[1]) + '</span><span class="tag tag-warning tag-sm">' + T('Demo · data contoh') + '</span></p>' +
       '<h1 class="plg-title" id="plgT" tabindex="-1"></h1><p class="plg-sub"></p>' +
       '<div class="plg-flow"></div>' +
-      '<div class="plg-foot"><a href="masuk.html">' + ic('login-2', 16) + T('Buka halaman masuk') + '</a><a href="index.html">' + ic('chevron-left', 16) + T('Kembali ke beranda') + '</a></div>' +
+      '<div class="plg-foot"><a href="demo/masuk.html">' + ic('login-2', 16) + T('Buka halaman masuk') + '</a><a href="index.html">' + ic('chevron-left', 16) + T('Kembali ke beranda') + '</a></div>' +
       '</div></div>';
     gf = flow(root.querySelector('.plg-flow'), { id: 'plg', next: PAGE, onState: head, newTab: true });
   }

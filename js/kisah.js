@@ -44,7 +44,7 @@
         ['Bulan 2', 'Tier Gold dan Platinum', 'Gold mulai 150 poin tier dan Platinum mulai 400 poin tier. Pelanggan tetap mendapat poin 1,25× dan 1,5×.', 'tiers'],
         ['Bulan 3 dan 4', 'Pengingat WhatsApp', 'Member yang 30 hari tidak datang menerima satu pesan dengan voucher. Biaya kirim terlihat sebelum pesan dikirim.', 'wa']],
       wa: 'Halo Rina, sudah 30 hari kamu tidak mampir. Ada voucher gratis topping untuk kunjungan berikutnya, berlaku 14 hari.',
-      voucher: ['Gratis topping', 'KMT-GT7-Q4M'],
+      voucher: ['Gratis topping', 'KMT-GT7-Q4MM9-EPXBC'],
       day: 'Satu hari biasa di Kamtono', daySub: 'Kasir tidak mengetik nomor HP. Poin, stempel, dan laporan terisi sendiri.',
       steps: [
         ['qrcode', 'Pelanggan menunjukkan QR', 'Kartu member terbuka di HP. Kasir memindai QR, lalu nama dan tier muncul di tablet.'],
@@ -252,7 +252,7 @@
     return '<section class="ks-close" aria-labelledby="ks-cl"><div class="ks-close-tex" aria-hidden="true"><img src="img/arc.webp" alt="" loading="lazy"></div>' +
       '<div class="ks-close-tx"><h2 id="ks-cl" class="ks-close-t">' + T('Program seperti ini bisa jalan di outlet kamu.') + '</h2>' +
       '<p>' + T('Coba demonya dulu. HP member, kasir, dan dashboard memakai data contoh yang sama.') + '</p></div>' +
-      '<div class="ks-close-act"><a class="ks-btn is-main" href="masuk.html#demo">' + T('Coba demo') + ic('arrow-right', 18) + '</a>' +
+      '<div class="ks-close-act"><a class="ks-btn is-main" href="demo/masuk.html">' + T('Coba demo') + ic('arrow-right', 18) + '</a>' +
       '<button type="button" class="ks-btn" data-act="access" data-feature="kisah-' + k + '">' + ic('mail', 18) + T('Minta akses') + '</button>' +
       (window.PLAsk ? '' : '<small>' + T('Minta akses membuka email ke hello@providea.com.au. Email siap dikirim dari aplikasi email kamu.') + '</small>') + '</div></section>';
   }

@@ -341,8 +341,7 @@
   };
 
   /* ══════════ D. Voucher ══════════ */
-  var CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  function mkCode(pre, tg, r) { var s = ''; for (var i = 0; i < 4; i++) s += CH[Math.floor(r() * CH.length)]; return pre + '-' + tg + '-' + s; }
+  function mkCode(pre, tg, r) { return pre + '-' + tg + '-' + P.rand10(r); }
   function grp(id, type, value, o) { var g = { id: id, name: '', type: type, value: value, maxDisc: 0, minSpend: 0, outlets: 'all', items: 'all', perMember: 1, use: 'single', usesPerCode: 1, limit: 0, stack: false, active: true, days: [0, 1, 2, 3, 4, 5, 6], hours: null, codes: [] }; for (var k in o) g[k] = o[k]; return g; }
   function vSeed(b) {
     var x = P.brandInfo(b), pre = x.prefix, r = rng('vprog-' + b), t = Date.now(), outs = x.outlets;
@@ -388,7 +387,7 @@
   function oName(id) { var o = by(outlets(), id); return o ? o.name : ''; }
   function allCodes() { var o = {}; progs().forEach(function (p) { p.groups.forEach(function (g) { g.codes.forEach(function (c) { o[c.c] = 1; }); }); }); return o; }
   function codeTag(g) { return g.type === 'pct' ? P.dec(g.value).replace(',', '') + 'P' : g.value >= 1000 ? Math.round(g.value / 1000) + 'K' : String(g.value); }
-  function genCodes(g, n, tg) { var have = allCodes(), r = rng(String(Date.now()) + Math.random()), pre = P.BRAND.prefix, out = []; for (var guard = 0; out.length < n && guard < n * 20; guard++) { var c = mkCode(pre, tg, r); if (!have[c]) { have[c] = 1; out.push({ c: c, used: 0 }); } } g.codes = g.codes.concat(out); return out.length; }
+  function genCodes(g, n, tg) { var have = allCodes(), pre = P.BRAND.prefix, out = []; for (var guard = 0; out.length < n && guard < n * 20; guard++) { var c = mkCode(pre, tg); if (!have[c]) { have[c] = 1; out.push({ c: c, used: 0 }); } } g.codes = g.codes.concat(out); return out.length; }
   function itemsText(it) {
     if (!it || it === 'all') return T('Semua produk');
     var cats = it.cats || [], prods = it.prods || [], parts = [];
@@ -533,7 +532,7 @@
   ACT.pcGen = function () {
     var p = curProg(), g = curGroup(p); if (!g) return;
     var tg0 = codeTag(g);
-    function ex(tg) { return P.BRAND.prefix + '-' + (tg || tg0) + '-7KQ2'; }
+    function ex(tg) { return P.BRAND.prefix + '-' + (tg || tg0) + '-7KQ2M-XH4RT'; }
     var md = P.modal({ title: T('Buat kode'), desc: T('Kode unik untuk {g}. Setiap kode mengikuti syarat grup.', { g: gName(g) }), width: 460,
       body: '<div class="stack" style="--gap:14px"><div class="grid cols-2" style="--gap:12px">' + fld(T('Jumlah kode'), inH('id="gcn" type="number" min="1" max="500" step="1" inputmode="numeric"', 50), { hint: T('1 sampai 500 sekali buat'), err: 'gcnE' }) +
         fld(T('Penanda grup'), inH('id="gct" maxlength="6" autocomplete="off"', tg0), { hint: T('2 sampai 6 huruf atau angka'), err: 'gctE' }) + '</div>' +
@@ -553,7 +552,8 @@
       var cell = line.split(/[,;\t]/)[0].trim().replace(/^"+|"+$/g, '').trim().toUpperCase();
       if (!cell) return;
       if (i === 0 && /^(KODE|CODE|VOUCHER)/.test(cell)) return;
-      var st = !/^[A-Z0-9][A-Z0-9-]{3,23}$/.test(cell) ? 'bad' : seen[cell] ? 'dup' : have[cell] ? 'exists' : 'ok';
+      /* at least 10 letters or digits, so a code cannot be guessed; hyphens only separate them (PRD FR-M7-07) */
+      var st = !/^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(cell) || !/^.{10,24}$/.test(cell.replace(/-/g, '')) ? 'bad' : seen[cell] ? 'dup' : have[cell] ? 'exists' : 'ok';
       seen[cell] = 1; rows.push({ c: cell, st: st });
     });
     return rows;
@@ -561,8 +561,8 @@
   var IMP = { ok: ['Baru', 'success'], dup: ['Ganda di file', 'warning'], exists: ['Sudah ada', 'outline'], bad: ['Format salah', 'danger'] };
   ACT.pcImp = function () {
     var p = curProg(), g = curGroup(p); if (!g) return;
-    var ph = [1, 2, 3].map(function (i) { return P.BRAND.prefix + '-EVT-' + String(i).padStart(4, '0'); }).join('\n');
-    var md = P.modal({ title: T('Impor kode dari CSV'), desc: T('Untuk kode yang sudah dicetak atau dibagikan partner. Satu kode per baris, kolom pertama dipakai.'), width: 600,
+    var ph = ['7KQ2M-XH4RT', '9BD3W-PC6NF', 'M4TYH-2ZK8E'].map(function (x) { return P.BRAND.prefix + '-EVT-' + x; }).join('\n');
+    var md = P.modal({ title: T('Impor kode dari CSV'), desc: T('Untuk kode yang sudah dicetak atau dibagikan partner. Satu kode per baris, kolom pertama dipakai. Tiap kode minimal 10 huruf atau angka.'), width: 600,
       body: '<div class="stack" style="--gap:14px">' + fld(T('Tempel daftar kode'), '<textarea class="textarea" id="imt" rows="6" placeholder="' + esc(ph) + '" spellcheck="false"></textarea>') +
         '<div class="row wrap" style="--gap:8px"><label class="btn btn-secondary btn-sm" for="imf">' + ic('upload', 16) + '<span class="btn-label">' + T('Pilih file CSV') + '</span></label><input type="file" id="imf" class="sr-only" accept=".csv,.txt,text/csv,text/plain"><span class="t-small sec" id="imfn">' + T('Atau pilih file .csv atau .txt dari komputer.') + '</span></div>' +
         '<div id="imp"></div></div>',
@@ -1084,7 +1084,7 @@
       '<div class="dash-2 mt-16">' + rolesPanel(st) +
         npanel(T('Log audit'), 'list-details', '<div class="timeline">' + P.S.audit.slice(0, 8).map(function (a) { return '<div class="tl-item tl-signed"><span class="tl-mark"></span><span class="tl-main"><span class="tl-title" style="font-weight:400">' + esc(T.text(a.what, av(a.v))) + '</span><span class="tl-sub">' + esc(a.who) + ' · ' + P.ago(a.at) + '</span></span></div>'; }).join('') + '</div>') + '</div>';
   };
-  Object.assign(window.ICONS, { 'chevron-up': '<path d="M6 15l6 -6l6 6"/>' });
+  Object.assign(window.ICONS, { 'chevron-up': '<path d="M6 15l6 -6l6 6"/>', 'calendar-event': '<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="M16 3l0 4"/><path d="M8 3l0 4"/><path d="M4 11l16 0"/><path d="M8 15h2v2h-2l0 -2"/>' });
   function rolesPanel(st) {
     var list = roles(), n = PERMS.length;
     var rows = list.map(function (r) {
@@ -1328,7 +1328,7 @@
   /* ── user profile (#/profil) ── */
   var photo = null;
   function readSession() {
-    try { var raw = sessionStorage.getItem('pl-session'); if (!raw) return null; var s; try { s = JSON.parse(raw); } catch (e) { s = null; } return s && typeof s === 'object' ? s : { token: raw }; } catch (e) { return null; }
+    try { var raw = localStorage.getItem('pl-session'); if (!raw) return null; var s; try { s = JSON.parse(raw); } catch (e) { s = null; } return s && typeof s === 'object' ? s : { token: raw }; } catch (e) { return null; }
   }
   /* js/gate.js keeps {email, exp, token, via}; a session lasts 24 hours, so it started 24 hours before exp */
   function sessTime(s) { if (!s) return 0; var t = +(s.at || s.iat || s.signedAt || s.since) || 0; if (t && t < 1e12) t *= 1000; if (!t && +s.exp) { t = +s.exp; if (t < 1e12) t *= 1000; t -= 24 * HOUR; } return t > 0 && t <= Date.now() ? t : 0; }
@@ -1378,7 +1378,7 @@
   };
   ACT.pfOutAll = function () {
     confirmBox({ title: T('Keluar dari semua perangkat?'), desc: T('Semua sesi berakhir, termasuk di browser ini. Untuk masuk lagi, minta link masuk baru lewat email.'), go: T('Keluar dari semua perangkat'), icon: 'logout',
-      ok: function () { audit('Keluar dari semua perangkat'); P.save(); try { if (window.PLInvite && PLInvite.signOut) PLInvite.signOut(); sessionStorage.removeItem('pl-session'); } catch (e) {} location.href = 'masuk.html'; } });
+      ok: function () { audit('Keluar dari semua perangkat'); P.save(); try { if (window.PLInvite && PLInvite.signOut) PLInvite.signOut(); localStorage.removeItem('pl-session'); } catch (e) {} location.href = 'demo/masuk.html'; } });
   };
   ACT.goProfil = function () { location.hash = '#/profil'; };
 

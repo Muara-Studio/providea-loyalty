@@ -30,7 +30,7 @@
   var MX = [
     { k: 'stempel', t: 'Alasan untuk datang lagi', x: 'Setiap cup menambah satu stempel. Stempel ke-10 jadi hadiah.', win: 'Pelanggan punya target untuk kembali.', cta: 'Coba di kasir', href: 'kasir.html' },
     { k: 'poin', t: 'Belanja terasa lebih berharga', x: '1 poin tiap belanja Rp10.000. Poin bisa dipakai untuk bayar.', win: 'Pelanggan memilih tempatmu dibanding tempat lain.', cta: 'Lihat kartu member', href: 'anggota.html#/home' },
-    { k: 'tier', t: 'Pelanggan setia diperlakukan istimewa', x: 'Silver, Gold, dan Platinum naik otomatis dari total belanja. Tier tinggi, poin lebih banyak.', win: 'Kamu tahu siapa pelanggan terbaik, dan bisa merawatnya.', cta: 'Atur tier', href: 'dashboard.html#/tier' },
+    { k: 'tier', t: 'Pelanggan setia diperlakukan istimewa', x: 'Silver, Gold, dan Platinum naik otomatis dari total belanja. Tier tinggi, poin lebih banyak.', win: 'Kamu tahu siapa pelanggan terbaik, dan bisa merawatnya.', cta: 'Atur tier', href: 'demo/dashboard.html#/tier' },
     { k: 'voucher', t: 'Ajak kembali yang mulai jarang datang', x: 'Voucher sekali pakai dikirim lewat WhatsApp ke pelanggan yang tepat.', win: 'Promo tepat sasaran, biayanya terlihat sebelum kirim.', cta: 'Lihat voucher', href: 'anggota.html#/voucher' }
   ];
   var WINS = [
@@ -75,12 +75,12 @@
   var SC = {
     member: { label: 'HP pelanggan', icon: 'device-mobile', text: 'Kartu, poin, stempel, voucher, dan Wallet. Terbuka di browser, tanpa unduh aplikasi.', href: 'anggota.html#/home' },
     kasir: { label: 'Kasir', icon: 'device-tablet', text: 'Kasir tetap memakai POS brand. Pesanan yang selesai masuk ke kartu member, dan tier tampil sebagai tag pelanggan.', href: 'kasir.html' },
-    dash: { label: 'Dashboard', icon: 'layout-dashboard', text: 'Laporan, member, tier, voucher, segmen, dan promo WhatsApp untuk pemilik brand.', href: 'dashboard.html' }
+    dash: { label: 'Dashboard', icon: 'layout-dashboard', text: 'Laporan, member, tier, voucher, segmen, dan promo WhatsApp untuk pemilik brand.', href: 'demo/dashboard.html' }
   };
   var PEOPLE = [
     { k: 'cust', icon: 'device-mobile', title: 'Untuk pelanggan', text: 'Daftar 30 detik, langsung dapat hadiah.', points: ['Tanpa unduh aplikasi, cukup pindai QR', 'Kartu, poin, stempel, dan voucher di satu halaman', 'Kartu bisa disimpan di Apple Wallet atau Samsung Wallet'], cta: 'Coba sebagai pelanggan', href: 'anggota.html#/scan' },
     { k: 'kasir', icon: 'device-tablet', title: 'Untuk kasir', text: 'Kenali pelanggan tanpa bertanya.', points: ['Tetap di POS yang sudah dipakai: cari member dengan nomor HP atau email', 'Poin masuk otomatis dan tier tampil sebagai tag pelanggan', 'Voucher dicek saat bayar, kode yang sudah dipakai ditolak'], cta: 'Coba sebagai kasir', href: 'kasir.html' },
-    { k: 'owner', icon: 'layout-dashboard', title: 'Untuk pemilik brand', text: 'Tahu siapa yang kembali, dan kenapa.', points: ['Enam angka utama, dari member baru sampai repeat rate', 'Kirim promo ke segmen yang tepat, biaya terlihat dulu', 'Atur program, outlet, dan staf dari satu tempat'], cta: 'Coba sebagai pemilik', href: 'dashboard.html' }
+    { k: 'owner', icon: 'layout-dashboard', title: 'Untuk pemilik brand', text: 'Tahu siapa yang kembali, dan kenapa.', points: ['Enam angka utama, dari member baru sampai repeat rate', 'Kirim promo ke segmen yang tepat, biaya terlihat dulu', 'Atur program, outlet, dan staf dari satu tempat'], cta: 'Coba sebagai pemilik', href: 'demo/dashboard.html' }
   ];
   var FAQ = [
     ['Apakah pelanggan harus unduh aplikasi?', 'Tidak. Halaman member terbuka di browser HP, dan kartu bisa disimpan di Apple Wallet atau Samsung Wallet. HP lain bisa memasang halaman member ke layar utama.'],
@@ -103,7 +103,7 @@
       '<div class="kh-copy"><p class="kh-brand"><span class="logo-mark">' + P.mark(22) + '</span><span>Providea Loyalty</span></p>' +
       '<h1 class="kh-h1" id="lp-title">' + T('Pembeli sekali jadi pelanggan tetap.') + '</h1>' +
       '<p class="kh-sub">' + T('Kartu member, poin, dan voucher langsung di HP pelanggan. Tanpa aplikasi, tanpa kartu kertas, dan terhubung ke kasirmu.') + '</p>' +
-      '<div class="lh-cta"><a class="lh-btn" href="masuk.html#demo">' + T('Coba demo gratis') + ic('arrow-right', 16) + '</a><a class="lh-btn is-glass" href="#cara-kerja">' + ic('player-play', 16) + T('Lihat cara kerja') + '</a></div></div>' +
+      '<div class="lh-cta"><a class="lh-btn" href="demo/masuk.html">' + T('Coba demo gratis') + ic('arrow-right', 16) + '</a><a class="lh-btn is-glass" href="#cara-kerja">' + ic('player-play', 16) + T('Lihat cara kerja') + '</a></div></div>' +
       '<p class="kh-note">' + ic('info-circle', 13) + T('Ilustrasi. Layar di tablet dan HP diambil dari demo ini.') + '</p></article>';
   }
   function slideCase(c, n, L) {
@@ -256,8 +256,8 @@
     if (k === 'tier') return '<div class="mx-tiers">' + [['silver', 0, '1×'], ['gold', 1500000, '1,25×'], ['platinum', 4000000, '1,5×']].map(function (t) {
       return '<div class="mx-tr' + (t[0] === 'gold' ? ' is-me' : '') + '">' + tag(t[0]) + '<span class="num">' + (t[1] ? P.rp(t[1]) : T('Mulai')) + '</span><b class="num">' + t[2] + '</b></div>'; }).join('') + '</div>' +
       '<div class="mx-bar" aria-hidden="true"><i style="width:43.6%"></i></div><small class="mx-small num">' + T('Rina: {n} poin lagi ke Platinum', { n: P.num(226) }) + '</small>';
-    return '<div class="mx-vc is-used"><span><b>' + T('Gratis topping') + '</b><small class="num">KMT-WL8-H2D</small></span><span class="tag tag-sm">' + T('Sudah dipakai') + '</span></div>' +
-      '<div class="mx-vc"><span><b>' + T('Gratis topping') + '</b><small>' + T('Hadiah naik Gold') + '</small><small class="num">KMT-GT7-Q4M</small></span><span class="mx-qr">' + ic('qrcode', 34) + '</span></div>';
+    return '<div class="mx-vc is-used"><span><b>' + T('Gratis topping') + '</b><small class="num">KMT-WL8-H2DFZ-3HCVK</small></span><span class="tag tag-sm">' + T('Sudah dipakai') + '</span></div>' +
+      '<div class="mx-vc"><span><b>' + T('Gratis topping') + '</b><small>' + T('Hadiah naik Gold') + '</small><small class="num">KMT-GT7-Q4MM9-EPXBC</small></span><span class="mx-qr">' + ic('qrcode', 34) + '</span></div>';
   }
   function benefits() {
     return '<section class="lp-wrap" id="manfaat" aria-labelledby="mx-t">' + head('mx-t', 'Pelanggan makin dekat. Bisnis ikut untung.', 'Empat cara Providea Loyalty mengikat pelanggan ke produkmu. Pakai satu atau semuanya, aturannya bisa diubah kapan saja.') +
@@ -278,7 +278,7 @@
       '<div class="lp-tile"' + rd(2) + '>' + ic('adjustments-horizontal', 30, 'big') + '<span class="lp-tile-t">' + T('Program sesuai jenis usaha') + '</span><span class="lp-tile-x">' + T('Stempel untuk kopi dan froyo, poin untuk restoran, tier untuk pelanggan rutin.') + '</span></div>' +
       '<div class="lp-tile"' + rd(3) + '>' + ic('brand-whatsapp', 30, 'big') + '<span class="lp-tile-t">' + T('Promo lewat saluran yang dibaca') + '</span><span class="lp-tile-x">' + T('WhatsApp, email, atau notifikasi Wallet. Biaya tiap campaign terlihat sebelum kirim.') + '</span></div></div>' +
       '<div class="pz-cta" data-reveal><div><b>' + T('Lihat dulu, lalu putuskan.') + '</b><span>' + T('Masuk dengan akun demo dan coba semua layar. Atau minta akses untuk brand kamu sendiri.') + '</span></div>' +
-      '<div class="pz-btns"><a class="btn btn-primary" href="masuk.html#demo">' + ic('login-2', 18) + T('Coba akun demo') + '</a><button type="button" class="btn btn-secondary" data-act="access">' + ic('mail', 18) + T('Minta akses') + '</button></div></div></section>';
+      '<div class="pz-btns"><a class="btn btn-primary" href="demo/masuk.html">' + ic('login-2', 18) + T('Coba akun demo') + '</a><button type="button" class="btn btn-secondary" data-act="access">' + ic('mail', 18) + T('Minta akses') + '</button></div></div></section>';
   }
 
   /* ── the three screens ── */
@@ -342,11 +342,11 @@
 
   /* ── closing call ── */
   function closing() {
-    var steps = [['device-mobile', 'Daftar jadi member', 'Pindai QR, isi nomor HP, dapat hadiah sambutan.', 'anggota.html#/scan'], ['device-tablet', 'Tambah penjualan di kasir', 'Lihat poin dan stempel masuk ke HP pelanggan.', 'kasir.html'], ['layout-dashboard', 'Lihat hasilnya di dashboard', 'Member baru, repeat rate, dan promo berikutnya.', 'dashboard.html']];
+    var steps = [['device-mobile', 'Daftar jadi member', 'Pindai QR, isi nomor HP, dapat hadiah sambutan.', 'anggota.html#/scan'], ['device-tablet', 'Tambah penjualan di kasir', 'Lihat poin dan stempel masuk ke HP pelanggan.', 'kasir.html'], ['layout-dashboard', 'Lihat hasilnya di dashboard', 'Member baru, repeat rate, dan promo berikutnya.', 'demo/dashboard.html']];
     return '<section class="lp-close" id="mulai" aria-labelledby="cl-t"><div class="lp-tex"><img src="img/arc.webp" alt="" loading="lazy" decoding="async"></div><div data-reveal>' +
       '<h2 id="cl-t" class="lp-close-t">' + T('Mulai kenali pelangganmu hari ini.') + '</h2>' +
       '<p class="lp-close-x">' + T('Rasakan punya bisnis yang dekat dengan pelanggannya. Coba demo dengan akun contoh, cukup 2 menit.') + '</p>' +
-      '<div class="lp-close-btns"><a class="lp-close-btn" href="masuk.html#demo">' + T('Coba demo sekarang') + ic('arrow-right', 18) + '</a><button type="button" class="lp-close-btn is-glass" data-act="access">' + T('Minta akses untuk brand kamu') + '</button></div></div>' +
+      '<div class="lp-close-btns"><a class="lp-close-btn" href="demo/masuk.html">' + T('Coba demo sekarang') + ic('arrow-right', 18) + '</a><button type="button" class="lp-close-btn is-glass" data-act="access">' + T('Minta akses untuk brand kamu') + '</button></div></div>' +
       '<ol class="lp-steps">' + steps.map(function (s, i) { return '<li' + rd(i) + '><a href="' + s[3] + '"><span class="lp-step-n num">' + (i + 1) + '</span><span><b>' + T(s[1]) + '</b><small>' + T(s[2]) + '</small></span>' + ic(s[0], 22) + '</a></li>'; }).join('') + '</ol></section>';
   }
 

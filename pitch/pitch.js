@@ -861,7 +861,7 @@
         lead(T('Bekerja dengan iSeller.'), T('Transaksi dari POS masuk otomatis ke poin member.') + ' <span class="tag tag-warning tag-sm">' + T('Tahap pilot') + '</span>')
       ], 'nt-ul-loose') +
       callout('brand', 'mail', '<b>' + T('Bahas model ini dengan kami.') + '</b> ' + T('Kirim pertanyaan atau catatan ke {mail}. Kami balas lewat email.', { mail: '<a class="nt-link" href="mailto:hello@providea.com.au?subject=' + encodeURIComponent(T('Model bisnis Providea Loyalty')) + '">hello@providea.com.au</a>' }) +
-        ' <a class="nt-link" href="../masuk.html#demo">' + T('Coba demo') + '</a>'));
+        ' <a class="nt-link" href="../demo/masuk.html">' + T('Coba demo') + '</a>'));
   }
 
   /* ══ shell: page tree, top strip, mini contents ══ */
@@ -880,7 +880,7 @@
       '<ul class="nt-tree"><li><div class="nt-ti-row" style="--lvl:0"><span class="nt-tw-sp is-open">' + ic('chevron-down', 14) + '</span><a class="nt-ti is-root" href="#top" data-sec="top">' + ic('presentation-analytics', 16) + '<span>' + T('Model bisnis') + '</span></a></div>' +
       '<ul>' + TOC.map(function (t) { return treeItem(t, 1); }).join('') + '</ul></li></ul>' +
       '<div class="nt-side-foot"><a class="nt-ti" href="../harga.html">' + ic('tag', 16) + '<span>' + T('Harga resmi') + '</span></a>' +
-      '<a class="nt-ti" href="../masuk.html#demo">' + ic('player-play', 16) + '<span>' + T('Coba demo') + '</span></a>' +
+      '<a class="nt-ti" href="../demo/masuk.html">' + ic('player-play', 16) + '<span>' + T('Coba demo') + '</span></a>' +
       '<a class="nt-ti" href="mailto:hello@providea.com.au">' + ic('mail', 16) + '<span>hello@providea.com.au</span></a></div></aside>';
   }
   function topStrip() {

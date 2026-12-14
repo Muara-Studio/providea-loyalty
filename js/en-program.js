@@ -84,7 +84,7 @@ Object.assign(window.EN, {
   'Penanda grup': 'Group marker', '2 sampai 6 huruf atau angka': '2 to 6 letters or digits', 'Contoh kode: {c}. Awalan {p} mengikuti brand.': 'Example code: {c}. The {p} prefix follows the brand.',
   'Isi angka 1 sampai 500.': 'Enter a number from 1 to 500.', 'Minimal 2 huruf atau angka.': 'At least 2 letters or digits.', 'Membuat {n} kode untuk {g}': 'Created {n} codes for {g}', '{n} kode dibuat': '{n} codes created',
   'Baru': 'New', 'Ganda di file': 'Duplicate in file', 'Sudah ada': 'Already exists', 'Format salah': 'Wrong format',
-  'Impor kode dari CSV': 'Import codes from CSV', 'Untuk kode yang sudah dicetak atau dibagikan partner. Satu kode per baris, kolom pertama dipakai.': 'For codes that are already printed or handed out by a partner. One code per line; the first column is used.',
+  'Impor kode dari CSV': 'Import codes from CSV', 'Untuk kode yang sudah dicetak atau dibagikan partner. Satu kode per baris, kolom pertama dipakai. Tiap kode minimal 10 huruf atau angka.': 'For codes that are already printed or handed out by a partner. One code per line; the first column is used. Each code needs at least 10 letters or digits.',
   'Tempel daftar kode': 'Paste a list of codes', 'Pilih file CSV': 'Choose a CSV file', 'Atau pilih file .csv atau .txt dari komputer.': 'Or choose a .csv or .txt file from your computer.',
   'Impor kode': 'Import codes', 'Impor {n} kode': 'Import {n} codes', 'Hasil': 'Result', 'dan {n} baris lainnya': 'and {n} more lines',
   'Hanya kode baru yang diimpor. Kode ganda, yang sudah ada, dan yang formatnya salah dilewati.': 'Only new codes are imported. Duplicates, existing codes and codes in the wrong format are skipped.',

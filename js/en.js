@@ -95,7 +95,7 @@ window.EN = {
   'Bayar pakai poin': 'Pay with points', 'Bilang ke kasir: pakai poin. 1 poin = {v}. Saldo kamu senilai {rp}.': 'Tell the cashier: pay with points. 1 point = {v}. Your balance is worth {rp}.',
   'Kartu ada di Apple Wallet': 'Card is in Apple Wallet', 'Kartu ada di Samsung Wallet': 'Card is in Samsung Wallet', 'Tambah ke Apple Wallet': 'Add to Apple Wallet', 'Tambah ke Samsung Wallet': 'Add to Samsung Wallet',
   'Sudah dipakai': 'Used', 'Kedaluwarsa': 'Expired', 's.d. {d}': 'until {d}', 'Belum ada voucher aktif.': 'No active vouchers.', 'Sudah dipakai atau kedaluwarsa': 'Used or expired', 'Poin kamu': 'Your points', '{n} poin': '{n} pts', 'Tukar': 'Get',
-  'Bayar pakai poin di kasir': 'Pay with points at the till', '1 poin = {v}. Contoh: tagihan Rp42.000, pakai 60 poin, potongan Rp30.000, sisa bayar Rp12.000.': '1 point = {v}. Example: a Rp42.000 bill, use 60 points, Rp30.000 off, Rp12.000 left to pay.',
+  'Bayar pakai poin di kasir': 'Pay with points at the till', '1 poin = {v}. Contoh: tagihan Rp42.000, pakai 40 poin, potongan Rp20.000, sisa bayar Rp22.000.': '1 point = {v}. Example: a Rp42.000 bill, use 40 points, Rp20.000 off, Rp22.000 left to pay.',
   'Voucher saya': 'My vouchers', 'Belanja 12 bulan': '12-month spend', 'Kunjungan': 'Visits', 'Belum ada riwayat.': 'No history yet.', 'Belanja di {o}': 'Purchase at {o}', 'Dibatalkan': 'Voided', '{n} stempel': '{n} stamps',
   'Naik ke {t}': 'Moved up to {t}', 'Tukar poin: {v}': 'Used points: {v}', 'potongan {rp}': '{rp} off', 'Voucher dipakai: {v}': 'Voucher used: {v}', 'Penyesuaian poin': 'Point adjustment', 'Jadi member Kamtono': 'Became a Kamtono member',
   'POIN': 'POINTS', 'TIER': 'TIER', 'STEMPEL': 'STAMPS', 'Kartu di Wallet': 'Card in Wallet', 'Sudah ada di Apple Wallet': 'Already in Apple Wallet', 'Sudah ada di Samsung Wallet': 'Already in Samsung Wallet',
@@ -138,7 +138,7 @@ window.EN = {
   'Kode tidak ditemukan. Cek lagi huruf dan angkanya.': 'Code not found. Check the letters and numbers again.', 'Voucher sudah dipakai {d} pukul {t} di {o}, oleh {by}.': 'Voucher already used on {d} at {t} at {o}, by {by}.',
   'Voucher kedaluwarsa sejak {d}.': 'Voucher expired on {d}.', 'Voucher ini khusus {t} ke atas.': 'This voucher is for {t} and up only.', 'Voucher sah: {v}': 'Valid voucher: {v}', 'berlaku s.d. {d}': 'valid until {d}', 'sekali pakai': 'single use',
   'Voucher tidak bisa dipakai': 'Voucher cannot be used', 'Ketik kode': 'Type code', 'Arahkan kamera ke QR voucher di HP member': 'Point the camera at the voucher QR on the member phone', 'Simulasi pindai untuk demo:': 'Simulated scan for the demo:',
-  'sudah dipakai': 'used', 'Kode voucher': 'Voucher code', 'Cek': 'Check', 'Coba kode KMT-WL8-H2D untuk melihat voucher yang sudah dipakai.': 'Try the code KMT-WL8-H2D to see a voucher that is already used.',
+  'sudah dipakai': 'used', 'Kode voucher': 'Voucher code', 'Cek': 'Check', 'Coba kode KMT-WL8-H2DFZ-3HCVK untuk melihat voucher yang sudah dipakai.': 'Try the code KMT-WL8-H2DFZ-3HCVK to see a voucher that is already used.',
   'Pakai voucher sekarang': 'Use voucher now', 'Voucher dipakai': 'Voucher used', '{v} untuk {name}. Kode ini tidak bisa dipakai lagi.': '{v} for {name}. This code cannot be used again.',
   'Total tagihan': 'Bill total', 'Poin yang dipakai': 'Points to use', 'Pakai maksimal': 'Use the maximum', '1 poin = {rp}. Maksimal {n} poin untuk tagihan ini.': '1 point = {rp}. Maximum {n} points for this bill.',
   'Tagihan': 'Bill', 'Potongan poin': 'Points discount', 'Sisa bayar': 'Left to pay', 'Poin baru dari sisa bayar': 'New points from the amount paid',
@@ -766,14 +766,13 @@ Object.assign(window.EN, {
   'Promo dan notifikasi lewat WhatsApp resmi. Perkiraan biaya tampil sebelum campaign dikirim.': 'Promos and notifications through official WhatsApp. The estimated cost shows before a campaign is sent.',
   'termasuk paket': 'included in the plan',
   'sesuai pemakaian': 'pay as you use',
-  'Di Pro, Grup, dan Enterprise.': 'On Pro, Group and Enterprise.',
   'Harga belum termasuk PPN 11%. Pesan WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran.': 'Prices exclude 11% VAT. WhatsApp messages are paid by use, and the cost is agreed in the quote.',
   'Pesan kode memakai template WhatsApp authentication': 'The code message uses a WhatsApp authentication template',
   'Pesan memakai template WhatsApp utility': 'The message uses a WhatsApp utility template',
   'Pesan memakai template WhatsApp utility.': 'The message uses a WhatsApp utility template.',
   'Template utility, berbayar': 'Utility template, paid',
   'Email promo termasuk paket. Pesan WhatsApp dibayar sesuai pemakaian, dan biayanya dibahas saat penawaran.': 'Promo emails are included in the plan. WhatsApp messages are paid by use, and the cost is agreed in the quote.',
-  'Perkiraan, sebelum PPN. Biaya WhatsApp dibahas saat penawaran.': 'Estimate, before VAT. WhatsApp costs are agreed in the quote.',
+  'Biaya layanan 10%': '10% service fee', 'Perkiraan, sudah termasuk PPN. Biaya WhatsApp dibahas saat penawaran.': 'Estimate, VAT included. WhatsApp costs are agreed in the quote.',
   'Berbayar': 'Paid',
   'Pesan berbayar ditagih sesuai pemakaian. Tarifnya dibahas saat penawaran.': 'Paid messages are billed by use. The rates are agreed in the quote.',
   'Pesan berbayar ditagih sesuai pemakaian.': 'Paid messages are billed by use.',
@@ -781,7 +780,7 @@ Object.assign(window.EN, {
   'Nomor pengirim Providea Loyalty, template pesan, batas kirim harian, dan jenis pesan.': 'The Providea Loyalty sender number, message templates, the daily send limit and message types.',
   'Pilih WhatsApp, email, atau notifikasi Wallet. Email promo termasuk paket.': 'Choose WhatsApp, email or a Wallet notification. Promo emails are included in the plan.',
   'Pesan utility, authentication, dan marketing ditagih sesuai pemakaian. Balasan untuk pesan dari member gratis.': 'Utility, authentication and marketing messages are billed by use. Replies to messages from members are free.',
-  'Biaya WhatsApp di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp cost excludes VAT. Sales are counted as vouchers used × average spend of {t}.'
+  'Biaya WhatsApp sudah termasuk biaya layanan 10% dan PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp cost includes the 10% service fee and VAT. Sales are counted as vouchers used × average spend of {t}.'
 });
 
 /* 29 Nov 2026: member profile membership card */

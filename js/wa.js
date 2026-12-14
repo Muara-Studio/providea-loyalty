@@ -36,6 +36,11 @@
   }
   function digits(p) { var d = String(p || '').replace(/\D/g, '').replace(/^62/, '0'); if (d && d[0] !== '0') d = '0' + d; return d; }
   function phoneOk(p) { return /^08\d{8,11}$/.test(digits(p)); }
+  /* the member with this phone or email. 08, 62 and +62 are the same number, so one number = one member (PRD FR-M9-02) */
+  function byContact(q) {
+    q = String(q || '').trim().toLowerCase(); var ph = phoneOk(q) ? digits(q) : '';
+    return q ? P.S.members.filter(function (m) { return ph ? m.phone === ph : (m.email || '').toLowerCase() === q; })[0] : undefined;
+  }
   function welcomeVoucher(id, now) { return { id: P.uid('v-'), memberId: id, title: 'Gratis topping', src: 'Hadiah sambutan', code: P.code('WL' + Math.floor(Math.random() * 9)), at: now, exp: now + 30 * P.DAY, kind: 'free', value: 8000 }; }
   /* v7 fields of a new member: GUID, source funnel, tags, consent log (promo consent is asked after sign-up, on the member's phone) */
   function v7(m, src) { m.guid = P.guid(); m.cid = ''; m.gender = ''; m.dob = ''; m.addr = null; m.tags = []; m.src = src; m.clog = []; m.creq = {}; m.wev = []; m.migr = null; return m; }
@@ -57,24 +62,29 @@
     return P.member(id);
   }
 
-  /* 2. the cashier types the number (with the customer's consent): a utility template asks the customer to complete
-     the sign-up. The record exists at once, so today's purchase can already earn points. */
+  /* 2. the cashier types the number or email: a utility template (or an email) asks the customer to complete the sign-up.
+     The record exists at once, so today's purchase can already earn points. ok: false = the customer did not agree to
+     be contacted, so the member is saved and nothing is sent (PRD FR-M1-01). A saved number or email is reused. */
   function invite(o) {
     o = o || {};
-    var S = P.S, now = Date.now(), id = 'm-k-' + now.toString(36), ph = digits(o.phone);
+    var S = P.S, now = Date.now(), ph = digits(o.phone), em = (o.email || '').trim().toLowerCase(), old = byContact(ph || em), id = old ? old.id : 'm-k-' + now.toString(36), send = o.ok !== false;
     var name = (o.name || '').trim() || T('Pelanggan baru');
-    S.members.unshift(v7({ id: id, name: name, phone: ph, email: '', spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
+    if (!old) S.members.unshift(v7({ id: id, name: name, phone: ph, email: em, spend: 0, points: 0, stamps: 0, visits: 0, joined: now, last: now,
       promoWa: false, promoEmail: false, bday: '', no: '2611-' + String(3000 + Math.floor(Math.random() * 6000)), wallet: '', pending: true, via: 'invite' }, { k: 'invite', at: now, oi: 0, by: o.by || 'Ayu Kartika' }));
-    S.vouchers.unshift(welcomeVoucher(id, now));
-    S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: id, at: now, by: 'Undangan WhatsApp: Ayu', outlet: 'Cempaka' });
-    S.inbox.unshift({ id: P.uid('i'), memberId: id, ch: 'wa', kind: 'invite', title: 'Lengkapi pendaftaran member Kamtono', body: 'Nomor ini didaftarkan sebagai member Kamtono di Outlet Cempaka. Lengkapi pendaftaran untuk melihat kartu dan poin.', at: now, read: false });
-    (S.wa = S.wa || []).unshift({ id: P.uid('w'), kind: 'invite', memberId: id, at: now, notified: false, seen: false });
-    P.addAudit(o.by || 'Ayu Kartika', 'Mengirim undangan WhatsApp ke {m}', { m: P.maskPhone(ph) });
+    if (!old) {
+      S.vouchers.unshift(welcomeVoucher(id, now));
+      S.log.unshift({ id: P.uid('l'), kind: 'join', memberId: id, at: now, by: send && ph ? 'Undangan WhatsApp: Ayu' : 'Kasir: Ayu', outlet: 'Cempaka' });
+    }
+    P.member(id).invited = send;
+    if (!send) { P.save(); return P.member(id); }
+    S.inbox.unshift({ id: P.uid('i'), memberId: id, ch: ph ? 'wa' : 'email', kind: 'invite', title: 'Lengkapi pendaftaran member Kamtono', body: 'Nomor ini didaftarkan sebagai member Kamtono di Outlet Cempaka. Lengkapi pendaftaran untuk melihat kartu dan poin.', at: now, read: false });
+    if (ph) (S.wa = S.wa || []).unshift({ id: P.uid('w'), kind: 'invite', memberId: id, at: now, notified: false, seen: false });
+    P.addAudit(o.by || 'Ayu Kartika', ph ? 'Mengirim undangan WhatsApp ke {m}' : 'Mengirim undangan email ke {m}', { m: ph ? P.maskPhone(ph) : em });
     P.save();
     return P.member(id);
   }
   function lastInvite() { var l = (P.S.wa || []).filter(function (w) { return w.kind === 'invite' && P.member(w.memberId); }); return l[0] || null; }
 
   window.PLWA = { word: word, kwJoin: kwJoin, kwLogin: kwLogin, code: CODE, fmtCode: fmtCode, chip: chip, avatar: avatar, link: link,
-    digits: digits, phoneOk: phoneOk, joinViaWa: joinViaWa, invite: invite, lastInvite: lastInvite, v7: v7, welcomeVoucher: welcomeVoucher };
+    digits: digits, phoneOk: phoneOk, byContact: byContact, joinViaWa: joinViaWa, invite: invite, lastInvite: lastInvite, v7: v7, welcomeVoucher: welcomeVoucher };
 })();

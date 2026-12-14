@@ -53,8 +53,8 @@ Object.assign(window.EN = window.EN || {}, {
   /* campaign channel advice */
   '{n} member': '{n} members', 'Saluran paling hemat': 'Cheapest channel', 'Hanya ke saluran yang diizinkan member': 'Only to channels members consented to', 'Tanpa izin promo': 'No promo consent', 'tidak dikirimi': 'not sent', 'Tidak dikirimi': 'Not sent',
   'Saran: email dulu ke {e} member (Rp0), lalu uji WhatsApp di 10% segmen: {w} member, sekitar {rp} termasuk PPN. Lanjutkan WhatsApp bila hasil uji bagus.': 'Advice: email {e} members first (Rp0), then test WhatsApp on 10% of the segment: {w} members, about {rp} with VAT. Go on with WhatsApp if the test does well.',
-  'Saran dipakai': 'Advice applied', 'Kirim WhatsApp ke semua yang mengizinkan': 'Send WhatsApp to everyone who consented', 'Atur seperti saran': 'Set up as advised', 'WhatsApp uji {p}%': 'WhatsApp test {p}%', 'Uji 10%: {n} member': 'Test 10%: {n} members',
-  '{n} mengizinkan': '{n} consented', 'WhatsApp, uji {p}%': 'WhatsApp, {p}% test', 'Email ke semua yang mengizinkan, WhatsApp uji 10%': 'Email to everyone who consented, WhatsApp test on 10%',
+  'Saran dipakai': 'Advice applied', 'Kirim WhatsApp ke semua yang tidak dapat email': 'Send WhatsApp to everyone who gets no email', 'Satu member dapat satu pesan: email dulu, lalu WhatsApp, lalu Wallet.': 'Each member gets one message: email first, then WhatsApp, then Wallet.', 'Atur seperti saran': 'Set up as advised', 'WhatsApp uji {p}%': 'WhatsApp test {p}%', 'Uji 10%: {n} member': 'Test 10%: {n} members',
+  '{n} mengizinkan': '{n} consented', 'WhatsApp, uji {p}%': 'WhatsApp, {p}% test', 'WhatsApp uji 10%, email ke member lain yang mengizinkan': 'WhatsApp test on 10%, email to the other members who consented',
   /* member phone */
   'Email (boleh dikosongkan)': 'Email (optional)', 'Nomor WhatsApp (boleh dikosongkan)': 'WhatsApp number (optional)', 'Izin promo (boleh dilewati)': 'Promo consent (optional)', 'Kirim promo ke WhatsApp saya': 'Send promos to my WhatsApp', 'isi nomor WhatsApp dulu': 'fill in the WhatsApp number first',
   'Kirim promo ke email saya': 'Send promos to my email', 'Terpisah dari persetujuan syarat. Bisa berhenti kapan saja di menu Akun.': 'Separate from agreeing to the terms. You can stop at any time in Account.',
@@ -76,7 +76,11 @@ Object.assign(window.EN = window.EN || {}, {
   'Tier tampil sebagai tag pelanggan di POS': 'The tier shows as a customer tag in the POS', 'Cari atau tambah pelanggan dengan nomor HP atau email': 'Find or add the customer by phone or email',
   'Poin dan stempel masuk otomatis setelah bayar. Voucher dicek saat bayar.': 'Points and stamps arrive automatically after payment. The voucher is checked at payment.',
   'Cari pelanggan dengan nomor HP atau email. Belum terdaftar? Tambahkan di sini, datanya masuk ke Providea Loyalty lewat koneksi POS.': 'Find the customer by phone or email. Not registered yet? Add them here; the data reaches Providea Loyalty through the POS connection.',
-  'Tambah pelanggan baru: {q}': 'Add new customer: {q}', 'Pelanggan melengkapi nama dan izin promo dari pesan yang dikirim.': 'The customer completes their name and promo consent from the message they receive.',
+  'Tambah pelanggan baru: {q}': 'Add new customer: {q}', 'Kalau setuju, undangan terkirim untuk melengkapi nama dan izin promo. Kalau tidak, pelanggan tetap tersimpan dan tidak dikirimi pesan.': 'If they agree, an invitation goes out to complete the name and promo consent. If not, the customer is still saved and gets no message.',
+  'Pelanggan setuju dihubungi lewat email': 'The customer agrees to be contacted by email', '{n} ditambahkan, undangan terkirim': '{n} added, invitation sent', 'Belum diundang': 'Not invited',
+  'Email ini sudah terdaftar atas nama {n}.': 'This email is already registered to {n}.', 'Mengirim undangan email ke {m}': 'Sent an email invite to {m}',
+  'Minimal {n} poin untuk bayar, dan paling banyak {p}% dari belanja. Saldo atau pesanan ini belum cukup.': 'At least {n} points to pay, and at most {p}% of the order. This balance or order is too low.', 'Lepas poin': 'Remove points',
+  'Centang persetujuan syarat dan umur dulu.': 'Tick the terms and the age box first.',
   'Ketik nomor HP atau email lengkap untuk menambah pelanggan baru.': 'Type a full phone number or email to add a new customer.', '{n} ditambahkan dari POS': '{n} added from the POS',
   'Voucher {c} dicek saat bayar: sah, sekali pakai.': 'Voucher {c} checked at payment: valid, single use.', 'Voucher {c} tidak bisa dipakai lagi.': 'Voucher {c} cannot be used again.'
 });

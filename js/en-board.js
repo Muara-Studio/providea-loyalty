@@ -101,7 +101,7 @@ Object.assign(window.EN = window.EN || {}, {
   'Koneksi baik. Transaksi uji masuk dalam 1,1 detik (demo).': 'Connection is fine. The test sale arrived in 1,1 seconds (demo).',
 
   /* campaigns */
-  'biaya WhatsApp, di luar PPN': 'WhatsApp cost, before VAT', 'kunjungan dari voucher WhatsApp': 'visits from WhatsApp vouchers', 'biaya per kunjungan': 'cost per visit',
+  'biaya WhatsApp, termasuk PPN': 'WhatsApp cost, with VAT', 'kunjungan dari voucher WhatsApp': 'visits from WhatsApp vouchers', 'biaya per kunjungan': 'cost per visit',
   'Penjualan dari voucher': 'Sales from vouchers', 'Belum ada campaign di saluran ini.': 'No campaigns in this channel yet.',
   'Biaya WhatsApp {r} per pesan, di luar PPN. Penjualan dihitung dari voucher yang dipakai × rata-rata belanja {t}.': 'WhatsApp costs {r} per message, before VAT. Sales are vouchers used × the average spend of {t}.',
   'Stempel ganda Senin': 'Double stamps on Monday', 'Matcha Latte Boba baru': 'New Matcha Latte Boba', 'Kangen Bobs': 'We miss you at Bobs', 'Pindahkan kartu kertasmu': 'Move your paper card',

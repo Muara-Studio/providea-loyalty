@@ -162,7 +162,7 @@
   .btn-icon-only { padding: 0; width: 40px; }
   .btn-sm.btn-icon-only { width: 32px; }
   .btn-block { width: 100%; }
-  .btn-label { overflow: hidden; text-overflow: ellipsis; }
+  .btn-label { padding-block: 0.15em; overflow: hidden; text-overflow: ellipsis; } /* the padding keeps g and p from being cut */
   .btn-primary { background: var(--action-primary); color: var(--action-on-primary); }
   .btn-primary:hover { background: var(--action-primary-hover); }
   .btn-secondary { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong); }
